@@ -1,0 +1,18 @@
+import { cookiesDeclined } from '@/lib/cookie-choice'
+
+// The counts the owner asked for (five on 11/23; share_card with the twins share card 12/1;
+// compare_clicked and chart_made 'comparison' with the funnel review 12/1; lesson_next with the
+// lesson number 12/7, a click, so bots that only load pages don't count), and nothing else:
+// no names, no birth details, no chart ids. Declined cookies = no counting.
+export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next'
+export type TrackKind = 'self' | 'someone' | 'comparison' | 'none' | 'shared' | 'downloaded' | 'link_copied' | 'top' | 'bottom'
+
+/** `lesson` is the path lesson number (1 to 47): never a page address or anything about a person. */
+export function track(event: TrackEvent, kind?: TrackKind, extra?: { lesson?: number }, tries = 8) {
+  if (typeof window === 'undefined' || cookiesDeclined()) return
+  const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag
+  // On a fresh page Analytics loads after the page does: wait a few seconds for it.
+  if (!gtag) { if (tries > 0) setTimeout(() => track(event, kind, extra, tries - 1), 600); return }
+  // beacon: several of these are followed at once by leaving the page
+  gtag('event', event, { ...(kind ? { kind } : {}), ...(extra?.lesson ? { lesson: extra.lesson } : {}), transport_type: 'beacon' })
+}

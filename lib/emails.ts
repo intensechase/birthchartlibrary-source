@@ -1,0 +1,370 @@
+import { env } from './env'
+import { emailOffLinks } from './email-off'
+
+const RESEND_API_KEY = env.resendApiKey
+const FROM = 'Birth Chart Library <librarian@birthchartlibrary.com>'
+
+async function sendEmail(
+  to: string,
+  subject: string,
+  html: string,
+  extraHeaders?: Record<string, string>,
+): Promise<boolean> {
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: FROM,
+        to,
+        subject,
+        html,
+        ...(extraHeaders ? { headers: extraHeaders } : {}),
+      }),
+    })
+    return res.ok
+  } catch (err) {
+    console.error('Failed to send email:', err)
+    return false
+  }
+}
+
+function emailLayout(body: string, options?: { subtitle?: string; manageUrl?: string }): string {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; color: #1A202C;">
+      <div style="text-align: center; padding: ${options?.subtitle ? '24px' : '32px'} 0; border-bottom: 1px solid #E2E8F0;">
+        <h1 style="font-size: 20px; margin: 0; letter-spacing: 2px;">BIRTH CHART LIBRARY</h1>
+        ${options?.subtitle ? `<p style="color: #718096; font-size: 13px; margin-top: 4px;">${options.subtitle}</p>` : ''}
+      </div>
+      ${body}
+      <div style="text-align: center; padding: 16px 0; color: #A0AEC0; font-size: 11px;">
+        <p>Birth Chart Library · Free to use · Ad supported</p>
+        ${options?.manageUrl ? `<p style="margin-top: 4px;"><a href="${options.manageUrl}" style="color: #A0AEC0;">Manage email preferences</a></p>` : ''}
+      </div>
+    </div>
+  `
+}
+
+export async function sendWelcomeEmail(email: string) {
+  const body = `
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">Welcome to the Library</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Your account is ready. Next step: your birth chart.
+      </p>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Everything personal on the site starts from it: your daily horoscope, the transits to your chart, and a reading of each placement. It takes about 30 seconds.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0;">
+      <a href="https://birthchartlibrary.com/birth-chart" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Make your birth chart</a>
+    </div>
+    <div style="padding: 24px 0; border-top: 1px solid #E2E8F0;">
+      <p style="color: #718096; font-size: 13px; line-height: 1.6; text-align: center;">
+        <strong>What you need:</strong> your birth date, your birth time if you know it, and the city you were born in.
+      </p>
+    </div>
+  `
+  await sendEmail(email, 'Welcome to Birth Chart Library', emailLayout(body))
+}
+
+export async function sendChartCreatedEmail(email: string, sunSign: string, moonSign: string, risingSign: string | null) {
+  const body = `
+    <div style="padding: 32px 0; text-align: center;">
+      <h2 style="font-size: 22px; margin: 0 0 8px;">Your chart is ready</h2>
+      <p style="color: #718096; font-size: 14px; margin: 0 0 24px;">The three signs to know first.</p>
+      <div style="background: #F8F9FC; border-radius: 12px; padding: 24px; display: inline-block; text-align: center;">
+        <p style="font-size: 15px; margin: 4px 0; color: #2D3748;">☉ Sun in <strong>${sunSign}</strong></p>
+        <p style="font-size: 15px; margin: 4px 0; color: #2D3748;">☽ Moon in <strong>${moonSign}</strong></p>
+        ${risingSign ? `<p style="font-size: 15px; margin: 4px 0; color: #2D3748;">↑ Rising: <strong>${risingSign}</strong></p>` : ''}
+      </div>
+    </div>
+    <div style="padding: 8px 0 24px;">
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Your chart is saved, with a reading for every planet, house and aspect. Want to learn what the three signs mean? The <a href="https://birthchartlibrary.com/start#path" style="color: #1A202C;">learning path</a> starts there.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0; border-top: 1px solid #E2E8F0;">
+      <a href="https://birthchartlibrary.com/account" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Open your chart</a>
+    </div>
+  `
+  await sendEmail(email, `☉ Your Chart: ${sunSign} Sun, ${moonSign} Moon${risingSign ? `, ${risingSign} rising` : ''}`, emailLayout(body))
+}
+
+export async function sendPasswordResetEmail(email: string, resetUrl: string) {
+  const body = `
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">Reset your password</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Click the link below to choose a new password. This link expires in 1 hour.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0;">
+      <a href="${resetUrl}" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Reset Password</a>
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; text-align: center; padding-top: 24px; border-top: 1px solid #E2E8F0;">
+      If you didn't request this, you can safely ignore this email.
+    </p>
+  `
+  await sendEmail(email, 'Reset your password', emailLayout(body))
+}
+
+export async function sendDailyHoroscopeEmail(
+  userId: string,
+  email: string,
+  moonSign: string,
+  moonTransit: string,
+  reflection: string,
+  transitText: string,
+  today: string,
+): Promise<boolean> {
+  const off = emailOffLinks(userId)
+  const body = `
+    <div style="display:none;max-height:0;overflow:hidden;">\u263D Moon in ${moonSign} today. ${reflection.slice(0, 80)}</div>
+    <div style="padding: 24px 0;">
+      <h2 style="font-size: 16px; margin: 0 0 8px;">\u263D Moon in ${moonSign}</h2>
+      <p style="color: #4A5568; font-size: 14px; line-height: 1.6;">${moonTransit.split('\n\n')[0]}</p>
+    </div>
+    <div style="padding: 20px; background: #F8F9FC; border-radius: 8px; margin-bottom: 20px;">
+      <p style="font-style: italic; color: #4A5568; font-size: 15px; line-height: 1.5; margin: 0;">"${reflection}"</p>
+    </div>
+    ${transitText ? `
+    <div style="padding: 24px 0; border-top: 1px solid #E2E8F0;">
+      <h2 style="font-size: 16px; margin: 0 0 8px;">\u2726 Your transit today</h2>
+      <p style="color: #4A5568; font-size: 14px; line-height: 1.6;">${transitText}</p>
+    </div>
+    ` : ''}
+    <div style="text-align: center; padding: 24px 0; border-top: 1px solid #E2E8F0;">
+      <a href="https://birthchartlibrary.com/daily-horoscope" style="display: inline-block; background: #1A202C; color: #fff; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600;">See the full horoscope</a>
+    </div>
+    <p style="color: #A0AEC0; font-size: 11px; text-align: center; padding-top: 8px;">
+      <a href="${off.page}" style="color: #A0AEC0;">Stop these emails</a>
+    </p>
+  `
+  return sendEmail(
+    email,
+    `\u263D Your daily horoscope: Moon in ${moonSign}`,
+    emailLayout(body, { subtitle: today, manageUrl: 'https://birthchartlibrary.com/account' }),
+    {
+      'List-Unsubscribe': `<${off.api}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  )
+}
+
+export async function sendEmailVerification(email: string, verifyUrl: string) {
+  const body = `
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">Verify your email</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Click the link below to verify your email address. This link expires in 24 hours.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0;">
+      <a href="${verifyUrl}" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Verify email</a>
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; text-align: center; padding-top: 24px; border-top: 1px solid #E2E8F0;">
+      If you didn't create this account, you can safely ignore this email.
+    </p>
+  `
+  await sendEmail(email, 'Verify your email for Birth Chart Library', emailLayout(body))
+}
+
+export async function sendEmailChangeVerification(newEmail: string, verifyUrl: string) {
+  const body = `
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">Confirm your new email</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Click the link below to confirm this email address for your account. This link expires in 24 hours.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0;">
+      <a href="${verifyUrl}" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Confirm email</a>
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; text-align: center; padding-top: 24px; border-top: 1px solid #E2E8F0;">
+      If you didn't request this change, you can safely ignore this email.
+    </p>
+  `
+  await sendEmail(newEmail, 'Confirm your new email address', emailLayout(body))
+}
+
+export async function sendGuestSubscribeConfirmation(email: string, sunSign: string, unsubscribeToken: string) {
+  const body = `
+    <div style="padding: 32px 0; text-align: center;">
+      <h2 style="font-size: 22px; margin: 0 0 8px;">You're subscribed</h2>
+      <p style="color: #718096; font-size: 14px; margin: 0 0 24px;">Your first daily horoscope email comes tomorrow.</p>
+      <div style="background: #F8F9FC; border-radius: 12px; padding: 20px 32px; display: inline-block;">
+        <p style="font-size: 15px; margin: 0; color: #2D3748;">☉ Sun in <strong>${sunSign}</strong></p>
+      </div>
+    </div>
+    <div style="padding: 8px 0 24px;">
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Each one has the day's Moon sign, what astrologers read in it, and a question to think about. Short enough to read with your coffee.
+      </p>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Want more than your Sun sign? A free account builds your full birth chart and reads each day's sky against it.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 24px 0; border-top: 1px solid #E2E8F0;">
+      <a href="https://birthchartlibrary.com/signup" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Make your free chart</a>
+    </div>
+    <p style="color: #A0AEC0; font-size: 11px; text-align: center; padding-top: 16px;">
+      <a href="https://birthchartlibrary.com/api/guest-unsubscribe?token=${unsubscribeToken}" style="color: #A0AEC0;">Unsubscribe</a>
+    </p>
+  `
+  await sendEmail(
+    email,
+    `☉ You're in: daily horoscope emails start tomorrow`,
+    emailLayout(body),
+    {
+      'List-Unsubscribe': `<https://birthchartlibrary.com/api/guest-unsubscribe?token=${unsubscribeToken}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  )
+}
+
+export async function sendGuestDailyHoroscopeEmail(
+  email: string,
+  moonSign: string,
+  moonTransit: string,
+  reflection: string,
+  unsubscribeToken: string,
+  today: string,
+  sunSign: string,
+  showUpgradeCta: boolean,
+): Promise<boolean> {
+  const unsubUrl = `https://birthchartlibrary.com/api/guest-unsubscribe?token=${unsubscribeToken}`
+  // Sun-sign horoscope pages were retired 2026-11-20; the email's content (the
+  // day's Moon and reflection) matches the home page, so the button goes there.
+  const todayUrl = 'https://birthchartlibrary.com/'
+  const body = `
+    <div style="display:none;max-height:0;overflow:hidden;">${sunSign} | Moon in ${moonSign} today. ${reflection.slice(0, 70)}</div>
+    <div style="padding: 24px 0;">
+      <p style="font-size: 11px; letter-spacing: 1.5px; color: #A0AEC0; text-transform: uppercase; margin: 0 0 12px;">\u2609 ${sunSign}</p>
+      <h2 style="font-size: 16px; margin: 0 0 8px;">\u263D Moon in ${moonSign}</h2>
+      <p style="color: #4A5568; font-size: 14px; line-height: 1.6;">${moonTransit.split('\n\n')[0]}</p>
+    </div>
+    <div style="padding: 20px; background: #F8F9FC; border-radius: 8px; margin-bottom: 20px;">
+      <p style="font-style: italic; color: #4A5568; font-size: 15px; line-height: 1.5; margin: 0;">"${reflection}"</p>
+    </div>
+    <div style="text-align: center; padding: 16px 0; border-top: 1px solid #E2E8F0;">
+      <a href="${todayUrl}" style="display: inline-block; background: #1A202C; color: #fff; padding: 10px 24px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600;">Today's sky \u2192</a>
+    </div>
+    ${showUpgradeCta ? `
+    <div style="text-align: center; padding: 16px 0; border-top: 1px solid #E2E8F0;">
+      <p style="color: #718096; font-size: 13px; margin: 0 0 10px;">Want the day's sky read against your own birth chart, not just your Sun sign?</p>
+      <a href="https://birthchartlibrary.com/signup" style="color: #1A202C; font-size: 13px; font-weight: 600; text-decoration: underline;">Make a free account \u2192</a>
+    </div>
+    ` : ''}
+    <p style="color: #A0AEC0; font-size: 11px; text-align: center; padding-top: 8px; border-top: 1px solid #F7FAFC;">
+      <a href="${unsubUrl}" style="color: #A0AEC0;">Unsubscribe</a>
+    </p>
+  `
+  return sendEmail(
+    email,
+    `${sunSign} | Moon in ${moonSign} | ${today}`,
+    emailLayout(body, { subtitle: today }),
+    {
+      'List-Unsubscribe': `<${unsubUrl}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
+  )
+}
+
+export async function sendErrorAlert(method: string, url: string, message: string) {
+  const html = `
+    <div style="font-family: sans-serif; padding: 20px;">
+      <h2>Unhandled API Error</h2>
+      <p><strong>Route:</strong> ${method} ${url}</p>
+      <p><strong>Error:</strong> ${message}</p>
+      <p style="color: #718096; font-size: 12px;">This alert fires at most once per 5 minutes.</p>
+    </div>
+  `
+  await sendEmail(env.adminEmail, `⚠ API Error: ${method} ${url}`, html)
+}
+
+export async function sendAdminAlert(sent: number, failed: number, total: number) {
+  const failureRate = total > 0 ? failed / total : 0
+  const html = `
+    <div style="font-family: sans-serif; padding: 20px;">
+      <h2>Daily Email Cron Report</h2>
+      <p><strong>Subscribers:</strong> ${total}</p>
+      <p><strong>Sent:</strong> ${sent}</p>
+      <p><strong>Failed:</strong> ${failed}</p>
+      <p><strong>Failure rate:</strong> ${(failureRate * 100).toFixed(1)}%</p>
+      <p style="color: #e53e3e; margin-top: 16px;">This alert fired because ${sent === 0 ? 'no emails were sent' : 'the failure rate exceeded 50%'}.</p>
+    </div>
+  `
+  await sendEmail(env.adminEmail, `\u26A0 Daily Email Alert: ${sent} sent, ${failed} failed of ${total}`, html)
+}
+
+// ---- The learning path by email (lib/course.ts sends; owner OK 2026-12-07) ----
+
+const COURSE_P = 'color: #4A5568; font-size: 15px; line-height: 1.7; margin: 0 0 14px;'
+const COURSE_BTN = 'display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;'
+
+function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+function courseHeaders(unsubApiUrl: string): Record<string, string> {
+  return { 'List-Unsubscribe': `<${unsubApiUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+}
+
+export async function sendCourseConfirmEmail(email: string, confirmUrl: string, total: number): Promise<boolean> {
+  const body = `
+    <div style="padding: 32px 0 8px;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">One click to start</h2>
+      <p style="${COURSE_P}">You asked for the Birth Chart Library learning path by email: ${total} short lessons, two a week, from what a birth chart is to transits and relationship charts. Each email is a short note and a link to the full lesson on the site.</p>
+      <p style="${COURSE_P}">Confirm below and lesson 1 comes right away.</p>
+    </div>
+    <div style="text-align: center; padding: 8px 0 24px;">
+      <a href="${confirmUrl}" style="${COURSE_BTN}">Start the lessons</a>
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; text-align: center; padding-top: 24px; border-top: 1px solid #E2E8F0;">
+      If you did not ask for this, ignore this email and nothing more will be sent.
+    </p>
+  `
+  return sendEmail(email, 'Confirm your astrology lessons', emailLayout(body))
+}
+
+export interface CourseLessonEmail {
+  n: number
+  total: number
+  level: string
+  title: string
+  url: string
+  paras: string[]
+  next: { n: number; title: string } | null
+  unsubPageUrl: string
+  unsubApiUrl: string
+}
+
+export async function sendCourseLessonEmail(email: string, l: CourseLessonEmail): Promise<boolean> {
+  const welcome = l.n === 1
+    ? `<p style="${COURSE_P}">Welcome to the learning path. A new lesson comes twice a week, about every three or four days.</p>`
+    : ''
+  const after = l.next
+    ? `Next: lesson ${l.next.n}, ${esc(l.next.title)}, in three or four days.`
+    : 'That is the whole path. Thank you for reading along. The lessons stay on the site whenever you want them again.'
+  const body = `
+    <div style="display:none;max-height:0;overflow:hidden;">${esc(l.paras[0].slice(0, 110))}</div>
+    <div style="padding: 28px 0 8px;">
+      <p style="color: #718096; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 6px;">Lesson ${l.n} of ${l.total} · ${esc(l.level)}</p>
+      <h2 style="font-size: 22px; margin: 0 0 18px;">${esc(l.title)}</h2>
+      ${welcome}
+      ${l.paras.map(p => `<p style="${COURSE_P}">${esc(p)}</p>`).join('\n      ')}
+    </div>
+    <div style="text-align: center; padding: 8px 0 24px;">
+      <a href="${l.url}" style="${COURSE_BTN}">Read lesson ${l.n}</a>
+    </div>
+    <p style="color: #718096; font-size: 13px; line-height: 1.6; text-align: center; padding-top: 20px; border-top: 1px solid #E2E8F0;">
+      ${after}<br />
+      <a href="${l.unsubPageUrl}" style="color: #A0AEC0;">Stop these emails</a>
+    </p>
+  `
+  return sendEmail(email, `Lesson ${l.n} of ${l.total}: ${l.title}`, emailLayout(body, { subtitle: 'The learning path' }), courseHeaders(l.unsubApiUrl))
+}

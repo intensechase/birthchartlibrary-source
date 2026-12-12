@@ -1,0 +1,18 @@
+Birth Chart Library
+https://birthchartlibrary.com
+
+Everything in this repository is licensed under the GNU Affero General Public
+License, version 3 (see LICENSE). There are no exceptions.
+
+The site's written content (chart readings, articles, biographies and other
+prose shown to readers) is not part of this repository. It is stored in the
+site's database, is not distributed here, and remains Copyright (c) Birth Chart
+Library, all rights reserved.
+
+Third-party components:
+- Swiss Ephemeris, Copyright (c) Astrodienst AG, used under the AGPL through
+  the sweph-wasm package.
+- Birth data licensed from Astro-Databank (Astrodienst AG) is stored in the
+  site's database and is not included here.
+- Celebrity photos are not included. On the site they come from Wikimedia
+  Commons under the licenses listed at https://birthchartlibrary.com/photo-credits

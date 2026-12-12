@@ -1,0 +1,128 @@
+import Head from 'next/head'
+import { GetStaticPaths, GetStaticProps } from 'next'
+import { ASPECTS, ASPECT_ORDER } from '@/lib/interpretations/aspects'
+import { aspectTexts, type AspectText } from '@/lib/content/aspects'
+import { breadcrumbSchema, faqSchema, jsonLd } from '@/lib/schema'
+import { DISC } from '@/lib/redesign/astro'
+import type { IconName } from '@/lib/icons/paths'
+import { Facts, Fold, LearnHero, NextLinks, PrevNext, Prose, RealCharts } from '@/components/redesign/Learn'
+import { ogTopic } from '@/lib/share/og-url'
+
+interface AspectPageProps {
+  slug: string
+  // The page's reading texts, from the database (phase 2 step 4, family 3); fixed facts stay in ASPECTS.
+  text: AspectText
+  prevSlug: string | null
+  prevName: string | null
+  nextSlug: string | null
+  nextName: string | null
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  return {
+    paths: ASPECT_ORDER.map(slug => ({ params: { aspect: slug } })),
+    fallback: false,
+  }
+}
+
+export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) => {
+  const slug = context.params?.aspect as string
+  const info = ASPECTS[slug]
+  if (!info) return { notFound: true }
+
+  const idx = ASPECT_ORDER.indexOf(slug as typeof ASPECT_ORDER[number])
+  const prev = idx > 0 ? ASPECT_ORDER[idx - 1] : null
+  const next = idx < ASPECT_ORDER.length - 1 ? ASPECT_ORDER[idx + 1] : null
+
+  return {
+    props: {
+      slug,
+      text: (await aspectTexts()).byType[slug],
+      prevSlug: prev ?? null,
+      prevName: prev ? ASPECTS[prev].name : null,
+      nextSlug: next ?? null,
+      nextName: next ? ASPECTS[next].name : null,
+    },
+    revalidate: 604800,
+  }
+}
+
+export default function AspectDetailPage({ slug, text, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
+  const facts = ASPECTS[slug]
+  if (!facts) return null
+  const info = { ...facts, ...text }
+
+  // Bing 12/2: these pages rank ~6 but few click; searches ask "what is a conjunction in
+  // astrology", so the title asks it and the description opens with the answer.
+  const an = /^[AEIOU]/.test(info.name) ? 'an' : 'a'
+  const title = `What Is ${an} ${info.name} in Astrology? Meaning in Your Birth Chart | Birth Chart Library`
+  const angle = info.degree === 0 ? `at the same degree, within ${info.orb}°` : `${info.degree}° apart, within ${info.orb}°`
+  const description = `${an[0].toUpperCase() + an.slice(1)} ${info.name.toLowerCase()} is two planets ${angle}: a ${info.nature} aspect, known for ${info.keywords.slice(0, 2).join(' and ')}. What it means in your chart, pair by pair.`
+
+  const descParagraphs = info.description.split('\n\n').filter(p => p.trim())
+  const aspectFaqs = [
+    {
+      question: `What does a ${info.name.toLowerCase()} mean in astrology?`,
+      answer: descParagraphs[0]?.trim().slice(0, 450) ?? description,
+    },
+    {
+      question: `Is a ${info.name.toLowerCase()} good or bad in a birth chart?`,
+      answer: `A ${info.name.toLowerCase()} is considered ${info.nature}. ${info.inYourChart.slice(0, 380).trim()}`,
+    },
+  ]
+
+  return (
+    <>
+      <Head>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        {/* Share image (design review #22, 12/10). */}
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={ogTopic(`aspect/${slug}`)} />
+      </Head>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
+        { name: 'Home', url: 'https://birthchartlibrary.com' },
+        { name: 'Aspects', url: 'https://birthchartlibrary.com/astrology-aspects' },
+        { name: info.name, url: `https://birthchartlibrary.com/astrology-aspects/${slug}` },
+      ])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(aspectFaqs)) }} />
+      <main className="rdp"><div className="lrn">
+        <LearnHero crumbs={[{ label: 'Aspects', href: '/astrology-aspects' }, { label: info.name }]} disc={{ color: DISC.RISING, icon: slug as IconName }} kicker="Astrology aspect" title={info.name}>
+          <p>Two planets {info.degree}&deg; apart. A {info.nature} aspect, known for {info.keywords.slice(0, 2).join(' and ').toLowerCase()}.</p>
+        </LearnHero>
+
+        <Facts items={[
+          { label: 'Angle', value: `${info.degree}\u00b0` },
+          { label: 'Orb', value: slug === 'sextile' ? `Up to ${info.orb}\u00b0` : `Up to ${info.orb}\u00b0 (10\u00b0 with the Sun or Moon)` },
+          { label: 'Nature', value: info.nature.charAt(0).toUpperCase() + info.nature.slice(1) },
+          { label: 'Known for', value: info.keywords.slice(2, 4).join(', ') },
+        ]} />
+
+        <Prose title={`What a ${info.name.toLowerCase()} means`} text={info.description} />
+        <RealCharts path={`/astrology-aspects/${slug}`} />
+        <Prose title="In your chart" text={info.inYourChart} />
+        <Prose title="Working with it" text={info.workingWithIt} />
+
+        <section className="lsec">
+          <h2>Planet pairs</h2>
+          <p className="lede">How the {info.name.toLowerCase()} plays out between particular planets. Open one to read it.</p>
+          {info.pairs.map(pair => (
+            <Fold key={pair.planets} title={pair.planets.replace('\u2013', ' and ')}>
+              {pair.interpretation.split(/\n\s*\n/).map((t, i) => <p key={i}>{t.trim()}</p>)}
+            </Fold>
+          ))}
+        </section>
+
+        <NextLinks links={[
+          { href: '/birth-chart?ref=aspect-page', title: 'Your free birth chart', sub: `See every ${info.name.toLowerCase()} in your own chart.` },
+          { href: '/calculators/synastry', title: 'Compare two charts', sub: 'The aspects between one chart and another.' },
+          { href: '/astrology-planets', title: 'The planets', sub: 'What each planet brings to an aspect.' },
+          { href: '/astrology-interpretations', title: 'Interpretation library', sub: 'Every planet in every sign and house.' },
+        ]} />
+
+        <PrevNext prev={prevSlug && prevName ? { href: `/astrology-aspects/${prevSlug}`, label: prevName } : null} next={nextSlug && nextName ? { href: `/astrology-aspects/${nextSlug}`, label: nextName } : null} />
+      </div></main>
+    </>
+  )
+}

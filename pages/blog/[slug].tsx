@@ -1,0 +1,163 @@
+import { ogBlog } from '@/lib/share/og-url'
+import Head from 'next/head'
+import { GetStaticPaths, GetStaticProps } from 'next'
+import { query, queryOne } from '@/lib/db'
+import { getListableCelebrities } from '@/lib/celebrities'
+import { autoLinkContent, newAutoLinkState } from '@/lib/blog/auto-link'
+import { articleSchema, jsonLd } from '@/lib/schema'
+import BlogCTA from '@/components/BlogCTA'
+import { isNoindexBlogSlug } from '@/lib/thin-pages'
+import { BLOG_MOVED, BLOG_NOT_MOVED_SQL } from '@/lib/blog-moved'
+import { LearnHero, NextLinks, RealCharts, LessonNav } from '@/components/redesign/Learn'
+import { longDate } from '@/lib/reviewed'
+
+interface RelatedPost {
+  title: string
+  slug: string
+  category: string
+  read_time: string
+}
+
+interface Props {
+  title: string
+  content: string
+  category: string
+  readTime: string
+  publishDate: string
+  updatedDate: string | null
+  isHtml: boolean
+  description: string
+  slug: string
+  celebLinks: Record<string, string>
+  related: RelatedPost[]
+}
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  return { paths: [], fallback: 'blocking' }
+}
+
+// Older articles consolidated into a single longer replacement — 2026-08-08
+// duplicate cleanup, see docs/blog-content-library.md "Known duplicates".
+// 301s preserve any accrued link value instead of 404ing these URLs.
+const CONSOLIDATED_REDIRECTS: Record<string, string> = {
+  'the-big-three-explained': 'the-big-three-astrology-sun-moon-rising',
+  'north-node-souls-growth-direction': 'north-node-astrology-meaning',
+  'what-is-a-stellium': 'stellium-meaning-astrology',
+  'chiron-in-your-birth-chart': 'chiron-in-astrology',
+  'what-is-mercury-retrograde': 'mercury-retrograde-meaning',
+}
+
+export const getStaticProps: GetStaticProps<Props> = async (context) => {
+  const slug = context.params?.slug as string
+
+  // next.config.ts sends these first; this covers a direct render.
+  if (BLOG_MOVED[slug]) return { redirect: { destination: BLOG_MOVED[slug], permanent: true } }
+
+  if (CONSOLIDATED_REDIRECTS[slug]) {
+    return {
+      redirect: {
+        destination: `/blog/${CONSOLIDATED_REDIRECTS[slug]}`,
+        permanent: true,
+      },
+    }
+  }
+
+  const today = new Date().toISOString().split('T')[0]
+  try {
+    const article = await queryOne<{ title: string; description: string; content: string; category: string; read_time: string; publish_date: string; updated_at: string | Date | null }>(
+      `SELECT title, description, content, category, read_time, publish_date, updated_at
+       FROM blog_articles
+       WHERE slug = $1 AND published = true AND publish_date <= $2`,
+      [slug, today]
+    )
+
+    if (!article) return { notFound: true }
+
+    const isHtml = /<[a-z][\s\S]*>/i.test(article.content)
+
+    const [celebRows, related] = await Promise.all([
+      getListableCelebrities<{ name: string; slug: string }>({
+        columns: 'name, slug',
+        where: "name LIKE '% %'",
+        orderBy: 'name',
+        limit: 300,
+        browse: true,
+      }),
+      query<RelatedPost>(
+        `SELECT title, slug, category, read_time FROM blog_articles
+         WHERE published = true AND publish_date <= $1 AND slug != $2 AND category = $3 AND ${BLOG_NOT_MOVED_SQL}
+         ORDER BY publish_date DESC LIMIT 3`,
+        [today, slug, article.category]
+      ),
+    ])
+
+    const celebLinks: Record<string, string> = {}
+    for (const c of celebRows) {
+      celebLinks[c.name] = `/celebrity-birth-charts/${c.slug}`
+    }
+
+    return {
+      props: {
+        title: article.title,
+        content: article.content,
+        category: article.category,
+        readTime: article.read_time,
+        publishDate: article.publish_date.split('T')[0].split(' ')[0],
+        // Shown as "Updated" only when the text changed after publishing (owner 12/7).
+        updatedDate: article.updated_at ? new Date(article.updated_at).toISOString().slice(0, 10) : null,
+        isHtml,
+        description: article.description,
+        slug,
+        celebLinks,
+        related,
+      },
+      revalidate: 604800,
+    }
+  } catch (err) {
+    console.error('[blog/slug] getStaticProps error:', err)
+    return { notFound: true }
+  }
+}
+
+export default function ArticlePage({ title, content, category, readTime, publishDate, updatedDate, isHtml, description, slug, celebLinks, related }: Props) {
+  const showUpdated = !!updatedDate && updatedDate > publishDate
+  const dateStr = new Date(publishDate + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
+  return (
+    <>
+      <Head>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" key="canonical" href={`https://birthchartlibrary.com/blog/${slug}`} />
+        {isNoindexBlogSlug(slug) && <meta name="robots" content="noindex,follow" />}
+        <meta property="og:image" content={ogBlog(slug)} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Head>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema({ title, description, publishDate, modifiedDate: showUpdated ? updatedDate! : undefined, slug, category })) }} />
+      <main className="rdp"><div className="lrn">
+        <LearnHero crumbs={[{ label: 'Articles', href: '/blog' }, { label: category }]} title={title}>
+          <p className="meta">{dateStr}{showUpdated ? `, updated ${longDate(updatedDate!)}` : ''}, {readTime}</p>
+        </LearnHero>
+        {isHtml ? (
+          <article className="art" dangerouslySetInnerHTML={{ __html: autoLinkContent(content, [title], celebLinks) }} />
+        ) : (
+          <article className="art">
+            {(() => {
+              const linkState = newAutoLinkState()
+              return content.replace(/\r\n/g, '\n').split('\n\n').filter((p: string) => p.trim()).map((paragraph: string, i: number) => (
+                <p key={i} dangerouslySetInnerHTML={{ __html: autoLinkContent(paragraph.trim(), [title], celebLinks, linkState) }} />
+              ))
+            })()}
+          </article>
+        )}
+        <LessonNav />
+        <RealCharts path={`/blog/${slug}`} />
+        <BlogCTA slug={slug} rd />
+        <NextLinks title={`More in ${category}`} links={related.map(r => ({ href: `/blog/${r.slug}`, title: r.title, sub: r.read_time }))} />
+      </div></main>
+    </>
+  )
+}
