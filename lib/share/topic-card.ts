@@ -13,8 +13,9 @@ import type { IconName } from '@/lib/icons/paths'
 import { LOVE_TITLES } from './love-titles'
 import { parseMonthDay, sunSignOf } from '@/lib/sun-sign-dates'
 
-export type CardDisc = { color: string; icon?: IconName; text?: string; star?: boolean }
-export type TopicCard = { label: string; title: string; subtitle: string; discs: CardDisc[]; ring?: boolean }
+import type { Card, CardDisc } from './og-card-data'
+export type { CardDisc }
+export type TopicCard = Card
 
 const SIGN_NAMES = Object.keys(SIGNS)
 const signName = (slug: string) => SIGN_NAMES.find(s => s.toLowerCase() === slug.toLowerCase()) ?? null
