@@ -31,18 +31,20 @@ interface PlanetData {
   planet: string
   sign: string
   signDegree: number
-  house: number
+  house: number | null
   retrograde: boolean
   longitude: number
 }
 
+// Untimed people get null for everything that depends on the hour (rising,
+// Midheaven, houses): a noon chart's angles must not reach the page source.
 interface ChartData {
   planets: PlanetData[]
   houses: number[]
-  ascendantSign: string
-  midheavenSign: string
-  ascendant: number
-  midheaven: number
+  ascendantSign: string | null
+  midheavenSign: string | null
+  ascendant: number | null
+  midheaven: number | null
 }
 
 interface Props {
@@ -230,20 +232,21 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     ])
 
     // Ensure all props are JSON-serializable (no Date objects, no undefined, no class instances)
+    const timed = !!celeb.birth_time
     const serializedChartData = chartData ? {
       planets: chartData.planets.map(p => ({
         planet: p.planet,
         sign: p.sign,
         signDegree: p.signDegree,
-        house: p.house,
+        house: timed ? p.house : null,
         retrograde: p.retrograde,
         longitude: p.longitude,
       })),
-      houseCusps: chartData.houseCusps,
-      ascendantSign: chartData.ascendantSign,
-      midheavenSign: chartData.midheavenSign,
-      ascendant: chartData.ascendant,
-      midheaven: chartData.midheaven,
+      houseCusps: timed ? chartData.houseCusps : [],
+      ascendantSign: timed ? chartData.ascendantSign : null,
+      midheavenSign: timed ? chartData.midheavenSign : null,
+      ascendant: timed ? chartData.ascendant : null,
+      midheaven: timed ? chartData.midheaven : null,
     } : null
 
     const sunSign = sunSignVal
