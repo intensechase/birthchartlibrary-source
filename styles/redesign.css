@@ -304,7 +304,7 @@
 .rdp .bio .ad { margin: 8px 0; }
 
 /* bio and people */
-.rdp .bio { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.7; color: var(--ink); max-width: 66ch; }
+.rdp .bio { margin-top: 12px; display: flex; flex-direction: column; gap: 16px; font-size: 17px; line-height: 1.7; color: var(--ink); max-width: 600px; }
 .rdp .credit { margin-top: 16px; font-size: 13px; color: var(--sub); }
 .rdp .credit a { color: var(--link); }
 .rdp .hcredit { margin-top: 2px; font-size: 12px; line-height: 1.4; } /* under the eyebrow, beside the photo (review #34) */

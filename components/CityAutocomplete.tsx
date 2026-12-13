@@ -12,9 +12,11 @@ interface GeoOption {
 interface Props {
   value: string
   onChange: (city: string, lat: number, lng: number) => void
+  // Name a screen reader announces. The forms' visible "Birth place" text isn't tied to the input (review #17, 12/13).
+  label?: string
 }
 
-export default function CityAutocomplete({ value, onChange }: Props) {
+export default function CityAutocomplete({ value, onChange, label = 'Birth place' }: Props) {
   const [query, setQuery] = useState(value)
   const [options, setOptions] = useState<GeoOption[]>([])
   const [open, setOpen] = useState(false)
@@ -125,6 +127,7 @@ export default function CityAutocomplete({ value, onChange }: Props) {
         inputMode="search"
         enterKeyHint="search"
         role="combobox"
+        aria-label={label}
         aria-autocomplete="list"
         aria-controls={listboxId}
         aria-expanded={open && options.length > 0}

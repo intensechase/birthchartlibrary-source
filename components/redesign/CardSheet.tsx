@@ -219,10 +219,15 @@ export default function CardSheet({ view, children, texts }: { view: CelebView; 
       if (e.key === 'Escape') close()
       if (e.key === 'Tab') {
         const el = document.getElementById(`card-${current}`)
-        const f = el?.querySelectorAll<HTMLElement>('a, button, [tabindex="-1"]')
-        if (!f || !f.length) return
+        // Only stops that can take focus now: fold headers (summary) count; links inside a closed fold
+        // have no box and don't. Missing both let Tab walk out into the page behind (review 12/13).
+        const f = [...(el?.querySelectorAll<HTMLElement>('a[href], button, summary, input, [tabindex]') ?? [])]
+          .filter(x => x.tabIndex >= 0 && x.getClientRects().length > 0 && !x.hasAttribute('disabled')
+            && !x.closest('details:not([open]) > :not(summary)'))
+        if (!el || !f.length) return
         const first = f[0], last = f[f.length - 1]
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        if (!el.contains(document.activeElement)) { e.preventDefault(); first.focus() }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
       }
     }

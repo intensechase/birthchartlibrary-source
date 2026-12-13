@@ -174,7 +174,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
       <p className="wheelnote" aria-live="polite">
         {focus
           ? <>{nameOf(focus)}: {focusCount} aspect {focusCount === 1 ? 'line' : 'lines'}. <button type="button" className="tlink" onClick={() => setFocus(null)}>Show all</button></>
-          : <>Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider. Tap a planet to see only its lines.</>}
+          : <>AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider. Tap a planet to see only its lines.</>}
       </p>
       <button type="button" className="toggle" aria-pressed={more} onClick={toggleMore}>
         More points <span className="knob" aria-hidden="true" />
