@@ -73,7 +73,7 @@ export const PLANET_SYMBOLS: Record<string, string> = {
 // Interpretation admin
 export const INTERPRETATION_TYPES = [
   'planet_info', 'sign_info', 'house_info', 'planet_sign', 'planet_house',
-  'combined', 'dignity', 'element', 'modality', 'transit', 'retrograde',
+  'combined', 'element', 'modality', // dignity, transit, retrograde rows deleted 12/12 (read by no page)
   // added 12/8 (migration 0021, phase 3): readings that move out of code
   'aspect_pair', 'aspect_type', 'house_sign', 'sun_rising', 'big_three', 'angle_sign', 'hub',
 ]

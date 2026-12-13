@@ -50,6 +50,8 @@ const READER_PAGES = 'Readers\u2019 own chart pages and chart results (within an
 const NOWHERE = 'Not shown on any page right now: nothing on the site reads this row type (12/11), so an edit changes nothing a reader sees.'
 // planet_info, sign_info, house_info left this set 12/11: the hub pages read them (lib/content/hubs.ts).
 // element + modality: only their single rows (no pair_sign) are unread; the pair rows are compatibility texts (12/11).
+// 12/12 (owner): the 597 unread rows (all dignity, retrograde, transit + single element/modality) were DELETED;
+// backup in _private/bcl-check, old rows in interpretation_history. This guard stays so a re-created row says so.
 const UNUSED = new Set(['dignity', 'retrograde', 'transit'])
 
 /** The compatibility pair pages whose two signs give this element or modality combo. */
