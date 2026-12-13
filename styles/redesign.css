@@ -211,6 +211,11 @@
 .rdp .tag { display: block; font-size: 12px; color: var(--link); line-height: 1.2; }
 .rdp .psign { gap: 6px; padding: 0 10px; font-size: 15px; white-space: nowrap; }
 .rdp .deg { color: var(--sub); font-variant-numeric: tabular-nums; }
+/* Planet rows read as a table (owner 12/13): symbol, sign name and degrees in fixed columns, so every row's
+   symbol, name and degree line up down the list whatever the sign's length. Width fits "Sagittarius". */
+.rdp .row .psign:not(.either) { display: grid; grid-template-columns: 16px 5.9em 2.4em; column-gap: 6px; }
+.rdp .row .psign.exact:not(.either) { grid-template-columns: 16px 5.9em 3.9em; }
+.rdp .row .psign .deg { text-align: right; }
 .rdp .phouse { justify-content: flex-end; min-width: 44px; padding: 0 8px; font-size: 13px; color: var(--sub); }
 .rdp .el-Fire { color: var(--fire); } .rdp .el-Earth { color: var(--earth); } .rdp .el-Air { color: var(--air); } .rdp .el-Water { color: var(--water); }
 
@@ -511,6 +516,9 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .wkcard:hover { border-color: var(--link); }
 .rdp .wkcard b { display: block; font-size: 16px; line-height: 1.2; }
 .rdp .wkcard small { display: block; color: var(--sub); font-size: 13px; }
+/* Room for a two-line name plus the date, so a long name (Katherine Schwarzenegger) doesn't push its sign
+   chips below its neighbors' (owner 12/13). The cards sit in a sideways scroll on phones, so no subgrid. */
+.rdp .wkcard > span:not(.signs) { min-height: calc(2 * 1.2 * 16px + 20px); }
 .rdp .signs { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--ink); }
 
 .rdp .hm .pair { display: grid; gap: 16px; margin-top: 48px; }
@@ -1102,6 +1110,19 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synp .more { min-height: 36px; font-size: 14px; }
 .rdp .synp .adbc { margin: 0; }
 .rdp .synpair .amp { align-self: center; font-size: 22px; color: var(--sub); }
+/* Both cards share one set of rows (photo, name, birthplace, Big Three, Full chart, ADB), so a birthplace or name
+   that wraps in one card pushes the same row in the other and the Big Three line up side by side (owner 12/13). */
+@supports (grid-template-rows: subgrid) {
+  .rdp .synpair { grid-template-rows: repeat(6, auto); row-gap: 6px; column-gap: 8px; }
+  .rdp .synp { display: grid; grid-row: 1 / span 6; grid-template-rows: subgrid; justify-items: center; align-content: start; gap: inherit; }
+  .rdp .synp > :first-child { grid-row: 1; }
+  .rdp .synp > b { grid-row: 2; align-self: end; }
+  .rdp .synp > small { grid-row: 3; align-self: start; }
+  .rdp .synp > .signs { grid-row: 4; align-self: start; }
+  .rdp .synp > .more { grid-row: 5; }
+  .rdp .synp > .adbc { grid-row: 6; }
+  .rdp .synpair .amp { grid-column: 2; grid-row: 1 / span 6; }
+}
 .rdp .synhead { display: flex; align-items: center; gap: 16px; }
 .rdp .synhead h2 { margin-bottom: 2px; }
 .rdp .synhead .lede { margin: 0; }
@@ -1195,6 +1216,14 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .lrn .hex { margin-top: auto; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 6px 12px 6px 6px; border-radius: 14px; background: var(--panel); font-size: 14px; line-height: 1.4; }
 .rdp .lrn .hex:hover { background: var(--panel2); }
 .rdp .lrn .hex img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; object-position: top; flex-shrink: 0; }
+/* Two tiles side by side share rows (heading, text, example), so a ruler line that wraps (Scorpio, Aquarius,
+   Pisces) moves the text in both tiles and the two read level (owner 12/13). */
+@supports (grid-template-rows: subgrid) {
+  @media (min-width: 900px) {
+    .rdp .lrn .hlist > li { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 10px; align-content: start; }
+    .rdp .lrn .hlist > li > .hex { align-self: stretch; margin-top: 0; }
+  }
+}
 
 /* Signs hub (owner 12/1): element x mode grid. */
 .rdp .lrn .sgrid { margin-top: 12px; display: grid; gap: 6px; }

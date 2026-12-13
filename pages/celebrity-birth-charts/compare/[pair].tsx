@@ -13,6 +13,8 @@ import { comparePair, dayOf } from '@/lib/swisseph/compare'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
 import { COUPLE_ARTICLES } from '@/lib/couple-articles'
+import { coupleNameToSlug } from '@/lib/couple-slugs'
+import { REAL_CHARTS } from '@/lib/real-charts'
 import { loveLive } from '@/lib/retired-love'
 import SynastryView, { MatchBadge, type SynSide } from '@/components/redesign/SynastryView'
 import { NextLinks } from '@/components/redesign/Learn'
@@ -44,6 +46,9 @@ interface Props {
   loveSlug?: string
   loveTitle?: string
   more: MoreCouple[]
+  // false: a pair that isn't a couple (or a learning-page pair). Viewable and shareable, kept out of search:
+  // any two public people make a page, and thousands of template pairings are thin content (owner 12/13).
+  indexable: boolean
 }
 
 interface Born { birth_date: string; birth_lat: string | number | null; birth_lng: string | number | null }
@@ -56,7 +61,7 @@ const signsLine = (p: CelebData) => {
   return s.length ? `${p.name}: ${s.join(', ')}. ` : ''
 }
 
-export default function CelebCompare({ personA, personB, aspects, overlays, score, missingChart, loveSlug, loveTitle, more }: Props) {
+export default function CelebCompare({ personA, personB, aspects, overlays, score, missingChart, loveSlug, loveTitle, more, indexable }: Props) {
   const title = `${personA.name} & ${personB.name}: Birth Chart Comparison`
   const description = `How do ${personA.name} and ${personB.name} compare astrologically? ${signsLine(personA)}${signsLine(personB)}${score ? `Synastry: ${score.label}.` : ''}`
   const ogImage = ogCompare(personA.slug, personB.slug)
@@ -69,6 +74,7 @@ export default function CelebCompare({ personA, personB, aspects, overlays, scor
         <title>{`${title} | Birth Chart Library`}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} key="canonical" />
+        {indexable ? null : <meta name="robots" content="noindex" />}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={ogImage} />
@@ -148,8 +154,25 @@ export const getStaticPaths: GetStaticPaths = async () => {
   }
 }
 
+// Pairs search engines may index: couples in data/celebrity-couples.csv, in list order, plus the pairs the
+// learning pages link to. Read once per server process.
+let INDEXABLE: Set<string> | null = null
+function indexablePairs(): Set<string> {
+  if (INDEXABLE) return INDEXABLE
+  const lines = readFileSync(path.join(process.cwd(), 'data', 'celebrity-couples.csv'), 'utf8').trim().split(/\r?\n/).slice(1)
+  const set = new Set<string>()
+  for (const line of lines) {
+    const [n1, n2] = line.split(',')
+    if (n1?.trim() && n2?.trim()) set.add(`${coupleNameToSlug(n1)}-vs-${coupleNameToSlug(n2)}`)
+  }
+  for (const m of JSON.stringify(REAL_CHARTS).matchAll(/"compare":"([^"]+)"/g)) set.add(m[1])
+  INDEXABLE = set
+  return set
+}
+
 export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const pair = params?.pair as string
+  const indexable = indexablePairs().has(pair)
   const vsIndex = pair.lastIndexOf('-vs-')
   if (vsIndex === -1) return { notFound: true }
 
@@ -193,7 +216,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   if (!chartA || !chartB) {
     const missing = !chartA ? rawA.name : rawB.name
     return {
-      props: { personA: clean(rawA), personB: clean(rawB), aspects: [], score: null, missingChart: missing, more: await moreCouples(pair) },
+      props: { personA: clean(rawA), personB: clean(rawB), aspects: [], score: null, missingChart: missing, more: await moreCouples(pair), indexable },
       revalidate: 86400,
     }
   }
@@ -211,7 +234,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     props: {
       personA: clean(rawA), personB: clean(rawB), aspects, score, overlays,
       ...(article && loveLive(article.slug) ? { loveSlug: article.slug, loveTitle: article.title } : {}),
-      more,
+      more, indexable,
     },
     revalidate: 604800,
   }

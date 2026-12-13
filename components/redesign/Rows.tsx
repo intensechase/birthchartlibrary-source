@@ -23,9 +23,9 @@ export function PlanetRow({ b, exact }: { b: VBody; exact: boolean }) {
       {b.alt ? (
         <CardLink card={bodySlug(b.id)} className="psign either">{b.alt.when === 'earlier' ? `${b.alt.sign} or ${b.sign}` : `${b.sign} or ${b.alt.sign}`}</CardLink>
       ) : (
-        <CardLink card={b.sign.toLowerCase()} className="psign">
+        <CardLink card={b.sign.toLowerCase()} className={`psign${exact ? ' exact' : ''}`}>
           <span className={`el-${ELEMENT_OF[b.sign]}`}><Icon name={signIcon(b.sign)} size={16} /></span>
-          {b.sign} {b.noDeg ? null : <span className="deg">{degText(b.deg, exact)}</span>}
+          <span className="sname">{b.sign}</span> {b.noDeg ? null : <span className="deg">{degText(b.deg, exact)}</span>}
         </CardLink>
       )}
       {b.house ? <CardLink card={`house-${b.house}`} className="phouse" label={`${ordinal(b.house)} house`}>{ordinal(b.house)}</CardLink> : null}
