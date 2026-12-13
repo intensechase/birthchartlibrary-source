@@ -4,15 +4,17 @@ import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { HouseOverlay } from '@/lib/swisseph/overlays'
 import { DISC, BODY_ICON } from '@/lib/redesign/astro'
 import { POINT_NAME, isRange, tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
-import { lines, poss } from '@/components/SynastryScoreCard'
+import { poss } from '@/components/SynastryScoreCard'
 import { Face, SignChip } from '@/components/redesign/HomePage'
 import { LearnHero, Facts, Fold } from '@/components/redesign/Learn'
 import { AdbCredit } from '@/components/AdbCredit'
 import { shortNames } from '@/lib/short-name'
 
 // Two charts compared (stage 'compare'): the celebrity compare pages and the
-// synastry calculator result. Who the two are, the match letter with Ease and
-// Spark, what helps and strains most, then each aspect with its text.
+// synastry calculator result. Who the two are, the match word with Ease and
+// Spark, then the strongest contacts grouped into what helps and what strains,
+// each showing its first line until opened (design B, owner 12/13:
+// docs/site/2026-12-13-comparison-page-b-plan.md).
 // The reader's own chart on the calculator result; the text then says "you" and "your".
 export const YOU = 'You'
 const withYou = (a: string, b: string) => a === YOU || b === YOU
@@ -57,8 +59,6 @@ function smoother(s: SynastryScore): string {
 
 export function SynScore({ score, a, b }: { score: SynastryScore; a: string; b: string }) {
   const moves = isRange(score)
-  const helps = lines(score.helps, a, b, 3)
-  const strains = lines(score.strains, a, b, 2)
   return (
     <section className="lsec synscore" id="match">
       <div className="synhead">
@@ -72,8 +72,6 @@ export function SynScore({ score, a, b }: { score: SynastryScore; a: string; b: 
         { label: 'Ease', value: <>{moves ? <span className="nb">{score.range?.low} to {score.range?.high}</span> : score.ease}<small className="of"> smoother than {smoother(score)} of pairs</small></> },
         { label: 'Spark', value: <>{score.spark}<small className="of"> more contact than {score.range ? 'about ' : ''}{score.spark}% of pairs</small></> },
       ]} />
-      {helps.length ? <><h3>Helped most by</h3><ul className="pts">{helps.map((t, i) => <li key={i}>{t}</li>)}</ul></> : null}
-      {strains.length ? <><h3>Strained most by</h3><ul className="pts">{strains.map((t, i) => <li key={i}>{t}</li>)}</ul></> : null}
       <p className="disclose">For entertainment. A score cannot tell you whether a relationship will work, so please do not make big decisions from it.</p>
     </section>
   )
@@ -84,22 +82,47 @@ function AspectText({ text }: { text: string }) {
   return <>{rest.length ? <p><b>{hook}</b></p> : <p>{hook}</p>}{rest.map((t, i) => <p key={i}>{t}</p>)}</>
 }
 
+// "5 help and 3 strain", or "4 help, 3 strain and 1 could go either way".
+function groupCounts(h: number, s: number, m: number): string {
+  const parts = [`${h} help${h === 1 ? 's' : ''}`, `${s} strain${s === 1 ? 's' : ''}`]
+  if (m) parts.push(`${m} could go either way`)
+  return parts.length === 3 ? `${parts[0]}, ${parts[1]} and ${parts[2]}` : `${parts[0]} and ${parts[1]}`
+}
+
+// One contact: its first line shows while closed; the rest and how exact it is inside.
+function AspectRow({ x, a, b }: { x: SynastryAspect; a: string; b: string }) {
+  const [hook, ...rest] = x.interpretation.split('\n\n')
+  return (
+    <Fold disc={{ color: x.mixed ? '#FBBF24' : x.isHarmonic ? '#34D399' : '#FB7185', icon: x.aspectType }}
+      title={`${poss(a, true, '’')} ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${poss(b, false, '’')} ${POINT_NAME[x.planet2] ?? x.planet2}`}
+      sub={hook}>
+      {rest.map((t, i) => <p key={i}>{t}</p>)}
+      <p className="orb">{x.within ? `Within ${x.within}° of exact` : `${x.orb}° from exact`}.</p>
+    </Fold>
+  )
+}
+
 export function SynAspects({ aspects, a, b, total, lede }: { aspects: SynastryAspect[]; a: string; b: string; total?: number; lede?: string }) {
   if (!aspects.length) return null
+  const helps = aspects.filter(x => !x.mixed && x.isHarmonic)
+  const strains = aspects.filter(x => !x.mixed && !x.isHarmonic)
+  const mixed = aspects.filter(x => x.mixed)
+  const of = total && total > aspects.length ? `The ${aspects.length} strongest of ${total} contacts between the two charts` : `The ${aspects.length} contacts between the two charts`
   return (
     <section className="lsec" id="aspects">
-      <h2>How {withYou(a, b) ? 'your' : 'their'} planets meet</h2>
-      <p className="lede">{lede ?? (total && total > aspects.length ? `The ${aspects.length} weightiest of ${total} contacts between the two charts.` : `${aspects.length} contacts between the two charts, the weightiest first.`)}</p>
-      <div className="synasp">
-        {aspects.map((x, i) => (
-          <Fold key={i} open={i === 0}
-            disc={{ color: x.mixed ? '#FBBF24' : x.isHarmonic ? '#34D399' : '#FB7185', icon: x.aspectType }}
-            title={`${poss(a, true, '’')} ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${poss(b, false, '’')} ${POINT_NAME[x.planet2] ?? x.planet2}`}
-            sub={`${x.mixed ? 'Strong, could go either way' : x.isHarmonic ? 'Helps' : 'Strains'}, ${x.within ? `within ${x.within}° of exact` : `${x.orb}° from exact`}`}>
-            <AspectText text={x.interpretation} />
-          </Fold>
-        ))}
-      </div>
+      <h2>Why {withYou(a, b) ? 'you' : 'they'} fit the way {withYou(a, b) ? 'you' : 'they'} do</h2>
+      <p className="lede">{lede ?? `${of}: ${groupCounts(helps.length, strains.length, mixed.length)}. Tap any one to read it.`}</p>
+      <h3 className="syngrp helps">What helps</h3>
+      {helps.length ? <div className="synasp">{helps.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+        : <p className="none">None of the strongest contacts helps.</p>}
+      <h3 className="syngrp strains">What strains</h3>
+      {strains.length ? <div className="synasp">{strains.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+        : <p className="none">None of the strongest contacts strains.</p>}
+      {mixed.length ? <>
+        <h3 className="syngrp mixed">Could go either way</h3>
+        <p className="lede sm">Strong meetings that work out well or badly depending on the two people.</p>
+        <div className="synasp">{mixed.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+      </> : null}
     </section>
   )
 }

@@ -562,7 +562,7 @@ export default function SynastryPage() {
         ) : (
           <>
             <LearnHero crumbs={[{ label: 'Calculators', href: '/calculators' }, { label: 'Compare two charts' }]} title="Compare two charts">
-              <p>Two birth charts side by side: a match letter from S to D, what helps, what strains, and every contact between the two read plainly.{isLoggedIn ? '' : ' Free, no account.'}</p>
+              <p>Two birth charts side by side: how well they match, from Rare ease to Takes work, what helps, what strains, and every contact between the two read plainly.{isLoggedIn ? '' : ' Free, no account.'}</p>
             </LearnHero>
             {stillHere ? <p className="hint still">Your last comparison is still open in this tab. <Link className="tlink" href="/calculators/synastry?result=1" shallow>Open it</Link></p> : null}
             <form className="mform synform" onSubmit={handleSubmit}>

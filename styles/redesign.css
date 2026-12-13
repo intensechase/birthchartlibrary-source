@@ -1115,6 +1115,13 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synscore .lfacts .tile span { font-size: 26px; }
 .rdp .synscore .of { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
 .rdp .synasp .fold .disc { color: var(--dark); }
+/* Design B (12/13): contacts grouped, a colored dot before each group heading matches the row discs. */
+.rdp .syngrp { display: flex; align-items: center; gap: 8px; margin: 22px 0 8px; }
+.rdp .syngrp::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.rdp .syngrp.helps { --c: #34D399; } .rdp .syngrp.strains { --c: #FB7185; } .rdp .syngrp.mixed { --c: #FBBF24; }
+.rdp #aspects .none { color: var(--sub); margin: 0; }
+.rdp #aspects .lede.sm { font-size: 15px; margin: 0 0 8px; }
+.rdp .synasp .fold .orb { color: var(--sub); font-size: 14px; }
 .rdp .synnote { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--panel); font-size: 15px; color: var(--ink); }
 .rdp .lrn .mbar { margin-top: 24px; }
 .rdp .mbar .check { margin-top: 6px; }

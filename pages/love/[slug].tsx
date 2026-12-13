@@ -109,7 +109,7 @@ export default function LoveArticlePage({ article, slug, comparePair, related: r
               </section>
             ) : null}
             <div className="nexts cta">
-              {comparePair ? <Link className="nx" href={`/celebrity-birth-charts/compare/${comparePair}`}><b>How their two charts meet</b><small>Every planet in one chart against the other, with a match letter.</small></Link> : null}
+              {comparePair ? <Link className="nx" href={`/celebrity-birth-charts/compare/${comparePair}`}><b>How their two charts meet</b><small>Every planet in one chart against the other, and how well the two match.</small></Link> : null}
               <Link className="nx" href={cta.href}><b>{cta.title}</b><small>{cta.sub}</small></Link>
             </div>
             <NextLinks title="Related" links={relatedArticles.map(r => ({ href: `/love/${r.slug}`, title: r.title }))} />
