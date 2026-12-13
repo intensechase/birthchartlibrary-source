@@ -1,3 +1,4 @@
+/* Corner sizes (tidy 12/13): rows + inputs 14, cards 16, big panels + sheets 20; chips 10-12; pills 999. */
 /* Redesign page styles (Planisphere). Ported from the working model
    (_bcl-design-concept/model-src/model-template.html). Everything is scoped
    under .rdp so pages that are not rebuilt yet don't change. Colors come
@@ -195,7 +196,7 @@
 .rdp .aspfilter.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent); }
 .rdp .aspfilter button { flex: none; min-height: 36px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
 .rdp .sub { margin-top: 26px; font-size: 17px; font-weight: 600; }
-.rdp .extras { margin-top: 30px; padding: 4px 16px 18px; border: 1px dashed var(--rule); border-radius: 18px; }
+.rdp .extras { margin-top: 30px; padding: 4px 16px 18px; border: 1px dashed var(--rule); border-radius: 20px; }
 .rdp .extras .xlabel { display: inline-block; margin-top: 14px; padding: 2px 10px; border-radius: 999px; background: var(--panel2); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
 .rdp .extras .sub:first-of-type { margin-top: 16px; }
 .rdp .note { margin-top: 10px; font-size: 13px; color: var(--sub); }
@@ -326,7 +327,7 @@
 
 /* ---------- card sheet ---------- */
 .rdp .scrim { position: fixed; inset: 0; background: rgb(8 10 24 / .6); z-index: 20; }
-.rdp .sheet { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: var(--night); border-radius: 24px 24px 0 0; border-top: 1px solid var(--rule);
+.rdp .sheet { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto; overscroll-behavior: contain; background: var(--night); border-radius: 20px 24px 0 0; border-top: 1px solid var(--rule);
   padding: 8px max(20px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px)); }
 .rdp .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 4px auto 6px; }
 @media (min-width: 900px) {
@@ -347,7 +348,7 @@
 .rdp .shead p { margin-top: 4px; font-size: 15px; color: var(--sub); }
 .rdp .shead p.bd { margin-top: 2px; font-size: 15px; font-weight: 600; color: var(--link); }
 .rdp .shead p.bd .ln { color: var(--sub); font-weight: 400; }
-.rdp .minestrip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 18px 0 4px; padding: 16px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--rule); }
+.rdp .minestrip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 18px 0 4px; padding: 16px 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--rule); }
 .rdp .minestrip small { display: block; color: var(--sub); font-size: 13px; }
 .rdp .minestrip b { font-size: 18px; }
 .rdp .minestrip .acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -438,7 +439,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .hm .open .sub { margin-top: 10px; color: var(--sub); font-size: 16px; font-weight: 400; max-width: 34em; }
 .rdp .hm .open .sub a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .rdp .hsearch { position: relative; margin-top: 20px; max-width: 640px; }
-.rdp .hsearch input { width: 100%; min-height: 56px; padding: 0 16px 0 50px; border-radius: 18px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font-size: 17px; }
+.rdp .hsearch input { width: 100%; min-height: 56px; padding: 0 16px 0 50px; border-radius: 16px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font-size: 17px; }
 .rdp .hsearch input::placeholder { color: var(--sub); }
 .rdp .hsearch input:focus { outline: none; border-color: var(--link); }
 .rdp .hsearch > svg { position: absolute; left: 16px; top: 18px; color: var(--sub); }
@@ -452,7 +453,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .picks a:hover { border-color: var(--link); color: var(--fg); }
 .rdp .mineline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; font-size: 14px; color: var(--sub); } /* review #16 */
 
-.rdp .hm .card { background: var(--base); border: 1px solid var(--rule); border-radius: 24px; padding: 20px; min-width: 0; }
+.rdp .hm .card { background: var(--base); border: 1px solid var(--rule); border-radius: 20px; padding: 20px; min-width: 0; }
 .rdp .hm .label { font-size: 14px; color: var(--link); font-weight: 600; }
 .rdp .hm .card h2 { font-size: 22px; font-weight: 650; margin-top: 4px; }
 .rdp .hm .band { margin-top: 48px; }
@@ -561,7 +562,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .mine { max-width: 560px; padding-top: 32px; }
 .rdp .mine h1 { font-size: clamp(30px, 8vw, 44px); line-height: 1.08; font-weight: 700; }
 .rdp .mine > .sub { margin-top: 10px; font-size: 16px; font-weight: 400; color: var(--sub); }
-.rdp .mform { margin-top: 24px; padding: 20px; border-radius: 24px; background: var(--night); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 16px; }
+.rdp .mform { margin-top: 24px; padding: 20px; border-radius: 20px; background: var(--night); border: 1px solid var(--rule); display: flex; flex-direction: column; gap: 16px; }
 .rdp .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); }
 .rdp .seg button { min-height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--sub); }
 .rdp .seg button[aria-checked="true"] { background: var(--linkhi); color: var(--dark); }
@@ -651,7 +652,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .signtile { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 12px; border-radius: 16px; background: var(--panel); font-size: 15px; font-weight: 600; min-width: 0; }
 .rdp .signtile:hover { background: var(--panel2); }
 .rdp .popgrid { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.rdp .popgrid a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 12px 8px 8px; border-radius: 18px; background: var(--night); border: 1px solid var(--rule); min-width: 0; }
+.rdp .popgrid a { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--night); border: 1px solid var(--rule); min-width: 0; }
 .rdp .popgrid a:hover { border-color: var(--link); }
 .rdp .popgrid b { display: block; font-size: 15px; line-height: 1.25; }
 .rdp .popgrid small { display: block; font-size: 13px; color: var(--sub); }
@@ -1056,7 +1057,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .cpl .cfaces .face + .face { margin-left: -12px; box-shadow: 0 0 0 3px var(--panel); }
 @media (max-width: 400px) { .rdp .cpl .rs { width: 64px; } }
 /* Calculator answer strip: the rising sign (or Big Three) said first, above the chart. */
-.rdp .ans { margin-top: 16px; padding: 18px; border-radius: 24px; background: var(--panel); border: 1px solid var(--rule); }
+.rdp .ans { margin-top: 16px; padding: 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--rule); }
 .rdp .ans .ak { margin: 0 0 12px; color: var(--link); font-size: 14px; font-weight: 600; }
 .rdp .ans .ag { display: grid; gap: 10px; }
 .rdp .ans .ai { display: flex; align-items: flex-start; gap: 14px; padding: 4px; border-radius: 16px; color: inherit; text-align: left; }
@@ -1117,7 +1118,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synform .filt .chip { min-height: 40px; }
 .rdp .synsides { display: grid; gap: 16px; }
 @media (min-width: 720px) { .rdp .synsides { grid-template-columns: 1fr 1fr; } }
-.rdp .synside { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 14px; border: 1px solid var(--rule); border-radius: 18px; min-width: 0; }
+.rdp .synside { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 14px; border: 1px solid var(--rule); border-radius: 16px; min-width: 0; }
 .rdp .synside legend { padding: 0 6px; font-size: 15px; font-weight: 650; color: var(--fg); }
 .rdp .seg.n3 { grid-template-columns: repeat(3, 1fr); }
 .rdp .seg.n3 button { font-size: 14px; }
@@ -1171,7 +1172,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .lrn .invite.top { margin-top: 32px; }
 .rdp .lrn .hlist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
 @media (min-width: 900px) { .rdp .lrn .hlist { grid-template-columns: 1fr 1fr; } }
-.rdp .lrn .hlist > li { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 18px; background: var(--night); border: 1px solid var(--rule); }
+.rdp .lrn .hlist > li { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--night); border: 1px solid var(--rule); }
 .rdp .lrn .hhead { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .rdp .lrn .hhead b { display: block; font-size: 17px; font-weight: 650; }
 .rdp .lrn .hhead small { display: block; font-size: 13px; color: var(--sub); }

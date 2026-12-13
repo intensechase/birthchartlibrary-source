@@ -5,10 +5,11 @@ import Link from 'next/link'
 import { useEffect } from 'react'
 import { track } from '@/lib/track'
 import { getUser } from '@/lib/auth'
-import { queryOne, parseJsonb } from '@/lib/db'
-import { decryptBirthFields } from '@/lib/crypto'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
 import type { CelebView } from '@/lib/redesign/celeb-view'
+import { loadSavedChart, chartDataOf, savedChartView } from '@/lib/redesign/saved-chart'
+import { takeExtras, leanView } from '@/lib/redesign/card-texts'
+import { versionOf } from '@/lib/redesign/card-texts-version'
 import { TextPage } from '@/components/redesign/Learn'
 import MinePage, { OwnerLine, OwnerFoot, SharedBar, titleOf } from '@/components/redesign/MinePage'
 
@@ -35,34 +36,18 @@ interface Props {
   // stage 'mine'
   view?: CelebView | null
   subjectName?: string | null
+  cardTexts?: string
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async (context) => {
   const id = context.params?.id as string
-  // Chart ids are UUIDs; anything else is simply not found (it used to reach the DB and 500).
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id ?? '')) return { notFound: true }
+  // Chart ids are UUIDs; anything else is simply not found. Owner, or anyone while public (lib/redesign/saved-chart.ts,
+  // shared with /api/card-texts/chart/<id> so the two never disagree on who may see a chart).
+  const found = await loadSavedChart(id, await getUser(context))
+  if (!found) return { notFound: true }
+  const { chart, isOwner } = found
 
-  const [user, chartRow] = await Promise.all([
-    getUser(context),
-    queryOne<{ id: string; user_id: string; label: string; birth_date: string; birth_time: string | null; birth_city: string; birth_lat: number; birth_lng: number; timezone: string; chart_data: unknown; is_public: boolean; is_primary: boolean; subject_name: string | null; birth_time_enc: string | null; birth_city_enc: string | null; birth_lat_enc: string | null; birth_lng_enc: string | null }>(
-      'SELECT id, user_id, label, birth_date, birth_time, birth_city, birth_lat, birth_lng, timezone, chart_data, is_public, is_primary, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc FROM birth_charts WHERE id = $1',
-      [id]
-    ),
-  ])
-
-  if (!chartRow) return { notFound: true }
-
-  // Verify access: owner or public
-  if (!chartRow.is_public && (!user || user.id !== chartRow.user_id)) {
-    return { notFound: true }
-  }
-
-  // Prefer encrypted columns; fall back to plaintext during the dual-write
-  // window (migration 0013). After the backfill + drop, only _enc remains.
-  const decrypted = decryptBirthFields(chartRow)
-  const chart = { ...chartRow, ...decrypted }
-
-  const chartData = parseJsonb<BirthChartData | null>(chart.chart_data)
+  const chartData = chartDataOf(chart)
   if (!chartData) {
     return {
       props: {
@@ -73,8 +58,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
     }
   }
 
-  const isOwner = !!user && user.id === chart.user_id
-
   const sunSign     = chartData.planets.find(p => p.planet === 'SUN')?.sign     ?? null
   const moonSign    = chartData.planets.find(p => p.planet === 'MOON')?.sign    ?? null
   const risingSign  = chartData.ascendantSign ?? null
@@ -82,12 +65,11 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   const venusSign   = chartData.planets.find(p => p.planet === 'VENUS')?.sign   ?? null
   const marsSign    = chartData.planets.find(p => p.planet === 'MARS')?.sign    ?? null
 
-  // Stage 'mine': read like a celebrity chart. "Your" only for the owner's own
-  // chart; anyone else opening a shared link reads it in the third person.
-  let view: CelebView
-  const subjectName = chart.subject_name || (isOwner ? null : 'this person')
-  const { buildMineView } = await import('@/lib/redesign/mine-view')
-  view = await buildMineView({ chart: chartData, birthDate: chart.birth_date, birthTime: chart.birth_time ?? null, birthCity: chart.birth_city ?? '', subjectName, lat: chart.birth_lat, lng: chart.birth_lng })
+  // Stage 'mine': read like a celebrity chart. Card bodies + the Whole Sign layer leave the page data and load on the
+  // reader's first touch from /api/card-texts/chart/<id> (page weight, 12/13; same pattern as celebrity pages).
+  const built: CelebView = await savedChartView(chart, chartData, isOwner)
+  const view = leanView(built)
+  const cardTexts = `/api/card-texts/chart/${chart.id}?v=${versionOf({ main: takeExtras(built) })}`
 
   return {
     props: {
@@ -107,6 +89,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
       venusSign,
       marsSign,
       view: view ? JSON.parse(JSON.stringify(view)) : null,
+      cardTexts,
       subjectName: chart.subject_name || null,
       metaTitle: `${chart.label || 'My Chart'}: Birth Chart`,
       // No birth date, time or place in the page's own description either (owner 12/10, guide 9 words rule):
@@ -116,7 +99,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   }
 }
 
-export default function ChartDetailPage({ noData, chartData, label, birthDate, birthTime, birthCity, isOwner, isPublic: initialIsPublic, chartId, sunSign, moonSign, risingSign, mercurySign, venusSign, marsSign, metaTitle, metaDescription, view, subjectName, own }: Props) {
+export default function ChartDetailPage({ noData, chartData, label, birthDate, birthTime, birthCity, isOwner, isPublic: initialIsPublic, chartId, sunSign, moonSign, risingSign, mercurySign, venusSign, marsSign, metaTitle, metaDescription, view, subjectName, own, cardTexts }: Props) {
   useEffect(() => { if (own) track('my_chart_opened') }, [own, chartId])
 
   const shareUrl = `https://birthchartlibrary.com/birth-chart/${chartId}`
@@ -175,7 +158,7 @@ export default function ChartDetailPage({ noData, chartData, label, birthDate, b
   return (
     <>
       {head}
-      <MinePage chart={{ view, birthDate: birthDate!, birthTime: birthTime ?? null, birthCity: birthCity ?? '', subjectName: isOwner ? subjectName ?? null : subjectName ?? 'this person' }} line={line} foot={foot} heading={heading} />
+      <MinePage cardTexts={cardTexts} chart={{ view, birthDate: birthDate!, birthTime: birthTime ?? null, birthCity: birthCity ?? '', subjectName: isOwner ? subjectName ?? null : subjectName ?? 'this person' }} line={line} foot={foot} heading={heading} />
     </>
   )
 }

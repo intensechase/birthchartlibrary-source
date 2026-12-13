@@ -11,6 +11,7 @@ import { RATING_SHORT } from '@/lib/birth-time-source'
 import { BODY_ORDER, BODY_NAME, BODY_ICON, SIGN_NAMES, GROUP_COLOR, DISC, ELEMENT_OF, interceptedIn, isWholeSignCusps } from '@/lib/redesign/astro'
 import CardSheet from './CardSheet'
 import { withExtras, type PageExtras } from '@/lib/redesign/card-texts'
+import { signLine } from '@/lib/redesign/sign-line'
 import ScrollRow from './ScrollRow'
 import { CardLink } from './cards'
 import { Disc, GroupMark } from './Disc'
@@ -84,15 +85,8 @@ const TABS = [['planets', 'Planets'], ['houses', 'Houses'], ['aspects', 'Aspects
 const ROLE: Record<string, string> = { sun: 'Sun', moon: 'Moon', rising: 'Rising' }
 const signOf = (lon: number) => SIGN_NAMES[Math.floor((((lon % 360) + 360) % 360) / 30)]
 
-// First sentence of the card text written for this exact sign (the same text
-// the card opens to), so the two never disagree. A sentence ends at . ! or ?,
-// not at an ellipsis, which is the site's voice pause mid sentence.
-export function signLine(view: CelebView, card: string, sign: string): string {
-  const part = view.cards[card]?.parts.find(p => p.sign === sign)
-  const first = (part?.text ?? '').split(/\n+/)[0]
-  const m = first.match(/^.*?[^.][.!?](?=\s|$)/)
-  return (m ? m[0] : first).trim()
-}
+// signLine moved to lib/redesign/sign-line.ts (12/13); re-exported for ChartTool.
+export { signLine }
 
 // "Sagittarius or Capricorn" breaks after "or" when the tile is narrow, never
 // inside a sign name.

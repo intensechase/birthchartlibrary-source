@@ -20,7 +20,7 @@ export function titleOf(subjectName: string | null) {
   return { title: `${p} birth chart`, whose: p }
 }
 
-export default function MinePage({ chart, top, line, mid, foot, plain, heading }: { chart: MineChart; top?: ReactNode; line?: ReactNode; mid?: ReactNode; foot?: ReactNode; plain?: boolean; heading?: { title: string; whose: string } }) {
+export default function MinePage({ chart, top, line, mid, foot, plain, heading, cardTexts }: { chart: MineChart; cardTexts?: string | null; top?: ReactNode; line?: ReactNode; mid?: ReactNode; foot?: ReactNode; plain?: boolean; heading?: { title: string; whose: string } }) {
   const t = heading ?? titleOf(chart.subjectName)
   return (
     <main className="rdp">
@@ -32,6 +32,7 @@ export default function MinePage({ chart, top, line, mid, foot, plain, heading }
         chartTwins={[]}
         couplePairs={[]}
         personal={{ ...t, top, line, mid, foot, plain }}
+        cardTexts={cardTexts}
       />
     </main>
   )
