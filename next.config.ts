@@ -332,6 +332,11 @@ const nextConfig: NextConfig = {
       { source: '/celebrity-birth-charts/prince-charles', destination: '/celebrity-birth-charts/king-charles-iii', permanent: true },
       { source: '/celebrity-birth-charts/compare/princess-diana-vs-prince-charles', destination: '/celebrity-birth-charts/compare/princess-diana-vs-king-charles-iii', permanent: true },
       { source: '/celebrity-birth-charts/steph-curry', destination: '/celebrity-birth-charts/stephen-curry', permanent: true },
+      // Same-person duplicate rows deleted 12/12 (owner OK; backup in _private/bcl-check). Dressel lands on a
+      // 404 until his bio is written; the redirect is still the right address.
+      { source: '/celebrity-birth-charts/caleb-dressel', destination: '/celebrity-birth-charts/caeleb-dressel', permanent: true },
+      { source: '/celebrity-birth-charts/dressel-caeleb', destination: '/celebrity-birth-charts/caeleb-dressel', permanent: true },
+      { source: '/celebrity-birth-charts/hyunjin-stray-kids', destination: '/celebrity-birth-charts/hyunjin-hwang', permanent: true },
       { source: '/celebrity-birth-charts/matthew-patrick', destination: '/celebrity-birth-charts/matpat', permanent: true },
       { source: '/celebrity-birth-charts/lionel-messi-leo', destination: '/celebrity-birth-charts/lionel-messi', permanent: true },
       { source: '/celebrity-birth-charts/rihanna-fenty', destination: '/celebrity-birth-charts/rihanna', permanent: true },
