@@ -23,6 +23,7 @@ const pt = (a: number, r: number): [number, number] => [f(C + r * Math.cos((a * 
 const MORE_KEY = 'bcl-wheel-more'
 const EXTRA_NAME: Record<string, string> = { SOUTH_NODE: 'South Node', FORTUNE: 'Part of Fortune', LILITH: 'Lilith' }
 const nameOf = (id: string) => BODY_NAME[id] ?? EXTRA_NAME[id] ?? id
+const oxford = (a: string[]) => (a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and ')) // STYLE 1
 const NO_RETRO = new Set(['NORTH_NODE', 'SOUTH_NODE', 'LILITH', 'FORTUNE'])
 
 function sector(a0: number, a1: number, r0: number, r1: number) {
@@ -56,11 +57,14 @@ export interface ChartWheelProps {
   lilith?: number | null
   /** The chart sheet covers the page's reading cards: it closes itself before one opens. */
   beforeCard?: () => void
+  /** The reader's own chart with a Kite: a "Kite" button lights its six lines (owner 12/13). */
+  kite?: { corners: string[]; tip: string } | null
 }
 
-export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, beforeCard }: ChartWheelProps) {
+export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, beforeCard, kite }: ChartWheelProps) {
   const [more, setMore] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
+  const [kiteOn, setKiteOn] = useState(false) // the Kite shown alone; a tapped planet replaces it
   const [hot, setHot] = useState<string | null>(null) // an aspect button under the pointer or keyboard: its line lights up (owner 12/13)
   const uid = useId() // the page and the chart sheet can both draw a wheel: ids must not clash
   const cards = useCards()
@@ -91,7 +95,13 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
   const canRead = (id: string) => cards.has(bodySlug(id))
-  const pick = (id: string) => { if (hasLines(id) || canRead(id)) { setHot(null); setFocus(focus === id ? null : id) } }
+  const pick = (id: string) => { if (hasLines(id) || canRead(id)) { setHot(null); setKiteOn(false); setFocus(focus === id ? null : id) } }
+  // The Kite's six lines: three trines between the corners, the tip's opposition and its two sextiles.
+  const kiteIds = kite ? [...kite.corners, kite.tip] : []
+  const inKite = (a: string, b: string) => !!kite && kiteIds.includes(a) && kiteIds.includes(b)
+  const showKite = kiteOn && !!kite
+  const toggleKite = () => { const v = !kiteOn; setKiteOn(v); setFocus(null); setHot(null); if (v) track('wheel_kite') }
+  const kiteLine = kite ? `${oxford(kite.corners.map(nameOf))} make the Grand Trine; ${nameOf(kite.tip)} is the tip` : ''
   const onKey = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id) } }
 
   const ticks: string[] = []
@@ -158,9 +168,9 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         {/* aspect lines, drawn at the true degrees */}
         <g className="asplines">
           {lines.map(l => {
-            const mine = !!focus && (l.a === focus || l.b === focus)
+            const mine = showKite ? inKite(l.a, l.b) : !!focus && (l.a === focus || l.b === focus)
             const lit = hot === l.key
-            const opacity = lit ? 1 : hot ? (mine ? 0.25 : 0.06) : mine ? 1 : focus ? 0.06 : l.strength
+            const opacity = lit ? 1 : hot ? (mine ? 0.25 : 0.06) : mine ? 1 : focus || showKite ? 0.06 : l.strength
             return <line key={l.key} x1={l.p[0]} y1={l.p[1]} x2={l.q[0]} y2={l.q[1]} className={`${l.hard ? 'hard' : 'soft'}${mine ? ' mine' : ''}${lit ? ' hot' : ''}`} style={{ opacity }} />
           })}
         </g>
@@ -170,7 +180,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           const [g0, g1] = pt(p.shown, R_GLYPH), [d0, d1] = pt(p.shown, R_DEG)
           const [t0, t1] = pt(p.a, R_IN), [t2, t3] = pt(p.a, R_IN - 6), [c0, c1] = pt(p.shown, R_GLYPH + 10)
           const live = hasLines(p.id) || canRead(p.id)
-          const dim = focus && focus !== p.id && !lines.some(l => (l.a === focus && l.b === p.id) || (l.b === focus && l.a === p.id))
+          const dim = showKite ? !kiteIds.includes(p.id) : focus && focus !== p.id && !lines.some(l => (l.a === focus && l.b === p.id) || (l.b === focus && l.a === p.id))
           return (
             <g key={p.id} className={`pl${focus === p.id ? ' on' : ''}${dim ? ' dim' : ''}${p.id in EXTRA_NAME ? ' extra' : ''}`}
               {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show its aspects and reading`, onClick: () => pick(p.id), onKeyDown: onKey(p.id) } : {})}>
@@ -203,13 +213,23 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setFocus(null)}>Show all lines</button></p>
         </div>
       ) : null}
+      {showKite ? (
+        <div className="wpick" aria-live="polite">
+          <p>
+            <b>Your Kite</b>: {kiteLine}
+            {cards.has('kite') ? <> · <button type="button" className="tlink" onClick={() => read('kite')}>Read about it</button></> : null}
+          </p>
+          <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setKiteOn(false)}>Show all lines</button></p>
+        </div>
+      ) : null}
+      {showKite ? <p className="wprint" aria-hidden="true">Showing the Kite: {kiteLine}.</p> : null}
       {focusPt ? (
         // Paper copy of the strip (owner 12/13: print what's highlighted). Hidden on screen and from screen readers,
         // which already have the strip above.
         <p className="wprint" aria-hidden="true">
           Showing {nameOf(focusPt.id)} in {SIGN_NAMES[Math.floor((((focusPt.lon % 360) + 360) % 360) / 30)]}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}{focusAsp.length ? `, and its aspects: ${focusAsp.map(x => `${nameOf(x.a)} ${x.type} ${nameOf(x.b)}`).join(', ')}.` : '.'}
         </p>
-      ) : (
+      ) : showKite ? null : (
         <p className="wheelnote">
           AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider.<span className="tapnote"> Tap a planet to see its aspects and read about it.</span>
         </p>
@@ -217,6 +237,11 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
       <button type="button" className="toggle" aria-pressed={more} onClick={toggleMore}>
         More points <span className="knob" aria-hidden="true" />
       </button>
+      {kite ? (
+        <button type="button" className="toggle" aria-pressed={showKite} onClick={toggleKite}>
+          Kite <span className="knob" aria-hidden="true" />
+        </button>
+      ) : null}
     </div>
   )
 }

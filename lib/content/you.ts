@@ -1,7 +1,7 @@
 // SERVER ONLY. The "you" texts and reading entries from the database (phase 2 step 4, family 5; plan
 // docs/site/2026-12-09-phase2-plan.md). Rebuilds the same maps the code copy exported (lib/reading/planet-text.ts
 // YOU_*, lib/reading/entries.ts ENTRIES), keyed the same way, so each reader only swaps where the map comes from.
-// Row layout: docs/site/2026-12-09-phase2-plan.md step 3. Every entry is plain voice except the kite pattern.
+// Row layout: docs/site/2026-12-09-phase2-plan.md step 3. Every entry is plain voice (the kite since 12/13).
 import { readings, type Reading } from '@/lib/content/read'
 
 // One reading entry ("you" voice; aspect_pair / sun_rising / big_three / house_sign / kite rows).
@@ -43,7 +43,7 @@ export async function youTexts(): Promise<YouTexts> {
   for (const r of you(sunRising)) t.ENTRIES[`SUN_ASC:${r.sign}|${r.pair_sign}`] = entryOf(r, true)
   for (const r of you(bigThree)) t.ENTRIES[`${r.planet}:${r.sign}`] = entryOf(r, true)
   for (const r of you(houseSign)) t.ENTRIES[`HOUSE:${r.house}|${r.sign}`] = entryOf(r, true)
-  for (const r of you(kite)) t.ENTRIES['PATTERN:kite'] = entryOf(r, false)
+  for (const r of you(kite)) t.ENTRIES['PATTERN:kite'] = entryOf(r, true)
   const angleMap: Record<string, Record<string, string>> = { ASC: t.YOU_RISING, MC: t.YOU_MC, POF: t.YOU_FORTUNE }
   for (const r of you(angle)) if (r.sign && angleMap[r.planet!]) angleMap[r.planet!][r.sign] = r.you_text!
   return t

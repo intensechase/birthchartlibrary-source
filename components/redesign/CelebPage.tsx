@@ -275,7 +275,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
               <p className="skynote">Choose a planet to read about it.</p>
               {view.cusps && view.mc != null ? (
                 <WheelBox title={personal ? personal.title : celeb.name} when={when} place={celeb.birth_city} houses={hasWs ? { whole: wholeSign, set: setWholeSign } : undefined} bodies={view.bodies} aspects={view.aspects} asc={view.asc} mc={view.mc} cusps={view.cusps} lilith={view.lilith}
-                  system={ws || isWholeSignCusps(view.cusps) ? 'Whole Sign houses' : 'Placidus houses'} />
+                  system={ws || isWholeSignCusps(view.cusps) ? 'Whole Sign houses' : 'Placidus houses'} kite={pView.kite} />
               ) : null}
             </div>
           ) : null}

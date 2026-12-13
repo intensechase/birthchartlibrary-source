@@ -87,6 +87,8 @@ export interface CelebView {
   hasWholeSign?: true
   /** Lilith's longitude (timed charts): only the chart wheel's "More points" uses it. */
   lilith?: number
+  /** The reader's own chart with a Kite (owner 12/13): its card, and the wheel's Kite button. */
+  kite?: { corners: string[]; tip: string } | null
 }
 export type HouseLayer = Pick<CelebView, 'bodies' | 'cusps' | 'fortuneHouse' | 'standsOut' | 'cards'>
 
@@ -111,6 +113,8 @@ function houseOfLon(lon: number, cusps: number[]): number {
   return 1
 }
 const list = (a: string[]) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] ?? '')
+// STYLE 1 (Oxford comma); list() above predates the rule and is used site-wide, so the Kite uses this one.
+const oxford = (a: string[]) => (a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and '))
 const the = (id: string) => (id === 'SUN' || id === 'MOON' ? 'the ' + BODY_NAME[id] : BODY_NAME[id])
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const art = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w // "an opposition", "a trine"
@@ -735,6 +739,37 @@ ${e.text}` },
       ],
     }
   }
+  // The Kite (owner 12/13): a Grand Trine plus a fourth planet opposite one corner and sextile the other two.
+  // It was on the old reading page and got left behind when that page folded into this one (12/8). Reader's
+  // own chart only (its text is a "you" entry), timed charts only, from the same aspects the wheel draws.
+  let kite: CelebView['kite'] = null
+  const kiteEntry = hasTime ? youEntry('PATTERN:kite') : null
+  if (kiteEntry) {
+    const has = (p: string, t: string, q: string) => aspects.some(x => x.type === t && ((x.a === p && x.b === q) || (x.a === q && x.b === p)))
+    const ids = settled.map(b => b.id)
+    outer: for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) for (let k = j + 1; k < ids.length; k++) {
+      const [p, q, r] = [ids[i], ids[j], ids[k]]
+      if (!(has(p, 'trine', q) && has(q, 'trine', r) && has(p, 'trine', r))) continue
+      for (const tip of ids) {
+        if (tip === p || tip === q || tip === r) continue
+        for (const [o, s1, s2] of [[p, q, r], [q, p, r], [r, p, q]]) {
+          if (has(tip, 'opposition', o) && has(tip, 'sextile', s1) && has(tip, 'sextile', s2)) { kite = { corners: [o, s1, s2], tip }; break outer }
+        }
+      }
+    }
+  }
+  if (kite && kiteEntry) {
+    const [o, s1, s2] = kite.corners, tip = byId[kite.tip]
+    const els = [...new Set(kite.corners.map(id => ELEMENT_OF[byId[id].sign]))]
+    cards.kite = {
+      key: 'kite', title: 'Kite', disc: { color: els.length === 1 ? GROUP_COLOR[els[0]] : DISC.SUN, icon: 'trine' },
+      chips: [...kite.corners, kite.tip].map(id => ({ label: BODY_NAME[id], small: byId[id].sign, icons: [BODY_ICON[id]], card: bodySlug(id) })),
+      parts: [
+        { head: 'In your chart', text: `Your Grand Trine${els.length === 1 ? ` is in ${els[0].toLowerCase()} signs` : ''}: ${oxford(kite.corners.map(the))}. ${cap(the(kite.tip))} is the tip of the Kite. It sits opposite ${the(o)} and makes sextiles to ${the(s1)} and ${the(s2)}${tip.house ? `, from the ${ordinal(tip.house)} house (${HOUSE_KEYS[tip.house]})` : ''}.` },
+        ...entryParts(kiteEntry, 'Your Kite'), // not "What ...": CardSheet folds those as general explainers
+      ],
+    }
+  }
   // No "Strongest element" tile: the Elements list right below already marks it (design review #15, owner 12/10).
   if (cards.midheaven) tiles.push({ label: 'Midheaven', value: chart.midheavenSign, card: 'midheaven' })
   if (cards.fortune) tiles.push({ label: 'Part of Fortune', value: cards.fortune.title.replace('Part of Fortune in ', ''), card: 'fortune' })
@@ -796,6 +831,13 @@ ${e.text}` },
       icons: [signIcon(x.s)],
     })
   }
+  // The Kite (its card is built above): right after the stellium, the other shape made of several planets.
+  if (kite && cards.kite) standsOut.push({
+    card: 'kite',
+    title: `A Kite, with ${the(kite.tip)} at the tip`,
+    note: `A Grand Trine of ${oxford(kite.corners.map(the))}, pulled into play by ${the(kite.tip)}`,
+    icons: ['trine', BODY_ICON[kite.tip]],
+  })
   // Strongest placements (review 12/9): a planet in its own sign or exalted, angular houses first
   // (1st, 4th, 7th, 10th), at most three. Then any element with no planets in it.
   const ANGULAR = new Set([1, 4, 7, 10])
@@ -824,6 +866,7 @@ ${e.text}` },
   return {
     name, hasTime, asc: hasTime ? chart.ascendant : null, mc: hasTime ? chart.midheaven : null, cusps, risingSign, day,
     bodies, aspects, groups, numbers, tiles, bigThree, signChanges, tier, cards, noAds: opts.frontPageSkip, fortuneHouse, standsOut,
+    ...(kite ? { kite } : {}),
     ...(hasTime && lilithLon != null ? { lilith: Math.round(lilithLon * 1000) / 1000 } : {}),
   }
 }
