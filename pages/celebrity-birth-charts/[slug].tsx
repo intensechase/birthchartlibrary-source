@@ -374,7 +374,8 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
           image_proxy: celeb.image_url ? `/api/img/${celeb.slug}` : null,
           photo_credit: toPhotoCredit(celeb),
           birth_name: celeb.birth_name || null,
-          chart_summary: celeb.chart_summary as Record<string, unknown> | null,
+          // Stored summary carries a noon Midheaven + house stelliums for untimed rows.
+          chart_summary: timed ? celeb.chart_summary as Record<string, unknown> | null : null,
         },
         birthTimeSource: getBirthTimeSource(celeb.birth_time, celeb.metadata),
         chartData: serializedChartData,
