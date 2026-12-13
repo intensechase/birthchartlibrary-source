@@ -135,7 +135,8 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
       return { partner, summary: pairData.summary, score, scoreLabel: scoreLabel(score), slug: getPairSlug(singleSign, partner) }
     }).sort((a, b) => b.score - a.score)
 
-    const topMatches = pairings.filter(p => p.score >= 70 && p.partner !== singleSign).slice(0, 4).map(p => p.partner)
+    // All the easy matches (owner 12/13: a cap of 4 dropped a fellow fire sign for no reason).
+    const topMatches = pairings.filter(p => p.score >= 70 && p.partner !== singleSign).map(p => p.partner)
     const challengingMatches = pairings.filter(p => p.score < 55 && p.partner !== singleSign).slice(-3).map(p => p.partner)
     const hubCouples = await loadHubCouples(singleSign)
 
@@ -190,11 +191,14 @@ function HubPage({ sign, pairings, hubCouples, topMatches, challengingMatches }:
   const title = `${sign} Compatibility: Best and Worst Matches, Ranked`
   const description = `${topMatches.length ? `${sign}'s best matches: ${and(topMatches)}. ` : ''}${challengingMatches.length ? `Hardest: ${and(challengingMatches)}. ` : ''}All 12 signs ranked by how the elements mix${hubCouples.length ? `, with famous ${sign} couples` : ''}.`
 
+  const self = pairings.find(p => p.partner === sign)
+  const hardest = pairings.filter(p => p.partner !== sign && challengingMatches.includes(p.partner)).sort((x, y) => x.score - y.score)[0]
   const faqs = [
-    { question: `Who is ${sign} most compatible with?`, answer: `${sign}'s best matches are typically ${topMatches.join(', ')}. ${inLove.tip}` },
-    { question: `Who is ${sign} least compatible with?`, answer: `${sign} tends to face the most friction with ${challengingMatches.join(', ')}, though every pairing has growth potential with self-awareness and communication.` },
+    { question: `Who is ${sign} most compatible with?`, answer: `${sign}'s best matches are typically ${and(topMatches)}. ${inLove.tip}` },
+    // Owner 12/13: these two answers were one template on all 12 hubs; they now quote this sign's own pairing texts.
+    { question: `Who is ${sign} least compatible with?`, answer: `${sign} tends to face the most friction with ${and(challengingMatches)}. ${hardest ? `${sign} and ${hardest.partner}, in short: ${hardest.summary}` : ''}`.trim() },
     { question: `What does ${sign} need in a relationship?`, answer: `${sign} needs ${inLove.needs}. They bring ${inLove.brings} to any partnership.` },
-    { question: `Is ${sign} compatible with ${sign}?`, answer: `Two ${sign}s understand each other deeply and share the same core values, but they also amplify each other's blind spots. It can work beautifully or intensify challenges, depending on individual charts.` },
+    ...(self ? [{ question: `Is ${sign} compatible with ${sign}?`, answer: `${self.summary} Rated ${self.scoreLabel.toLowerCase()} by how the elements mix; the full pairing page has the details.` }] : []),
   ]
 
   return (

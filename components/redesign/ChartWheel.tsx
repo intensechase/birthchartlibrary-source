@@ -202,6 +202,13 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           ) : null}
           <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setFocus(null)}>Show all lines</button></p>
         </div>
+      ) : null}
+      {focusPt ? (
+        // Paper copy of the strip (owner 12/13: print what's highlighted). Hidden on screen and from screen readers,
+        // which already have the strip above.
+        <p className="wprint" aria-hidden="true">
+          Showing {nameOf(focusPt.id)} in {SIGN_NAMES[Math.floor((((focusPt.lon % 360) + 360) % 360) / 30)]}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}{focusAsp.length ? `, and its aspects: ${focusAsp.map(x => `${nameOf(x.a)} ${x.type} ${nameOf(x.b)}`).join(', ')}.` : '.'}
+        </p>
       ) : (
         <p className="wheelnote">
           AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider.<span className="tapnote"> Tap a planet to see its aspects and read about it.</span>

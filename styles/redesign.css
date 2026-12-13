@@ -181,6 +181,7 @@
 .rdp .wpick .wasp.hard { border-left: 3px solid #e2685d; }
 .rdp .wpick .wasp.soft { border-left: 3px solid #5b8def; }
 .rdp .wpick .wpickfoot { font-size: 14px; color: var(--sub); }
+.rdp .wprint { display: none; } /* paper copy of the tap strip; shown only in print */
 .rdp .wheelfull { text-align: center; font-size: 14px; color: var(--sub); margin: 0 0 8px; }
 .rdp .wheelfull .tlink { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 /* Chart sheet (owner 12/13, components/redesign/ChartSheet.tsx): the wheel at full size over the page, positions beside it. */
@@ -1385,6 +1386,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
      an open one keeps its heading with the wheel; tap-only hints stay on screen. */
   .rdp .wheelbox:not([open]) { display: none !important; }
   .rdp .wheelbox[open] { break-inside: avoid; }
+  .rdp .wprint { display: block !important; font-size: 10pt; color: #000; max-width: 6.3in; margin: 6pt auto 0; }
   .rdp .tapnote, .rdp .wheelfull, .rdp .hsys, .rdp .wpick, .rdp .wheelbox > summary::after { display: none !important; }
   .rdp .wheel .band, .rdp .wheel line { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   /* The chart sheet prints alone, on one landscape page. */
