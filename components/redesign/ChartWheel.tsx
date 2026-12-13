@@ -1,8 +1,9 @@
-import { useMemo, useState, useEffect, type KeyboardEvent } from 'react'
+import { useId, useMemo, useState, useEffect, type KeyboardEvent } from 'react'
 import Icon from '@/components/Icon'
 import type { IconName } from '@/lib/icons/paths'
 import type { VAspect, VBody } from '@/lib/redesign/celeb-view'
-import { BODY_NAME, BODY_ICON, ELEMENT_OF, SIGN_NAMES, ordinal } from '@/lib/redesign/astro'
+import { BODY_NAME, BODY_ICON, ELEMENT_OF, SIGN_NAMES, ordinal, bodySlug } from '@/lib/redesign/astro'
+import { useCards } from './cards'
 import { wheelAngle, spread, orbLimit, HARD, extraPoints, degMin } from '@/lib/redesign/wheel-layout'
 import { track } from '@/lib/track'
 
@@ -53,11 +54,17 @@ export interface ChartWheelProps {
   cusps: number[] // index 1 to 12
   system: string // "Placidus houses", "Whole Sign houses"
   lilith?: number | null
+  /** The chart sheet covers the page's reading cards: it closes itself before one opens. */
+  beforeCard?: () => void
 }
 
-export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith }: ChartWheelProps) {
+export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, beforeCard }: ChartWheelProps) {
   const [more, setMore] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
+  const uid = useId() // the page and the chart sheet can both draw a wheel: ids must not clash
+  const cards = useCards()
+  // Tap a planet: its lines stay, and a strip under the wheel links to its reading and its aspects' readings (owner 12/13).
+  const read = (key: string) => { track('wheel_card'); beforeCard?.(); cards.open(key) }
   useEffect(() => { try { setMore(localStorage.getItem(MORE_KEY) === '1') } catch { /* private mode */ } }, [])
   const toggleMore = () => {
     const v = !more
@@ -82,7 +89,8 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
   }).filter(Boolean) as { key: string; a: string; b: string; hard: boolean; p: [number, number]; q: [number, number]; strength: number }[], [aspects, bodies, asc])
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
-  const pick = (id: string) => { if (hasLines(id)) setFocus(focus === id ? null : id) }
+  const canRead = (id: string) => cards.has(bodySlug(id))
+  const pick = (id: string) => { if (hasLines(id) || canRead(id)) setFocus(focus === id ? null : id) }
   const onKey = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id) } }
 
   const ticks: string[] = []
@@ -92,7 +100,9 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
     ticks.push(`M${x0} ${y0}L${x1} ${y1}`)
   }
   const angles: [string, number][] = [['AC', asc], ['DC', asc + 180], ['MC', mc], ['IC', mc + 180]]
-  const focusCount = focus ? lines.filter(l => l.a === focus || l.b === focus).length : 0
+  const focusPt = focus ? points.find(p => p.id === focus) ?? null : null
+  // Its aspects as the page lists them (conjunctions too, which have no line), closest first.
+  const focusAsp = focus ? aspects.filter(x => x.a === focus || x.b === focus).sort((m, n) => m.orb - n.orb) : []
   const desc = [
     `Rising ${degMin(asc).deg}° ${SIGN_NAMES[Math.floor(((asc % 360) + 360) % 360 / 30)]}, Midheaven ${degMin(mc).deg}° ${SIGN_NAMES[Math.floor(((mc % 360) + 360) % 360 / 30)]}.`,
     ...points.map(p => {
@@ -103,9 +113,10 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   return (
     <div className="wheel">
-      <svg viewBox={`${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`} role="img" aria-labelledby="wheel-t wheel-d">
-        <title id="wheel-t">{`Chart wheel, ${system}`}</title>
-        <desc id="wheel-d">{desc}</desc>
+      {/* role group, not img: the planets inside are buttons, and a screen reader skips everything inside an img (a11y check 12/13) */}
+      <svg viewBox={`${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`} role="group" aria-labelledby={`${uid}t`} aria-describedby={`${uid}d`}>
+        <title id={`${uid}t`}>{`Chart wheel, ${system}`}</title>
+        <desc id={`${uid}d`}>{desc}</desc>
         {/* zodiac band: a faint element colour per sign, the sign's glyph in the middle */}
         {SIGN_NAMES.map((s, i) => {
           const a0 = wheelAngle(i * 30, asc), a1 = a0 + 30, [x, y] = pt(a0 + 15, R_SIGN)
@@ -156,11 +167,11 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           const { deg } = degMin(p.lon)
           const [g0, g1] = pt(p.shown, R_GLYPH), [d0, d1] = pt(p.shown, R_DEG)
           const [t0, t1] = pt(p.a, R_IN), [t2, t3] = pt(p.a, R_IN - 6), [c0, c1] = pt(p.shown, R_GLYPH + 10)
-          const live = hasLines(p.id)
+          const live = hasLines(p.id) || canRead(p.id)
           const dim = focus && focus !== p.id && !lines.some(l => (l.a === focus && l.b === p.id) || (l.b === focus && l.a === p.id))
           return (
             <g key={p.id} className={`pl${focus === p.id ? ' on' : ''}${dim ? ' dim' : ''}${p.id in EXTRA_NAME ? ' extra' : ''}`}
-              {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show only its aspect lines`, onClick: () => pick(p.id), onKeyDown: onKey(p.id) } : {})}>
+              {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show its aspects and reading`, onClick: () => pick(p.id), onKeyDown: onKey(p.id) } : {})}>
               <path d={`M${t0} ${t1}L${t2} ${t3}${Math.abs(p.shown - p.a) > 0.5 ? `L${c0} ${c1}` : ''}`} className="ptick" />
               {live ? <circle cx={g0} cy={g1} r={11} className="hit" /> : null}
               <Glyph id={p.id} x={g0} y={g1} size={17} />
@@ -171,11 +182,28 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         <text x={8} y={S - 8} className="corner">{system}</text>
         <text x={S - 8} y={S - 8} className="corner" textAnchor="end">birthchartlibrary.com</text>
       </svg>
-      <p className="wheelnote" aria-live="polite">
-        {focus
-          ? <>{nameOf(focus)}: {focusCount} aspect {focusCount === 1 ? 'line' : 'lines'}. <button type="button" className="tlink" onClick={() => setFocus(null)}>Show all</button></>
-          : <>AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider. Tap a planet to see only its lines.</>}
-      </p>
+      {focusPt ? (
+        <div className="wpick" aria-live="polite">
+          <p>
+            <b>{nameOf(focusPt.id)}</b> in {SIGN_NAMES[Math.floor((((focusPt.lon % 360) + 360) % 360) / 30)]}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}
+            {canRead(focusPt.id) ? <> · <button type="button" className="tlink" onClick={() => read(bodySlug(focusPt.id))}>Read about it</button></> : null}
+          </p>
+          {focusAsp.length ? (
+            <ul aria-label={`${nameOf(focusPt.id)}'s aspects`}>
+              {focusAsp.map(x => (
+                <li key={x.key}>{cards.has(x.key)
+                  ? <button type="button" className={`wasp ${HARD.has(x.type) ? 'hard' : 'soft'}`} onClick={() => read(x.key)}>{nameOf(x.a)} {x.type} {nameOf(x.b)}</button>
+                  : <span className="wasp">{nameOf(x.a)} {x.type} {nameOf(x.b)}</span>}</li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setFocus(null)}>Show all lines</button></p>
+        </div>
+      ) : (
+        <p className="wheelnote">
+          AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider.<span className="tapnote"> Tap a planet to see its aspects and read about it.</span>
+        </p>
+      )}
       <button type="button" className="toggle" aria-pressed={more} onClick={toggleMore}>
         More points <span className="knob" aria-hidden="true" />
       </button>

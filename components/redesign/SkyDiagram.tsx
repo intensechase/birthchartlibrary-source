@@ -138,7 +138,7 @@ export default function SkyDiagram({ bodies, asc, mc, slug, uid, city, name, ste
   const st = stars(slug)
   return (
     <>
-      <svg role="img" aria-labelledby={`skyt-${uid ?? slug}`} viewBox={`0 0 ${W} 200`} fontFamily="inherit">
+      <svg role="group" aria-labelledby={`skyt-${uid ?? slug}`} viewBox={`0 0 ${W} 200`} fontFamily="inherit">
         <title id={`skyt-${uid ?? slug}`}>{desc}</title>
         <defs>
           <linearGradient id={`lit-${uid ?? slug}`} x1="0" y1="0" x2="0" y2="1">

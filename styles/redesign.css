@@ -168,6 +168,47 @@
 .rdp .wheel .ptick { fill: none; stroke: var(--sub); stroke-width: .7; }
 .rdp .wheel .corner { fill: var(--sub); font-size: 10px; }
 .rdp .wheelnote { font-size: 13px; color: var(--sub); margin: 8px auto 4px; max-width: 520px; }
+/* Tap a planet on the wheel (owner 12/13): where it is, a link to its reading, its aspects as buttons. */
+.rdp .wpick { max-width: 520px; margin: 8px auto 4px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); font-size: 15px; color: var(--ink); }
+.rdp .wpick p { margin: 0; }
+.rdp .wpick .tlink { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.rdp .wpick ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rdp .wpick .wasp { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; font-size: 14px; }
+.rdp .wpick button.wasp { cursor: pointer; }
+.rdp .wpick button.wasp:hover { border-color: var(--link); }
+.rdp .wpick .wasp.hard { border-left: 3px solid #e2685d; }
+.rdp .wpick .wasp.soft { border-left: 3px solid #5b8def; }
+.rdp .wpick .wpickfoot { font-size: 14px; color: var(--sub); }
+.rdp .wheelfull { text-align: center; font-size: 14px; color: var(--sub); margin: 0 0 8px; }
+.rdp .wheelfull .tlink { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* Chart sheet (owner 12/13, components/redesign/ChartSheet.tsx): the wheel at full size over the page, positions beside it. */
+body.sheet-open { overflow: hidden; }
+.csheet { position: fixed; inset: 0; z-index: 1000; overflow: auto; padding: 12px 16px 24px; color: var(--fg); }
+.csheet .csbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; max-width: 1240px; margin: 0 auto 8px; }
+.csheet .cshead h2 { font-size: 20px; line-height: 1.25; margin: 4px 0 2px; color: var(--ink); }
+.csheet .cshead p { font-size: 14px; color: var(--sub); margin: 0; }
+.csheet .csacts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+/* Placidus / Whole Sign on the wheel and the sheet (HouseSwitch.tsx): two joined buttons, the chosen one filled. */
+.rdp .hsys { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; background: var(--panel); }
+.rdp .wheel + .hsys { display: flex; width: max-content; margin: 4px auto 0; }
+.rdp .hsys button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rdp .hsys button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
+.rdp .hsys button:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
+.csheet .csbtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.csheet .csbtn:hover { border-color: var(--link); }
+.csheet .csbtn:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
+.csheet .csbody { display: grid; gap: 16px 32px; max-width: 1240px; margin: 0 auto; align-items: start; }
+.csheet .wheel > svg { max-width: min(100%, 880px, calc(100vh - 150px)); }
+.csheet .wheel .wheelnote { max-width: 640px; }
+.csheet .cstable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.csheet .cstable caption { text-align: left; font-weight: 600; color: var(--ink); padding-bottom: 6px; }
+.csheet .cstable th, .csheet .cstable td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+.csheet .cstable thead th { font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .04em; }
+.csheet .cstable tbody th { font-weight: 600; color: var(--ink); }
+.csheet .csr { text-decoration: none; color: var(--fire); font-weight: 700; }
+@media (min-width: 900px) { .csheet .csbody { grid-template-columns: minmax(0, 1fr) 320px; } .csheet .cstable { margin-top: 24px; } }
+/* Links inside sentences carry an underline, not color alone (WCAG 1.4.1, a11y check 12/13). */
+.rdp p a.tlink, .rdp p a:not([class]), .rdp .progress > a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .rdp .wheel .toggle { margin: 4px auto 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .rdp .sky .body { animation: rdp-rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
@@ -1338,4 +1379,24 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .list > *, .rdp .hrow, .rdp .prow, .rdp .lsec p { break-inside: avoid; }
   .rdp .who img, .rdp svg { break-inside: avoid; }
   .rdp *, .rdp *::before, .rdp *::after { box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
+  /* Chart wheel on the page (print test 12/13): a closed section prints nothing at all (it printed an empty heading);
+     an open one keeps its heading with the wheel; tap-only hints stay on screen. */
+  .rdp .wheelbox:not([open]) { display: none !important; }
+  .rdp .wheelbox[open] { break-inside: avoid; }
+  .rdp .tapnote, .rdp .wheelfull, .rdp .hsys, .rdp .wpick, .rdp .wheelbox > summary::after { display: none !important; }
+  .rdp .wheel .band, .rdp .wheel line { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* The chart sheet prints alone, on one landscape page. */
+  body.sheet-open > *:not(.csheet) { display: none !important; }
+  body.sheet-open { overflow: visible; }
+  .csheet { position: static; overflow: visible; padding: 0; page: chartsheet; }
+  .csheet .csacts { display: none !important; }
+  .csheet .csbar { margin: 0 0 6px; }
+  .csheet .cshead h2 { font-size: 16pt; }
+  .csheet .cshead p { font-size: 10pt; }
+  .csheet .csbody { grid-template-columns: 6.3in minmax(0, 1fr); gap: 0 .3in; max-width: none; }
+  .csheet .wheel > svg { width: 6.3in; max-width: none; }
+  .csheet .wheel .wheelnote { font-size: 8pt; margin: 2px 0 0; max-width: none; }
+  .csheet .cstable { font-size: 9.5pt; margin-top: 0; }
+  .csheet .cstable th, .csheet .cstable td { padding: 3px 6px 3px 0; }
 }
+@page chartsheet { size: letter landscape; margin: .4in; }
