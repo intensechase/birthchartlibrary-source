@@ -62,5 +62,34 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     }
   })
 
-  return res.status(200).json(charts)
+  // Everything else tied to the account (owner 12/13: the button promises "all your charts and account data").
+  // Never secrets: no password hash, no reset/verify/change tokens, no encrypted copies.
+  const [account, comparisons, requests, signIns] = await Promise.all([
+    query<Record<string, unknown>>(
+      `SELECT email, username, created_at, email_verified, pending_email, daily_email, email_cadence_days,
+              last_email_sent_at, signup_source FROM profiles WHERE id = $1`, [user.id]),
+    query<Record<string, unknown>>(
+      `SELECT hash, person_a, person_b, relationship_type, score, created_at
+         FROM synastry_readings WHERE user_id = $1 ORDER BY created_at DESC`, [user.id]),
+    query<Record<string, unknown>>(
+      `SELECT name, status, created_at FROM celebrity_requests WHERE user_id = $1 ORDER BY created_at DESC`, [user.id]),
+    // Kept for security and pruned after a year (cron/auth-events-prune). Only events tied to this account.
+    query<Record<string, unknown>>(
+      `SELECT event_type, ip, user_agent, created_at FROM auth_events WHERE user_id = $1 ORDER BY created_at DESC`, [user.id]),
+  ])
+  // Lesson emails are stored by address, not account: include them only once this account has proved it owns the
+  // address, so an unverified sign-up can't read someone else's lesson status (security review 12/13).
+  const email = account[0]?.email_verified === true ? ((account[0]?.email as string | undefined) ?? null) : null
+  const lessons = email ? await query<Record<string, unknown>>(
+    `SELECT created_at, confirmed_at, lessons_sent, last_sent_at, finished_at, unsubscribed_at
+       FROM course_subscribers WHERE lower(email) = lower($1)`, [email]) : []
+
+  return res.status(200).json({
+    account: account[0] ?? null,
+    charts,
+    comparisons: comparisons.map(c => ({ ...c, link: `https://birthchartlibrary.com/synastry/${c.hash}` })),
+    lesson_emails: lessons[0] ?? null,
+    celebrity_requests: requests,
+    sign_in_history: signIns,
+  })
 })

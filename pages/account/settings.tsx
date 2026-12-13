@@ -27,6 +27,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   return { props: { email: user.email || '', isAdmin: !!user.is_admin, hasMain: !!main, dailyEmail: profile?.daily_email ?? false, emailCadenceDays: profile?.email_cadence_days ?? 1 } }
 }
 
+const HOROSCOPE_EMAIL_ON = false
+
 export default function SettingsPage({ email, isAdmin, hasMain, dailyEmail, emailCadenceDays }: Props) {
   const verify = useRouter().query.emailVerifyError as string | undefined
   return (
@@ -38,7 +40,9 @@ export default function SettingsPage({ email, isAdmin, hasMain, dailyEmail, emai
       <AccountShell tab="settings" title="Settings" action={<SignOutButton />}>
         {verify === 'expired' ? <p className="msg" role="alert">Your verification link has expired. <Link className="tlink" href="/api/auth/resend-verification" prefetch={false}>Resend verification email</Link></p> : null}
         {verify === 'invalid' ? <p className="msg" role="alert">That verification link is invalid or has already been used.</p> : null}
-        {hasMain ? <section><h2>Horoscope email</h2><DailyEmailToggle initialEnabled={dailyEmail} initialCadenceDays={emailCadenceDays} /></section> : null}
+        {/* Horoscope email PAUSED 12/8 (owner; the server's cron line is commented out), so the switch is hidden:
+            it would promise an email that never comes. Set HOROSCOPE_EMAIL_ON with the cron line to bring it back. */}
+        {HOROSCOPE_EMAIL_ON && hasMain ? <section><h2>Horoscope email</h2><DailyEmailToggle initialEnabled={dailyEmail} initialCadenceDays={emailCadenceDays} /></section> : null}
         <section className="stack">
           <h2>Sign in</h2>
           <EmailSettings email={email} />

@@ -10,12 +10,10 @@ export default function ExportData() {
 
     const res = await fetch('/api/account/export')
     if (!res.ok) { setExporting(false); return }
-    const charts = await res.json()
+    const data = await res.json()
 
-    const exportData = {
-      exported_at: new Date().toISOString(),
-      charts: charts ?? [],
-    }
+    // The API sends every part of the account: account, charts, comparisons, lesson emails, requests, sign-ins.
+    const exportData = { exported_at: new Date().toISOString(), ...data }
 
     const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
