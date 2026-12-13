@@ -942,9 +942,15 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .pathlv { margin-top: 18px; }
 .rdp .pathlv h3 { margin: 0 0 4px; }
 .rdp .pathlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: none; }
-.rdp .pathlist li a, .rdp .pathlist li > span { display: flex; gap: 12px; align-items: baseline; padding: 10px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); color: var(--fg); }
+.rdp .pathlist li a, .rdp .pathlist li > span { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); color: var(--fg); }
 .rdp .pathlist li a:hover { border-color: var(--link); }
-.rdp .pathlist .no { flex: none; min-width: 1.8em; color: var(--sub); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* Lesson number in a small disc, like the site's other round marks; an opened lesson's disc fills (owner 12/13). */
+.rdp .pathlist .no { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--rule); color: var(--sub); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rdp .pathlist .tx { flex: 1; min-width: 0; }
+.rdp .pathlist li.next a { border-color: var(--link); }
+.rdp .pathlist li.next .no { border-color: var(--link); color: var(--linkhi); }
+.rdp .pathlist .nextpill { flex: none; padding: 3px 10px; border-radius: 999px; background: rgb(var(--rd-link) / .2); color: var(--linkhi); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.rdp .pathlv .lvcount { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--sub); }
 .rdp .pathlist b { font-weight: 600; font-size: 16px; }
 .rdp .pathlist small { display: block; color: var(--sub); font-size: 14px; }
 .rdp .pathlist li.soon > span { opacity: .6; }
@@ -1237,7 +1243,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .lrn .progress { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); }
 .rdp .lrn .progress a { color: var(--link); }
 .rdp .lrn .progress .tlink { background: none; border: 0; padding: 0; color: var(--sub); text-decoration: underline; cursor: pointer; font: inherit; }
-.rdp .pathlist li.seen .no { background: var(--linkhi); color: var(--dark); }
+.rdp .pathlist li.seen .no { background: var(--linkhi); border-color: var(--linkhi); color: var(--dark); }
 
 /* Email course signup (components/redesign/CourseSignup.tsx): /start, lesson ends, /course */
 .rdp .course { margin: 20px 0; padding: 18px 20px; border-radius: 20px; background: var(--night); border: 1px solid var(--rule); }

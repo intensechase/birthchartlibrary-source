@@ -29,6 +29,9 @@ const PARTS: { href: string; title: string; sub: string; disc: VDisc }[] = [
 // Every live lesson in order: the path list, the progress line and the ItemList markup use it.
 const LESSONS = LEVELS.flatMap(lv => lv.lessons.filter(x => !x.soon))
 
+// An opened lesson's disc: a drawn tick, centered and in the site's round shapes (owner 12/13: the font tick in a square looked off-site).
+const Tick = () => <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4l2.6 2.6L11 4.4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+
 // The path as a list for search engines: what the page really is, a course of lessons in order.
 const PATH_LD = {
   '@context': 'https://schema.org',
@@ -44,6 +47,7 @@ export default function StartPage() {
   useEffect(() => { setSeen(getSeen()) }, [])
   const opened = LESSONS.filter(x => seen.has(x.href)).length
   const nextIdx = LESSONS.findIndex(x => !seen.has(x.href))
+  const nextHref = nextIdx >= 0 ? LESSONS[nextIdx].href : null
   return (
     <>
       <Head>
@@ -121,13 +125,13 @@ export default function StartPage() {
             let n = 0
             return LEVELS.map((lv, li) => (
               <div key={lv.name} className="pathlv">
-                <h3>Level {li + 1}: {lv.name}</h3>
+                <h3>Level {li + 1}: {lv.name}{(() => { const live = lv.lessons.filter(x => !x.soon); const o = live.filter(x => seen.has(x.href)).length; return o > 0 ? <small className="lvcount">{o} of {live.length} opened</small> : null })()}</h3>
                 <p className="lede">{lv.blurb}</p>
                 <ol className="pathlist">
                   {lv.lessons.map(x => x.soon ? (
                     <li key={x.href} className="soon"><span><span className="no" aria-hidden="true" /><span><b>{x.title}</b><small>Coming soon</small></span></span></li>
                   ) : (
-                    <li key={x.href} className={seen.has(x.href) ? 'seen' : undefined}><Link href={x.href}><span className="no">{seen.has(x.href) ? (++n, '✓') : ++n}</span><span><b>{x.title}</b><small>{x.sub}</small></span></Link></li>
+                    <li key={x.href} className={seen.has(x.href) ? 'seen' : x.href === nextHref ? 'next' : undefined}><Link href={x.href}><span className="no">{seen.has(x.href) ? (++n, <><Tick /><span className="sr-only">Opened: </span></>) : ++n}</span><span className="tx"><b>{x.title}</b><small>{x.sub}</small></span>{x.href === nextHref ? <span className="nextpill">{opened > 0 ? 'Next' : 'Start here'}</span> : null}</Link></li>
                   ))}
                 </ol>
               </div>
