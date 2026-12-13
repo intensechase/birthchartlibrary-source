@@ -1,7 +1,8 @@
 import Head from 'next/head'
 import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
-import { queryOne } from '@/lib/db'
+import { queryOne, query } from '@/lib/db'
+import { getUser } from '@/lib/auth'
 import type { RelationshipType } from '@/lib/swisseph/synastry'
 import { comparePair, dayOf, type ShownSigns, type Side } from '@/lib/swisseph/compare'
 import { dayCharts } from '@/lib/swisseph/synastry-score'
@@ -10,7 +11,7 @@ import { ADB_URL_SQL } from '@/lib/celebrities'
 import { type SynastryScore } from '@/lib/swisseph/synastry-score'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
-import SynastryView, { type SynSide } from '@/components/redesign/SynastryView'
+import SynastryView, { YOU, type SynSide } from '@/components/redesign/SynastryView'
 import { NextLinks } from '@/components/redesign/Learn'
 import { compareTexts } from '@/lib/content/compare-texts'
 
@@ -39,7 +40,8 @@ interface Reading {
   createdAt: string
 }
 
-export default function SynastryReadingPage({ reading }: { reading: Reading }) {
+// mine: the signed-in reader saved this comparison; their own chart's side then reads "You".
+export default function SynastryReadingPage({ reading, mine = false }: { reading: Reading; mine?: boolean }) {
   const harmonious = reading.aspects.filter(a => a.isHarmonic)
   const tense = reading.aspects.filter(a => !a.isHarmonic)
   const nameA = reading.personA.name || 'Person A'
@@ -75,8 +77,10 @@ export default function SynastryReadingPage({ reading }: { reading: Reading }) {
           kicker={`${rel} comparison`}
         >
           <div className="mbar">
-            <div><b>A comparison someone shared with you.</b><span>Compare your own two charts, free, no account needed.</span></div>
-            <Link className="btn" href="/calculators/synastry">Compare two charts</Link>
+            {mine
+              ? <div><b>Your saved comparison.</b><span>Only people you send this link to can open it.</span></div>
+              : <div><b>A comparison someone shared with you.</b><span>Compare your own two charts, free, no account needed.</span></div>}
+            <Link className="btn" href={mine ? '/account#comparisons' : '/calculators/synastry'}>{mine ? 'All your comparisons' : 'Compare two charts'}</Link>
           </div>
         </SynastryView>
         <NextLinks id="next" links={[
@@ -88,12 +92,13 @@ export default function SynastryReadingPage({ reading }: { reading: Reading }) {
   )
 }
 
-export const getServerSideProps: GetServerSideProps = async ({ params }) => {
+export const getServerSideProps: GetServerSideProps = async ({ params, req, res }) => {
   const hash = params?.hash as string
   if (!hash || !/^[a-f0-9]{12}$/.test(hash)) return { notFound: true }
 
   const row = await queryOne<{
     hash: string
+    user_id: string | null
     person_a: Person
     person_b: Person
     chart_a: BirthChartData
@@ -103,12 +108,25 @@ export const getServerSideProps: GetServerSideProps = async ({ params }) => {
     relationship_type: string
     created_at: string
   }>(
-    `SELECT hash, person_a, person_b, chart_a, chart_b, aspects, score, relationship_type, created_at
+    `SELECT hash, user_id, person_a, person_b, chart_a, chart_b, aspects, score, relationship_type, created_at
      FROM synastry_readings WHERE hash = $1`,
     [hash]
   )
 
   if (!row) return { notFound: true }
+
+  // The reader who saved it sees their own chart's side as "You" (the compare page does the same, 12/13): a side
+  // whose name and birth date match one of their own charts (not one made for someone else). Names only change on
+  // screen; the saved row keeps what it was saved with.
+  const user = await getUser({ req: req as never, res: res as never })
+  const mine = !!user && row.user_id === user.id
+  if (mine) {
+    const own = await query<{ label: string | null; d: string }>(
+      `SELECT label, to_char(birth_date, 'YYYY-MM-DD') d FROM birth_charts WHERE user_id = $1 AND subject_name IS NULL`, [user!.id])
+    const isMe = (p: Person) => !p.slug && own.some(c => c.d === String(p.birthDate).slice(0, 10) && (p.name === c.label || /^my chart$/i.test(p.name)))
+    if (isMe(row.person_a)) row.person_a = { ...row.person_a, name: YOU }
+    else if (isMe(row.person_b)) row.person_b = { ...row.person_b, name: YOU }
+  }
 
   // Readings saved before 2026-11-24 did not say whether the time was known; those
   // rows were filled in by hand, so a missing mark means not known.
@@ -124,6 +142,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params }) => {
 
   return {
     props: {
+      mine,
       reading: {
         hash: row.hash,
         personA: shown(row.person_a),

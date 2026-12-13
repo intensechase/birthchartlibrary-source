@@ -29,7 +29,8 @@ const SAID: Record<string, string> = {
   'martin-luther-king-jr': 'King', 'robert-downey-jr': 'Downey', 'june-carter-cash': 'Carter Cash',
 }
 
-const firstWord = (name: string) => name.split(' ')[0]
+// A saved chart's default label ("My Chart") stays whole: its first word alone read "My’s Venus" (owner 12/13).
+const firstWord = (name: string) => (/^my\s/i.test(name) ? name : name.split(' ')[0])
 
 export function shortName(name: string, slug?: string | null): string {
   if (slug && SAID[slug]) return SAID[slug]
