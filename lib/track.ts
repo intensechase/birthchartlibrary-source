@@ -2,9 +2,10 @@ import { cookiesDeclined } from '@/lib/cookie-choice'
 
 // The counts the owner asked for (five on 11/23; share_card with the twins share card 12/1;
 // compare_clicked and chart_made 'comparison' with the funnel review 12/1; lesson_next with the
-// lesson number 12/7, a click, so bots that only load pages don't count), and nothing else:
+// lesson number 12/7, a click, so bots that only load pages don't count; wheel_open = the chart wheel section
+// opened, once per page view, and wheel_more = its More points switch turned on, 12/12), and nothing else:
 // no names, no birth details, no chart ids. Declined cookies = no counting.
-export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next'
+export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'wheel_open' | 'wheel_more'
 export type TrackKind = 'self' | 'someone' | 'comparison' | 'none' | 'shared' | 'downloaded' | 'link_copied' | 'top' | 'bottom'
 
 /** `lesson` is the path lesson number (1 to 47): never a page address or anything about a person. */

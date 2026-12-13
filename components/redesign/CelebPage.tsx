@@ -16,6 +16,7 @@ import { CardLink } from './cards'
 import { Disc, GroupMark } from './Disc'
 import { PlanetRow, HouseRow, AspectRow } from './Rows'
 import SkyDiagram from './SkyDiagram'
+import WheelBox from './WheelBox'
 import AdSlot from './AdSlot'
 import { shortName, shortNames } from '@/lib/short-name'
 import { track } from '@/lib/track'
@@ -278,6 +279,10 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             <div className="sky" ref={skyRef}>
               <SkyDiagram bodies={pBodies} asc={view.asc} mc={view.mc} slug={celeb.slug} city={cityShort} name={celeb.name} stellium={!!view.cards.stellium} />
               <p className="skynote">Choose a planet to read about it.</p>
+              {view.cusps && view.mc != null ? (
+                <WheelBox bodies={view.bodies} aspects={view.aspects} asc={view.asc} mc={view.mc} cusps={view.cusps} lilith={view.lilith}
+                  system={ws || isWholeSignCusps(view.cusps) ? 'Whole Sign houses' : 'Placidus houses'} />
+              ) : null}
             </div>
           ) : null}
           {/* Every account's reading is in the HTML (unique text); only the open tab's shows. */}

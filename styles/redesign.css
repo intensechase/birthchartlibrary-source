@@ -136,6 +136,38 @@
 .rdp .sky a:hover .halo, .rdp .sky a:focus-visible .halo { opacity: 1; }
 .rdp .halo { opacity: 0; transition: opacity .15s; }
 .rdp .skynote { text-align: center; font-size: 13px; color: var(--sub); margin-top: 6px; }
+/* Chart wheel (DR-12, components/redesign/ChartWheel.tsx): a closed section under the dome, drawn when opened. */
+.rdp .wheelbox { margin-top: 12px; border-top: 1px solid var(--rule); }
+.rdp .wheelbox > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 600; color: var(--ink); }
+.rdp .wheelbox > summary::-webkit-details-marker { display: none; }
+.rdp .wheelbox > summary::after { content: ''; flex-shrink: 0; width: 7px; height: 7px; margin-right: 6px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: translateY(-2px) rotate(45deg); }
+.rdp .wheelbox[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.rdp .wheel { text-align: center; }
+.rdp .wheel > svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.rdp .wheel .band { fill: currentColor; opacity: .1; }
+.rdp .wheel .rule { fill: none; stroke: var(--rule); stroke-width: .8; }
+.rdp .wheel .tick { stroke: var(--sub); stroke-width: .6; }
+.rdp .wheel .cusp { stroke: var(--rule); stroke-width: .9; }
+.rdp .wheel .angle { stroke: var(--ink); stroke-width: 1.6; }
+.rdp .wheel .alabel { fill: var(--ink); font-size: 11px; font-weight: 700; }
+.rdp .wheel .hnum { fill: var(--sub); font-size: 9.5px; }
+.rdp .wheel line.hard { stroke: #e2685d; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.rdp .wheel line.soft { stroke: #5b8def; stroke-width: 1.4; }
+.rdp .wheel line.mine { stroke-width: 2.4; } /* the tapped planet's lines */
+.rdp .wheel .pl { color: var(--ink); transition: opacity .15s; }
+.rdp .wheel .pl text { fill: var(--ink); }
+.rdp .wheel .pl.extra { color: var(--sub); }
+.rdp .wheel .pl.dim { opacity: .35; }
+.rdp .wheel .pl[role="button"] { cursor: pointer; outline: none; }
+.rdp .wheel .hit { fill: transparent; }
+.rdp .wheel .pl.on .hit { fill: var(--link); opacity: .3; }
+.rdp .wheel .pl:focus-visible .hit { stroke: var(--linkhi); stroke-width: 2; }
+.rdp .wheel .pdeg { font-size: 11.5px; font-weight: 600; }
+.rdp .wheel .pl .pret { font-size: 8.5px; font-weight: 700; fill: var(--fire); }
+.rdp .wheel .ptick { fill: none; stroke: var(--sub); stroke-width: .7; }
+.rdp .wheel .corner { fill: var(--sub); font-size: 10px; }
+.rdp .wheelnote { font-size: 13px; color: var(--sub); margin: 8px auto 4px; max-width: 520px; }
+.rdp .wheel .toggle { margin: 4px auto 8px; }
 @media (prefers-reduced-motion: no-preference) {
   .rdp .sky .body { animation: rdp-rise .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
   @keyframes rdp-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -367,7 +399,7 @@
 /* ---------- desktop: more room, not a stretched phone ---------- */
 @media (min-width: 1024px) {
   .rdp .wrap.wide { max-width: 1160px; }
-  .rdp .herogrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); grid-template-areas: "hero sky" "lead sky"; column-gap: 48px; align-items: start; }
+  .rdp .herogrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); grid-template-areas: "hero sky" "lead sky"; grid-template-rows: auto 1fr; column-gap: 48px; align-items: start; } /* 1fr: an opened chart wheel grows the lead row, not the gap under the Big Three */
   .rdp .herogrid > .hero { grid-area: hero; }
   .rdp .herogrid > .sky { grid-area: sky; align-self: center; }
   .rdp .herogrid > .lead { grid-area: lead; }

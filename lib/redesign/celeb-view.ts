@@ -85,6 +85,8 @@ export interface CelebView {
    *  (lib/redesign/card-texts.ts). hasWholeSign keeps the switch showing until the layer arrives. */
   lazyTexts?: true
   hasWholeSign?: true
+  /** Lilith's longitude (timed charts): only the chart wheel's "More points" uses it. */
+  lilith?: number
 }
 export type HouseLayer = Pick<CelebView, 'bodies' | 'cusps' | 'fortuneHouse' | 'standsOut' | 'cards'>
 
@@ -258,6 +260,7 @@ ${e.text}` },
     }
   }
   const byId = Object.fromEntries(bodies.map(b => [b.id, b]))
+  const lilithLon = chart.planets.find(p => p.planet === 'LILITH')?.longitude ?? null
   const ten = bodies.filter(b => TEN.includes(b.id))
   const settled = ten.filter(b => !b.alt) // in one sign all day (everyone, when the time is known)
   const unsettled = ten.filter(b => b.alt)
@@ -821,5 +824,6 @@ ${e.text}` },
   return {
     name, hasTime, asc: hasTime ? chart.ascendant : null, mc: hasTime ? chart.midheaven : null, cusps, risingSign, day,
     bodies, aspects, groups, numbers, tiles, bigThree, signChanges, tier, cards, noAds: opts.frontPageSkip, fortuneHouse, standsOut,
+    ...(hasTime && lilithLon != null ? { lilith: Math.round(lilithLon * 1000) / 1000 } : {}),
   }
 }
