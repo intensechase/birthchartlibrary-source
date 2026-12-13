@@ -8,7 +8,7 @@ import { comparePair, dayOf, type ShownSigns, type Side } from '@/lib/swisseph/c
 import { dayCharts } from '@/lib/swisseph/synastry-score'
 import type { Span } from '@/lib/day-span'
 import { ADB_URL_SQL } from '@/lib/celebrities'
-import { type SynastryScore } from '@/lib/swisseph/synastry-score'
+import { tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
 import SynastryView, { YOU, type SynSide } from '@/components/redesign/SynastryView'
@@ -48,15 +48,17 @@ export default function SynastryReadingPage({ reading, mine = false }: { reading
   const nameB = reading.personB.name || 'Person B'
 
   const title = `${nameA} & ${nameB} Synastry Reading`
+  // Saved before 12/13 the label was "B tier"; say it in words from the stored tier when there is one.
+  const matchLabel = reading.score.tier ? `${tierText(reading.score)} match` : reading.score.label
 
   const head = (
     <Head>
       {/* Plain on purpose: Analytics records page titles, and names are private. */}
       <title>Saved comparison | Birth Chart Library</title>
-      <meta name="description" content={`Synastry compatibility reading between ${nameA} and ${nameB}. ${reading.score.label}, ${harmonious.length} harmonious aspects, ${tense.length} growth edges.`} />
+      <meta name="description" content={`Synastry compatibility reading between ${nameA} and ${nameB}. ${matchLabel}, ${harmonious.length} harmonious aspects, ${tense.length} growth edges.`} />
       <meta name="robots" content="noindex" />
       <meta property="og:title" content={title} />
-      <meta property="og:description" content={`${reading.score.label} · ${harmonious.length} harmonious · ${tense.length} tense · ${reading.relationshipType}`} />
+      <meta property="og:description" content={`${matchLabel} · ${harmonious.length} harmonious · ${tense.length} tense · ${reading.relationshipType}`} />
     </Head>
   )
 

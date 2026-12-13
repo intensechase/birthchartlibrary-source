@@ -12,9 +12,9 @@ import { getCouples, type CoupleRow } from '@/lib/couples'
 import { loveLive } from '@/lib/retired-love'
 import { getServedCelebritySlugs } from '@/lib/celebrities'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
-import { tierText, type SynastryScore, type SynTier } from '@/lib/swisseph/synastry-score'
+import { isRange, type SynastryScore, type SynTier } from '@/lib/swisseph/synastry-score'
 import { comparePair, dayOf } from '@/lib/swisseph/compare'
-import { MatchLetter } from '@/components/redesign/SynastryView'
+import { MatchBadge } from '@/components/redesign/SynastryView'
 import { LearnHero, NextLinks } from '@/components/redesign/Learn'
 import { Face } from '@/components/redesign/HomePage'
 import { ToolDoors } from '@/components/redesign/ChartTool'
@@ -125,7 +125,7 @@ function CoupleRow({ c }: { c: Couple }) {
         </span>
         <span className="rt"><b>{c.name1} and {c.name2}</b><small>{[noteText(c.notes), c.loveSlug ? 'Read their story' : 'Compare their charts'].filter(Boolean).join('. ')}</small></span>
         {c.tier && c.ease !== null
-          ? <span className={`mt t-${c.tier}`} title={tierText({ tier: c.tier, range: c.range }).length > 1 ? 'A birth time is not known, so the letter has a range' : `Smoother than ${c.range ? 'about ' : ''}${c.ease}% of pairs of charts`}><MatchLetter score={{ tier: c.tier, range: c.range }} /><small>match</small></span>
+          ? <span className={`mt t-${c.tier}`} title={isRange({ tier: c.tier, range: c.range }) ? 'A birth time is not known, so the word has a range' : `Smoother than ${c.range ? 'about ' : ''}${c.ease}% of pairs of charts`}><MatchBadge score={{ tier: c.tier, range: c.range }} /><small>match</small></span>
           : null}
       </Link>
     </li>
@@ -134,10 +134,10 @@ function CoupleRow({ c }: { c: Couple }) {
 
 // Tier bands, smoothest first. Couples missing a chart go last, unscored.
 const BANDS: { id: string; title: string; lede: string; tiers: (SynTier | null)[] }[] = [
-  { id: 'smooth', title: 'S and A: the smoothest', lede: 'Charts that meet more easily than at least 80% of pairs.', tiers: ['S', 'A'] },
-  { id: 'middle', title: 'B: the middle', lede: 'The common case: some contacts help, some strain.', tiers: ['B'] },
-  { id: 'friction', title: 'C and D: the most friction', lede: 'More strain than most pairs. Friction is work, not a verdict.', tiers: ['C', 'D'] },
-  { id: 'unscored', title: 'Not scored yet', lede: 'One of the two charts is not public yet, so there is no match letter.', tiers: [null] },
+  { id: 'smooth', title: 'Rare ease and Easy: the smoothest', lede: 'Charts that meet more easily than at least 80% of pairs.', tiers: ['S', 'A'] },
+  { id: 'middle', title: 'Mixed: the middle', lede: 'The common case: some contacts help, some strain.', tiers: ['B'] },
+  { id: 'friction', title: 'Some friction and Takes work', lede: 'More strain than most pairs. Friction is work, not a verdict.', tiers: ['C', 'D'] },
+  { id: 'unscored', title: 'Not scored yet', lede: 'One of the two charts is not public yet, so there is no match yet.', tiers: [null] },
 ]
 
 function CouplesTool({ current, past }: Props) {
@@ -147,7 +147,7 @@ function CouplesTool({ current, past }: Props) {
     <>
       <Head>
         <title>Celebrity Couples Astrology: real charts compared | Birth Chart Library</title>
-        <meta name="description" content={`${total} celebrity couples, each given a match letter from S to D for how their two birth charts meet, worked out from both whole charts, not just Sun signs.`} />
+        <meta name="description" content={`${total} celebrity couples, each rated from Rare ease to Takes work for how their two birth charts meet, worked out from both whole charts, not just Sun signs.`} />
         <link rel="canonical" href="https://birthchartlibrary.com/love/celebrity-couples" key="canonical" />
         <meta property="og:title" content="Celebrity Couples Astrology: real charts compared" />
         <meta property="og:description" content={`${total} celebrity couples ranked by how their two birth charts meet.`} />
@@ -164,8 +164,8 @@ function CouplesTool({ current, past }: Props) {
       ])) }} />
       <main className="rdp"><div className="lrn">
         <LearnHero crumbs={[{ label: 'Compatibility', href: '/compatibility' }, { label: 'Famous couples' }]} title="Famous couples">
-          <p>{total} real couples, each with a match letter from S to D for how their two birth charts meet. It comes from both whole charts, not just Sun signs, and is the same score as every chart comparison on the site.</p>
-          <p>The letter says how smoothly two charts meet, not whether a couple lasts. Tap a couple to see which contacts help and which strain.{[...current, ...past].some(c => tierText({ tier: c.tier ?? "B", range: c.range }).length > 1) ? " A letter like C to B means a birth time is not known; those couples are listed by the middle of the day." : ""}</p>
+          <p>{total} real couples, each rated from Rare ease to Takes work for how their two birth charts meet. It comes from both whole charts, not just Sun signs, and is the same score as every chart comparison on the site.</p>
+          <p>The rating says how smoothly two charts meet, not whether a couple lasts. Tap a couple to see which contacts help and which strain.{[...current, ...past].some(c => isRange({ tier: c.tier ?? "B", range: c.range })) ? " A rating like Some friction to Mixed means a birth time is not known; those couples are listed by the middle of the day." : ""}</p>
         </LearnHero>
         <div className="chips filt" role="group" aria-label="Which couples">
           <button type="button" className="chip" aria-pressed={show === 'current'} onClick={() => setShow('current')}>Together <small>{current.length}</small></button>

@@ -1081,8 +1081,8 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .door b { display: block; color: var(--fg); font-weight: 600; font-size: 17px; }
 .rdp .door small { display: block; color: var(--sub); font-size: 14px; line-height: 1.4; }
 /* Famous couples: the match letter as a disc (hues match the compare page tiers). */
-.rdp .cpl .mt { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; }
-.rdp .cpl .mt b { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-size: 19px; font-weight: 700; color: var(--dark); background: var(--c); }
+.rdp .cpl .mt { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 48px; max-width: 132px; }
+.rdp .cpl .mt b { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px 12px; border-radius: 16px; font-size: 14px; line-height: 1.15; text-align: center; font-weight: 700; color: var(--dark); background: var(--c); }
 .rdp .cpl .mt small { font-size: 12px; color: var(--sub); }
 .rdp .cpl .t-S { --c: #34D399; } .rdp .cpl .t-A { --c: #6EE7B7; } .rdp .cpl .t-B { --c: #38BDF8; } .rdp .cpl .t-C { --c: #FBBF24; } .rdp .cpl .t-D { --c: #FB7185; }
 .rdp .lrn > .filt { margin-top: 24px; }
@@ -1100,11 +1100,11 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synhead h2 { margin-bottom: 2px; }
 .rdp .synhead .lede { margin: 0; }
 .rdp .mbig { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.rdp .mbig b { display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 50%; font-size: 36px; font-weight: 700; color: var(--dark); background: var(--c); }
+.rdp .mbig b { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 22px; border-radius: 28px; font-size: 22px; line-height: 1.15; text-align: center; white-space: nowrap; font-weight: 700; color: var(--dark); background: var(--c); }
 .rdp .mbig small { font-size: 12px; color: var(--sub); }
 .rdp .synscore .nb { white-space: nowrap; }
-.rdp .mbig b.rng { width: auto; padding: 0 16px; border-radius: 36px; font-size: 24px; white-space: nowrap; }
-.rdp .cpl .mt b.rng { width: auto; padding: 0 10px; border-radius: 20px; font-size: 15px; white-space: nowrap; }
+.rdp .mbig b.rng { max-width: 200px; font-size: 18px; white-space: normal; }
+.rdp .cpl .mt b.rng { font-size: 12px; }
 .rdp .mbig.t-S, .rdp .mt.t-S { --c: #34D399; } .rdp .mbig.t-A, .rdp .mt.t-A { --c: #6EE7B7; } .rdp .mbig.t-B, .rdp .mt.t-B { --c: #38BDF8; } .rdp .mbig.t-C, .rdp .mt.t-C { --c: #FBBF24; } .rdp .mbig.t-D, .rdp .mt.t-D { --c: #FB7185; }
 .rdp .synscore .lfacts .tile span { font-size: 26px; }
 .rdp .synscore .of { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }

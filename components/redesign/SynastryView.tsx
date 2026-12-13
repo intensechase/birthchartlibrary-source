@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { HouseOverlay } from '@/lib/swisseph/overlays'
 import { DISC, BODY_ICON } from '@/lib/redesign/astro'
-import { POINT_NAME, tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
+import { POINT_NAME, isRange, tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
 import { lines, poss } from '@/components/SynastryScoreCard'
 import { Face, SignChip } from '@/components/redesign/HomePage'
 import { LearnHero, Facts, Fold } from '@/components/redesign/Learn'
@@ -44,29 +44,28 @@ function Person({ p }: { p: SynSide }) {
   )
 }
 
-// "B", or "C to B" when the letter moves with a birth time that is not known.
-export function MatchLetter({ score }: { score: Pick<SynastryScore, 'tier' | 'range'> }) {
-  const t = tierText(score)
-  return <b className={t.length > 1 ? 'rng' : undefined}>{t}</b>
+// "Mixed", or "Some friction to Mixed" when the word moves with a birth time that is not known.
+export function MatchBadge({ score }: { score: Pick<SynastryScore, 'tier' | 'range'> }) {
+  return <b className={isRange(score) ? 'rng' : undefined}>{tierText(score)}</b>
 }
 
 // How much smoother than other pairs, said as exactly as the birth times allow.
 function smoother(s: SynastryScore): string {
   if (!s.range || s.range.low === s.range.high) return `${s.ease}%`
-  return tierText(s).length > 1 ? `${s.range.low}% to ${s.range.high}%` : `about ${s.ease}%`
+  return isRange(s) ? `${s.range.low}% to ${s.range.high}%` : `about ${s.ease}%`
 }
 
 export function SynScore({ score, a, b }: { score: SynastryScore; a: string; b: string }) {
-  const moves = tierText(score).length > 1
+  const moves = isRange(score)
   const helps = lines(score.helps, a, b, 3)
   const strains = lines(score.strains, a, b, 2)
   return (
     <section className="lsec synscore" id="match">
       <div className="synhead">
-        <span className={`mbig t-${score.tier}`}><MatchLetter score={score} /><small>match</small></span>
+        <span className={`mbig t-${score.tier}`}><MatchBadge score={score} /><small>match</small></span>
         <div>
           <h2>How well {withYou(a, b) ? 'you' : 'they'} fit</h2>
-          <p className="lede">Smoother than {smoother(score)} of pairs of charts.{moves ? ' A birth time is not known, and the letter changes with it, so this is the whole range for that day.' : ''} The letter runs from S, the rarest, to D. It says how smoothly two charts meet, not whether two people last.</p>
+          <p className="lede">Smoother than {smoother(score)} of pairs of charts.{moves ? ' A birth time is not known, and the word changes with it, so this is the whole range for that day.' : ''} The word runs from Rare ease, the top 5% of pairs, through Easy, Mixed and Some friction, to Takes work. It says how smoothly two charts meet, not whether two people last.</p>
         </div>
       </div>
       <Facts items={[

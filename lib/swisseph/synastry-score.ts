@@ -35,7 +35,7 @@ export interface SynastryScore {
   ease: number         // percentile 0-100
   spark: number        // percentile 0-100
   tier: SynTier
-  label: string        // "S tier", kept as `label` for older callers
+  label: string        // "Mixed match" (was "B tier" before 12/13), kept as `label` for older callers
   score: number        // = ease, kept for older callers
   helps: Contact[]     // strongest positive contributions
   strains: Contact[]   // strongest negative contributions
@@ -43,9 +43,16 @@ export interface SynastryScore {
   range?: { low: number; high: number; tierLow: SynTier; tierHigh: SynTier }
 }
 
-// "C to B" when the letter moves with a birth time that is not known, else the letter.
+// What a reader sees: words, not letters (owner 12/13). A letter read like a school grade, so an
+// average pair showed as a "B". Same family as the sign scale in lib/tier.ts (Easy / Mixed / Takes work).
+export const SYN_WORD: Record<SynTier, string> = { S: 'Rare ease', A: 'Easy', B: 'Mixed', C: 'Some friction', D: 'Takes work' }
+
+// True when a birth time is not known and the word moves within the day.
+export const isRange = (s: Pick<SynastryScore, 'tier' | 'range'>) => !!s.range && s.range.tierLow !== s.range.tierHigh
+
+// "Some friction to Mixed" when the word moves with a birth time that is not known, else the word.
 export const tierText = (s: Pick<SynastryScore, 'tier' | 'range'>) =>
-  s.range && s.range.tierLow !== s.range.tierHigh ? `${s.range.tierLow} to ${s.range.tierHigh}` : s.tier
+  isRange(s) ? `${SYN_WORD[s.range!.tierLow]} to ${SYN_WORD[s.range!.tierHigh]}` : SYN_WORD[s.tier]
 
 // ── Doctrine (Lilly) ─────────────────────────────────────────────────────────
 
@@ -321,7 +328,7 @@ export function scoreSynastry(chartA: BirthChartData, chartB: BirthChartData, op
     contacts = contacts.filter(c => sets.every(x => x.has(key(c))))
   }
   return {
-    version: 3, ease, spark, tier, label: `${tierText({ tier, range })} tier`, score: ease, ...(range ? { range } : {}),
+    version: 3, ease, spark, tier, label: `${tierText({ tier, range })} match`, score: ease, ...(range ? { range } : {}),
     helps: contacts.filter(c => c.polarity > 0).sort((x, y) => byImpact(y) - byImpact(x)).slice(0, 4),
     strains: contacts.filter(c => c.polarity < 0).sort((x, y) => byImpact(y) - byImpact(x)).slice(0, 3),
   }

@@ -1,4 +1,4 @@
-import { ascTests, conjunctionPolarity, dayCharts, rawScore, scoreSynastry, synTier, tierText } from '@/lib/swisseph/synastry-score'
+import { ascTests, conjunctionPolarity, dayCharts, rawScore, scoreSynastry, SYN_WORD, synTier, tierText } from '@/lib/swisseph/synastry-score'
 import type { BirthChartData, PlanetName, Sign } from '@/lib/swisseph/calculate'
 
 const SIGNS: Sign[] = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
@@ -109,15 +109,15 @@ describe('synastry score v2 doctrine (Lilly)', () => {
     expect(s.helps.some(c => c.b === 'MOON')).toBe(false)
     expect(s.helps.some(c => c.b === 'JUPITER')).toBe(true)
     expect(scoreSynastry(a, b).range).toBeUndefined()
-    expect(tierText({ tier: 'B', range: { low: 30, high: 50, tierLow: 'C', tierHigh: 'B' } })).toBe('C to B')
-    expect(tierText({ tier: 'B', range: { low: 45, high: 50, tierLow: 'B', tierHigh: 'B' } })).toBe('B')
+    expect(tierText({ tier: 'B', range: { low: 30, high: 50, tierLow: 'C', tierHigh: 'B' } })).toBe('Some friction to Mixed')
+    expect(tierText({ tier: 'B', range: { low: 45, high: 50, tierLow: 'B', tierHigh: 'B' } })).toBe('Mixed')
   })
 
-  it('returns percentiles and an "X tier" label', () => {
+  it('returns percentiles and an "X match" label in words', () => {
     const s = scoreSynastry(chart({ SUN: 10, MOON: 50, VENUS: 70 }), chart({ SUN: 130, MOON: 170, MARS: 190 }))
     expect(s.ease).toBeGreaterThanOrEqual(0)
     expect(s.ease).toBeLessThanOrEqual(100)
-    expect(s.label).toBe(`${s.tier} tier`)
+    expect(s.label).toBe(`${SYN_WORD[s.tier]} match`)
     expect(s.score).toBe(s.ease)
   })
 })

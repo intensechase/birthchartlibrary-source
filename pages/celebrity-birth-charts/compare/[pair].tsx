@@ -14,7 +14,7 @@ import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
 import { COUPLE_ARTICLES } from '@/lib/couple-articles'
 import { loveLive } from '@/lib/retired-love'
-import SynastryView, { MatchLetter, type SynSide } from '@/components/redesign/SynastryView'
+import SynastryView, { MatchBadge, type SynSide } from '@/components/redesign/SynastryView'
 import { NextLinks } from '@/components/redesign/Learn'
 import { Face } from '@/components/redesign/HomePage'
 import { ToolDoors } from '@/components/redesign/ChartTool'
@@ -114,7 +114,7 @@ export default function CelebCompare({ personA, personB, aspects, overlays, scor
                     <Link href={`/celebrity-birth-charts/compare/${c.pair}`}>
                       <span className="cfaces" aria-hidden="true"><Face name={c.nameA} slug={sa} size={44} /><Face name={c.nameB} slug={sb} size={44} /></span>
                       <span className="rt"><b>{c.nameA} and {c.nameB}</b><small>Compare their charts</small></span>
-                      <span className={`mt t-${c.score.tier}`}><MatchLetter score={c.score} /><small>match</small></span>
+                      <span className={`mt t-${c.score.tier}`}><MatchBadge score={c.score} /><small>match</small></span>
                     </Link>
                   </li>
                 )
