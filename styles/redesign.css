@@ -598,6 +598,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .auth .okbox { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #16352F; color: #8FE8C8; font-size: 15px; }
 .rdp .auth .mform .hint.center { margin-top: -6px; }
 .rdp .auth .tlink { display: inline-flex; align-items: center; min-height: 44px; }
+.rdp .auth button.tlink { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; } /* "Try a different email" on Check your inbox */
 .rdp .auth .hp { position: absolute; left: -9999px; }
 .rdp .pwrules { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; color: var(--sub); }
 .rdp .pwrules li { display: inline-flex; align-items: center; gap: 6px; }

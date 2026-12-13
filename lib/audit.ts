@@ -12,6 +12,7 @@ export type AuthEventType =
   | 'signout'
   | 'password_changed'
   | 'password_reset_requested'
+  | 'password_reset_no_account' // forgot-password for an address with no account: we email the address to say so (12/13)
   | 'password_reset_completed'
   | 'email_change_requested'
   | 'email_change_completed'

@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs'
 import { env } from './env'
 import { emailOffLinks } from './email-off'
 
@@ -25,9 +26,16 @@ async function sendEmail(
         ...(extraHeaders ? { headers: extraHeaders } : {}),
       }),
     })
+    // A refused send used to vanish (12/13: a reader waited on a reset email with no trace). Report it; never the address.
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => '')).slice(0, 300)
+      console.error(`Email send refused: HTTP ${res.status} "${subject}" ${detail}`)
+      Sentry.captureMessage(`Email send refused: HTTP ${res.status}`, { level: 'error', tags: { component: 'email', subject }, extra: { detail } })
+    }
     return res.ok
   } catch (err) {
     console.error('Failed to send email:', err)
+    Sentry.captureException(err, { tags: { component: 'email', subject } })
     return false
   }
 }
@@ -109,7 +117,30 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string) {
       If you didn't request this, you can safely ignore this email.
     </p>
   `
-  await sendEmail(email, 'Reset your password', emailLayout(body))
+  return sendEmail(email, 'Reset your password', emailLayout(body))
+}
+
+// Someone asked to reset the password for an address that has no account. The screen never says whether an account
+// exists (it is mildly private); this tells only the inbox owner, so a reader who signed up with another address,
+// or never finished signing up, gets an answer instead of silence.
+export async function sendNoAccountEmail(email: string, appUrl: string) {
+  const body = `
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">No account uses this email</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Someone asked to reset the Birth Chart Library password for this email address, but no account uses it.
+        If it was you, you may have signed up with a different email. Try that one on the reset page, or create a free account with this one.
+      </p>
+    </div>
+    <div style="text-align: center; padding: 8px 0 24px;">
+      <a href="${appUrl}/signup" style="display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;">Create an account</a>
+      <p style="margin: 16px 0 0; font-size: 14px;"><a href="${appUrl}/forgot-password" style="color: #4A5568;">Try a different email</a></p>
+    </div>
+    <p style="color: #94A3B8; font-size: 12px; text-align: center; padding-top: 24px; border-top: 1px solid #E2E8F0;">
+      If you didn't ask for this, you can safely ignore this email.
+    </p>
+  `
+  return sendEmail(email, 'About your password reset', emailLayout(body))
 }
 
 export async function sendDailyHoroscopeEmail(

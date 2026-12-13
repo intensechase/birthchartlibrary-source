@@ -105,7 +105,12 @@ export default function LoginPage() {
           <AuthCaptcha boxRef={turnstileRef} ready={turnstileReady} expired={captchaExpired} onSuccess={handleTurnstileSuccess} onExpire={handleTurnstileExpire} onError={handleTurnstileError} />
           {error ? (
             <p className="err" role="alert">
-              {isInvalidCreds ? <>That email and password do not match. <Link href="/forgot-password">Reset your password</Link></> : error}
+              {isInvalidCreds ? <>
+                That email and password do not match.{' '}
+                <Link href={`/forgot-password?email=${encodeURIComponent(email.trim())}`}>Reset your password</Link>, or if
+                you&apos;re not sure this is the email you signed up with, try another one or{' '}
+                <Link href={router.query.redirectTo ? `/signup?next=${encodeURIComponent(redirectTo)}` : '/signup'}>create an account</Link>.
+              </> : error}
             </p>
           ) : null}
           <button type="submit" className="btn wide" disabled={loading || !turnstileToken}>{loading ? 'Signing in…' : 'Sign in'}</button>

@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Head from 'next/head'
+import { useRouter } from 'next/router'
 import AuthShell from '@/components/redesign/AuthShell'
 import { plainError } from '@/lib/plain-error'
 
@@ -9,6 +10,13 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+
+  // The sign-in page links here with the email it was given, so the reader doesn't type it twice.
+  useEffect(() => {
+    const q = router.query.email
+    if (typeof q === 'string' && q && !email) setEmail(q)
+  }, [router.query.email]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -41,8 +49,11 @@ export default function ForgotPasswordPage() {
         </Head>
         <AuthShell
           title="Check your inbox"
-          sub={<>If there is an account for <b>{email}</b>, a link to reset the password is on its way. It can take a few minutes; look in spam too.</>}
-          after={<p><Link className="tlink" href="/login">Back to sign in</Link></p>}
+          sub={<>We sent an email to <b>{email}</b>. It usually arrives within a minute or two; look in spam too. If no account uses this address, the email says so.</>}
+          after={<>
+            <p>Wrong address? <button type="button" className="tlink" onClick={() => setSent(false)}>Try a different email</button></p>
+            <p><Link className="tlink" href="/login">Back to sign in</Link></p>
+          </>}
         />
       </>
     )
