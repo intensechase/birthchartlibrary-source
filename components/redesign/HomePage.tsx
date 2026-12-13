@@ -24,7 +24,7 @@ export function Face({ name, slug, sign, size }: { name: string; slug?: string; 
   useEffect(() => { const el = img.current; if (el && el.complete && el.naturalWidth === 0) setOk(false) }, [])
   return (
     <span className="face" style={{ width: size, height: size, background: ELC[ELEMENT_OF[sign ?? ''] ?? 'Air'] ?? '#C3CBFF', fontSize: Math.round(size * 0.36) }}>
-      {initials(name)}
+      {name === 'You' ? 'You' : initials(name)}
       {ok && slug ? <img ref={img} src={`/api/img/${slug}`} alt="" width={size} height={size} loading="lazy" onError={() => setOk(false)} /> : null}
     </span>
   )

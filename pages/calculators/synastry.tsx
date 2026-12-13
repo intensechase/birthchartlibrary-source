@@ -14,7 +14,7 @@ import { safeSessionGet, safeSessionSet, safeSessionRemove } from '@/lib/safe-st
 import { PENDING_COMPARE_KEY, TAB_COMPARE_KEY, readKept } from '@/lib/kept-chart'
 import { track } from '@/lib/track'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
-import SynastryView, { type SynSide } from '@/components/redesign/SynastryView'
+import SynastryView, { YOU, type SynSide } from '@/components/redesign/SynastryView'
 import { LearnHero, NextLinks } from '@/components/redesign/Learn'
 import { plainError } from '@/lib/plain-error'
 
@@ -155,6 +155,8 @@ export default function SynastryPage() {
   const [modeA, setModeA] = useState<Mode>('manual')
   const [modeB, setModeB] = useState<Mode>('manual')
   const [formA, setFormA] = useState<PersonForm>(emptyForm())
+  // The reader's own main chart: shown as "You" on the result (display only; a saved comparison keeps the name).
+  const [me, setMe] = useState<{ label: string; birthDate: string } | null>(null)
   const [formB, setFormB] = useState<PersonForm>(emptyForm())
   const [selectedA, setSelectedA] = useState<boolean>(false)
   const [selectedB, setSelectedB] = useState<boolean>(false)
@@ -231,6 +233,7 @@ export default function SynastryPage() {
         // with someone" on a chart page), else their own chart.
         const fromChart = typeof router.query.chart === 'string' ? charts.find(c => c.id === router.query.chart) : undefined
         const mine = charts.find(c => c.isPrimary)
+        if (mine && !mine.subjectName) setMe({ label: mine.label, birthDate: mine.birthDate })
         // "Compare" on someone else's chart means with me: me first, them second.
         const them = fromChart && mine && fromChart.id !== mine.id && !router.query.celebrity ? fromChart : undefined
         const primary = them ? mine : fromChart ?? mine ?? charts[0]
@@ -459,7 +462,7 @@ export default function SynastryPage() {
   // ── Stage 'compare': the same state and handlers, the redesign layout ──
   const signOf = (c: BirthChartData, id: string) => c.planets.find(p => p.planet === id)?.sign ?? null
   const sideOf = (c: BirthChartData, f: PersonForm, fallback: string, s?: ShownSigns, adb?: string | null): SynSide => ({
-    name: f.name || fallback,
+    name: me && f.name === me.label && f.birthDate === me.birthDate ? YOU : f.name || fallback,
     ...(s ?? { sun: signOf(c, 'SUN'), moon: signOf(c, 'MOON'), rising: f.birthTime ? c.ascendantSign ?? null : null }),
     city: f.birthCity || null, slug: f.slug, adb,
   })

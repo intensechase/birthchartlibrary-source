@@ -12,8 +12,11 @@ const TIER_COLOR: Record<string, string> = {
   D: 'text-rose-500 dark:text-rose-400',
 }
 
+// "Tom Hanks's Sun"; the reader's own chart (name "You") is "Your Sun" / "your Sun".
+export const poss = (n: string, first: boolean, mark = '\'') => n === 'You' ? (first ? 'Your' : 'your') : `${n}${mark}s`
+
 function says(c: Contact, a: string, b: string) {
-  return `${a}'s ${POINT_NAME[c.a] ?? c.a} ${c.aspect} ${b}'s ${POINT_NAME[c.b] ?? c.b}`
+  return `${poss(a, true)} ${POINT_NAME[c.a] ?? c.a} ${c.aspect} ${poss(b, false)} ${POINT_NAME[c.b] ?? c.b}`
 }
 
 // A pair can meet both ways (A's Venus trine B's Mars, A's Mars trine B's

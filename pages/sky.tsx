@@ -89,7 +89,7 @@ export default function SkyPage({ sky, builtAt }: Props) {
         </section>
 
         <NextLinks links={[
-          { href: '/birth-chart', title: 'Your birth chart', sub: 'See which of your placements today’s sky is touching.' },
+          { href: '/birth-chart', title: 'Your birth chart', sub: 'Your planets by sign and degree, to set beside today’s sky.' },
           { href: '/blog#sky-calendar', title: 'Sky calendar articles', sub: 'Sign seasons, retrogrades and eclipses, one post each.' },
           { href: '/blog/moon-phases-meaning', title: 'Moon phases', sub: 'What the new and full moon are, and how astrologers read them.' },
         ]} />

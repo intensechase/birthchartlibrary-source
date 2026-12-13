@@ -4,7 +4,7 @@ import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { HouseOverlay } from '@/lib/swisseph/overlays'
 import { DISC, BODY_ICON } from '@/lib/redesign/astro'
 import { POINT_NAME, tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
-import { lines } from '@/components/SynastryScoreCard'
+import { lines, poss } from '@/components/SynastryScoreCard'
 import { Face, SignChip } from '@/components/redesign/HomePage'
 import { LearnHero, Facts, Fold } from '@/components/redesign/Learn'
 import { AdbCredit } from '@/components/AdbCredit'
@@ -13,6 +13,10 @@ import { shortNames } from '@/lib/short-name'
 // Two charts compared (stage 'compare'): the celebrity compare pages and the
 // synastry calculator result. Who the two are, the match letter with Ease and
 // Spark, what helps and strains most, then each aspect with its text.
+// The reader's own chart on the calculator result; the text then says "you" and "your".
+export const YOU = 'You'
+const withYou = (a: string, b: string) => a === YOU || b === YOU
+
 export interface SynSide {
   name: string
   slug?: string          // a celebrity: photo and a link to the chart
@@ -61,7 +65,7 @@ export function SynScore({ score, a, b }: { score: SynastryScore; a: string; b: 
       <div className="synhead">
         <span className={`mbig t-${score.tier}`}><MatchLetter score={score} /><small>match</small></span>
         <div>
-          <h2>How well they fit</h2>
+          <h2>How well {withYou(a, b) ? 'you' : 'they'} fit</h2>
           <p className="lede">Smoother than {smoother(score)} of pairs of charts.{moves ? ' A birth time is not known, and the letter changes with it, so this is the whole range for that day.' : ''} The letter runs from S, the rarest, to D. It says how smoothly two charts meet, not whether two people last.</p>
         </div>
       </div>
@@ -85,13 +89,13 @@ export function SynAspects({ aspects, a, b, total, lede }: { aspects: SynastryAs
   if (!aspects.length) return null
   return (
     <section className="lsec" id="aspects">
-      <h2>How their planets meet</h2>
+      <h2>How {withYou(a, b) ? 'your' : 'their'} planets meet</h2>
       <p className="lede">{lede ?? (total && total > aspects.length ? `The ${aspects.length} weightiest of ${total} contacts between the two charts.` : `${aspects.length} contacts between the two charts, the weightiest first.`)}</p>
       <div className="synasp">
         {aspects.map((x, i) => (
           <Fold key={i} open={i === 0}
             disc={{ color: x.mixed ? '#FBBF24' : x.isHarmonic ? '#34D399' : '#FB7185', icon: x.aspectType }}
-            title={`${a}’s ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${b}’s ${POINT_NAME[x.planet2] ?? x.planet2}`}
+            title={`${poss(a, true, '’')} ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${poss(b, false, '’')} ${POINT_NAME[x.planet2] ?? x.planet2}`}
             sub={`${x.mixed ? 'Strong, could go either way' : x.isHarmonic ? 'Helps' : 'Strains'}, ${x.within ? `within ${x.within}° of exact` : `${x.orb}° from exact`}`}>
             <AspectText text={x.interpretation} />
           </Fold>
@@ -109,14 +113,14 @@ export function SynOverlays({ overlays, a, b }: { overlays: HouseOverlay[]; a: s
   if (!overlays.length) return null
   return (
     <section className="lsec" id="houses">
-      <h2>Where their planets land</h2>
+      <h2>Where {withYou(a, b) ? 'your' : 'their'} planets land</h2>
       <p className="lede">Each house is a part of life. A planet in the other person’s house shows where that person feels it most.</p>
       <div className="synasp">
         {overlays.map((o, i) => {
           const [who, whose] = o.from === 'a' ? [a, b] : [b, a]
           return (
             <Fold key={i} disc={{ color: DISC[o.planet], icon: BODY_ICON[o.planet] }}
-              title={`${who}’s ${POINT_NAME[o.planet] ?? o.planet} in ${whose}’s ${ORD[o.house]} house`}>
+              title={`${poss(who, true, '’')} ${POINT_NAME[o.planet] ?? o.planet} in ${poss(whose, false, '’')} ${ORD[o.house]} house`}>
               <AspectText text={o.text} />
             </Fold>
           )
@@ -141,7 +145,7 @@ export default function SynastryView({ a, b, score, aspects, overlays, total, cr
   return (
     <>
       <LearnHero crumbs={crumbs} kicker={kicker} title={`${a.name} and ${b.name}`}>
-        {lead ?? (score ? <p>{tierText(score)} match: their charts meet more smoothly than {smoother(score)} of pairs.</p> : null)}
+        {lead ?? (score ? <p>{tierText(score)} match: {withYou(a.name, b.name) ? 'your' : 'their'} charts meet more smoothly than {smoother(score)} of pairs.</p> : null)}
       </LearnHero>
       <div className="synpair"><Person p={a} /><span className="amp" aria-hidden="true">&amp;</span><Person p={b} /></div>
       {score ? <SynScore score={score} a={a.name} b={b.name} /> : null}

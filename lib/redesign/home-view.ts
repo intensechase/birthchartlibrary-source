@@ -44,6 +44,11 @@ function etDate(d: Date): { y: number; m: number; day: number } {
   return { y: Number(p.year), m: Number(p.month) - 1, day: Number(p.day) }
 }
 const md = (d: Date) => { const e = etDate(d); return `${MONTHS[e.m]} ${e.day}` }
+// A calendar day stored as UTC midnight (today, near[]): read it in UTC. md() is for real moments; UTC midnight
+// is the evening before in Eastern time, so md(today) showed yesterday's date next to today's weekday (fixed 12/13).
+export const dayLabel = (d: Date) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`
+// "December 10 to 16"; across a month end "December 30 to January 5".
+export const weekRange = (a: Date, b: Date) => `${dayLabel(a)} to ${a.getUTCMonth() === b.getUTCMonth() ? b.getUTCDate() : dayLabel(b)}`
 
 // Narrow a change between lo (before) and hi (after) to under a minute.
 async function refine(lo: Date, hi: Date, changed: (t: Date) => Promise<boolean>): Promise<Date> {
@@ -205,7 +210,7 @@ export async function buildHomeView(now = new Date()): Promise<HomeView> {
     .sort((a, b) => Math.abs(offset(a)) - Math.abs(offset(b)) || ratingOf(a) - ratingOf(b) || rankOf(a.slug) - rankOf(b.slug))
   const pick = pool[0]
   const o = pick ? offset(pick) : 0
-  const label = !pick ? '' : o === 0 ? 'birthday today' : o === 1 ? 'birthday tomorrow' : o === -1 ? 'birthday yesterday' : `birthday ${md(near[o + 3])}`
+  const label = !pick ? '' : o === 0 ? 'birthday today' : o === 1 ? 'birthday tomorrow' : o === -1 ? 'birthday yesterday' : `birthday ${dayLabel(near[o + 3])}`
   const cotd = pick ? toCotd(pick, label) : null
 
   // Born today and born this week leave flagged people out too (owner, 11/23).
@@ -228,9 +233,9 @@ export async function buildHomeView(now = new Date()): Promise<HomeView> {
   }).filter(s => s.count > 0)
 
   return {
-    dateLabel: `${WEEKDAYS[today.getUTCDay()]}, ${md(today)}`,
+    dateLabel: `${WEEKDAYS[today.getUTCDay()]}, ${dayLabel(today)}`,
     moon: sky.moon, facts: sky.facts, cotd, week, weekAll,
-    weekLabel: `${md(near[0])} to ${near[6].getUTCDate()}`,
+    weekLabel: weekRange(near[0], near[6]),
     shelves,
   }
 }
