@@ -61,6 +61,7 @@ export interface ChartWheelProps {
 export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, beforeCard }: ChartWheelProps) {
   const [more, setMore] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
+  const [hot, setHot] = useState<string | null>(null) // an aspect button under the pointer or keyboard: its line lights up (owner 12/13)
   const uid = useId() // the page and the chart sheet can both draw a wheel: ids must not clash
   const cards = useCards()
   // Tap a planet: its lines stay, and a strip under the wheel links to its reading and its aspects' readings (owner 12/13).
@@ -90,7 +91,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
   const canRead = (id: string) => cards.has(bodySlug(id))
-  const pick = (id: string) => { if (hasLines(id) || canRead(id)) setFocus(focus === id ? null : id) }
+  const pick = (id: string) => { if (hasLines(id) || canRead(id)) { setHot(null); setFocus(focus === id ? null : id) } }
   const onKey = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id) } }
 
   const ticks: string[] = []
@@ -158,8 +159,9 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         <g className="asplines">
           {lines.map(l => {
             const mine = !!focus && (l.a === focus || l.b === focus)
-            const opacity = mine ? 1 : focus ? 0.06 : l.strength
-            return <line key={l.key} x1={l.p[0]} y1={l.p[1]} x2={l.q[0]} y2={l.q[1]} className={`${l.hard ? 'hard' : 'soft'}${mine ? ' mine' : ''}`} style={{ opacity }} />
+            const lit = hot === l.key
+            const opacity = lit ? 1 : hot ? (mine ? 0.25 : 0.06) : mine ? 1 : focus ? 0.06 : l.strength
+            return <line key={l.key} x1={l.p[0]} y1={l.p[1]} x2={l.q[0]} y2={l.q[1]} className={`${l.hard ? 'hard' : 'soft'}${mine ? ' mine' : ''}${lit ? ' hot' : ''}`} style={{ opacity }} />
           })}
         </g>
         {/* planets: glyph (spread when crowded) and degree, R when retrograde; a tick at the true degree */}
@@ -192,7 +194,8 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
             <ul aria-label={`${nameOf(focusPt.id)}'s aspects`}>
               {focusAsp.map(x => (
                 <li key={x.key}>{cards.has(x.key)
-                  ? <button type="button" className={`wasp ${HARD.has(x.type) ? 'hard' : 'soft'}`} onClick={() => read(x.key)}>{nameOf(x.a)} {x.type} {nameOf(x.b)}</button>
+                  ? <button type="button" className={`wasp ${HARD.has(x.type) ? 'hard' : 'soft'}`} onClick={() => read(x.key)}
+                    onMouseEnter={() => setHot(x.key)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(x.key)} onBlur={() => setHot(null)}>{nameOf(x.a)} {x.type} {nameOf(x.b)}</button>
                   : <span className="wasp">{nameOf(x.a)} {x.type} {nameOf(x.b)}</span>}</li>
               ))}
             </ul>

@@ -21,25 +21,27 @@ const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', '
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   const baseUrl = 'https://birthchartlibrary.com'
 
-  const urls: string[] = []
+  const MATRIX_B_DATE = '2026-11-20'
+  // House pages gained their sign-by-sign section 12/13 (owner): they were ~85 words, now ~850.
+  const HOUSE_DATE = '2026-12-13'
+  const urls: { loc: string; mod: string }[] = []
   for (const planet of CALIBRATED_PLANETS) {
     // Planet-in-sign — complete rows (all 12 houses written)
-    for (const sign of SIGNS) urls.push(`${baseUrl}/interpretations/${planet}-in-${sign}`)
+    for (const sign of SIGNS) urls.push({ loc: `${baseUrl}/interpretations/${planet}-in-${sign}`, mod: MATRIX_B_DATE })
     // Planet-in-house — complete columns (all 12 signs written)
-    for (let h = 1; h <= 12; h++) urls.push(`${baseUrl}/interpretations/${planet}-in-house-${h}`)
+    for (let h = 1; h <= 12; h++) urls.push({ loc: `${baseUrl}/interpretations/${planet}-in-house-${h}`, mod: HOUSE_DATE })
   }
 
   // The last real change to these pages: text (house v2 11/14) or the page
   // itself (redesign rebuild 11/20). Bump it whenever the text or page changes;
   // a true lastmod is how Google and Bing decide what to recrawl.
   // Priority 0.8: these are unique calibrated entries, not templated content.
-  const MATRIX_B_DATE = '2026-11-20'
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(u => `  <url>
-    <loc>${u}</loc>
-    <lastmod>${MATRIX_B_DATE}</lastmod>
+    <loc>${u.loc}</loc>
+    <lastmod>${u.mod}</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.8</priority>
   </url>`).join('\n')}

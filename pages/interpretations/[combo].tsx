@@ -30,6 +30,8 @@ interface Props {
   metaDescription: string
   interpretation: string
   combinedInterpretations: { house: number; text: string }[] | null
+  /** House pages: the same sign-by-house texts, grouped by sign (owner 12/13: answers "what about my sign?"). */
+  bySign?: { sign: string; text: string }[]
   relatedLinks: { href: string; label: string }[]
   people?: HomePerson[]
   facts: { label: string; value: string; href?: string }[]
@@ -132,9 +134,10 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
         planetName: pName,
         signOrHouse: `${ordinal} House`,
         title: `${pName} in the ${ordinal} House: Birth Chart Interpretation`,
-        metaDescription: `What does ${pName} in the ${ordinal} house mean? Themes: ${houseKw.slice(0, 3).join(', ')}. Read this placement in a natal chart.`,
+        metaDescription: `What does ${pName} in the ${ordinal} house mean? Themes: ${houseKw.slice(0, 3).join(', ')}. Read this placement in a natal chart, sign by sign.`,
         interpretation,
         combinedInterpretations: null,
+        bySign: (await Promise.all(SIGN_NAMES.map(async s => ({ sign: capitalize(s), text: await dbGetCombinedInterpretation(planetKey, capitalize(s), house) })))).filter(x => x.text),
         relatedLinks: relatedLinks.slice(0, 12),
         ...(people ? { people } : {}),
         facts: await glanceFacts(planetKey, { house }),
@@ -201,7 +204,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   return { notFound: true }
 }
 
-export default function InterpretationPage({ type, planetSlug, planetKey, planetName, signOrHouse, title, metaDescription, interpretation, combinedInterpretations, relatedLinks, people, facts }: Props) {
+export default function InterpretationPage({ type, planetSlug, planetKey, planetName, signOrHouse, title, metaDescription, interpretation, combinedInterpretations, bySign, relatedLinks, people, facts }: Props) {
   const isSign = type === 'sign'
   const canonicalPath = `/interpretations/${planetSlug}-in-${isSign ? signOrHouse.toLowerCase() : `house-${signOrHouse.split(' ')[0].replace(/[a-z]/g, '')}`}`
 
@@ -295,6 +298,18 @@ export default function InterpretationPage({ type, planetSlug, planetKey, planet
                 {combinedInterpretations.map(ci => (
                   <Fold key={ci.house} title={`In the ${ordinalOf(ci.house)} house`} sub={HOUSE_KEYS[ci.house]} disc={houseDisc(ci.house)}>
                     {ci.text.replace(/\r\n/g, '\n').split('\n\n').filter(p => p.trim()).map((p, i) => <p key={i}>{p.trim()}</p>)}
+                  </Fold>
+                ))}
+              </section>
+            ) : null}
+
+            {!isSign && bySign && bySign.length > 0 ? (
+              <section className="lsec">
+                <h2>{planetName} in the {ord} house by sign</h2>
+                <p className="lede">The sign shows how {the} works in {where}. Open yours to read it.</p>
+                {bySign.map(b => (
+                  <Fold key={b.sign} title={`${planetName} in ${b.sign}`} sub={SIGNS[b.sign]?.element} disc={{ color: GROUP_COLOR[SIGNS[b.sign]?.element ?? 'Fire'], icon: signIcon(b.sign) }}>
+                    {b.text.replace(/\r\n/g, '\n').split('\n\n').filter(p => p.trim()).map((p, i) => <p key={i}>{p.trim()}</p>)}
                   </Fold>
                 ))}
               </section>

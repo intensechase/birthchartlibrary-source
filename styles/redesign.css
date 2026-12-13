@@ -155,6 +155,8 @@
 .rdp .wheel line.hard { stroke: #e2685d; stroke-width: 1.4; stroke-dasharray: 4 3; }
 .rdp .wheel line.soft { stroke: #5b8def; stroke-width: 1.4; }
 .rdp .wheel line.mine { stroke-width: 2.4; } /* the tapped planet's lines */
+.rdp .wheel line.hot { stroke-width: 4; } /* the aspect button under the pointer or keyboard */
+.rdp .wpick button.wasp:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
 .rdp .wheel .pl { color: var(--ink); transition: opacity .15s; }
 .rdp .wheel .pl text { fill: var(--ink); }
 .rdp .wheel .pl.extra { color: var(--sub); }
