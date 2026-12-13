@@ -52,7 +52,7 @@ export default function MoonSignsHub() {
         <section className="lsec">
           <h2>What the Moon sign is</h2>
           <p>The Moon moves faster than anything else in the chart, about 13 degrees a day. It crosses a sign in two to two and a half days and goes all the way around the zodiac in about 27 days. That speed is why two people born a week apart usually share a Sun sign and never share a Moon sign.</p>
-          <p>Astrologers read the Sun as what you aim at and the Moon as what you need to get there in one piece: moods, comfort, habits, the reactions that come before any thinking. William Lilly, the 17th century astrologer this site leans on, gave the Moon women, travelers and the common people, and she is the nearest of them all to the Earth.</p>
+          <p>Astrologers read the Sun as what you aim at and the Moon as what you need to get there in one piece: moods, comfort, habits, the reactions that come before any thinking. Old astrology gave the Moon women, travelers and the common people, and counted her the nearest planet to the Earth.</p>
         </section>
 
         <section className="lsec">
@@ -82,7 +82,7 @@ export default function MoonSignsHub() {
 
         <section className="lsec">
           <h2>Where the Moon is strongest</h2>
-          <p>Traditional astrology ranks how easily a planet does its job in each sign. For the Moon, Lilly’s table runs like this: at home in <Link href="/interpretations/moon-in-cancer">Cancer</Link>, exalted in <Link href="/interpretations/moon-in-taurus">Taurus</Link>, in detriment in <Link href="/interpretations/moon-in-capricorn">Capricorn</Link> and in fall in <Link href="/interpretations/moon-in-scorpio">Scorpio</Link>. The <Link href="/blog/planetary-dignity-rulership-exaltation">dignity lesson</Link> explains the scheme.</p>
+          <p>Traditional astrology ranks how easily a planet does its job in each sign. For the Moon, the table runs like this: at home in <Link href="/interpretations/moon-in-cancer">Cancer</Link>, exalted in <Link href="/interpretations/moon-in-taurus">Taurus</Link>, in detriment in <Link href="/interpretations/moon-in-capricorn">Capricorn</Link> and in fall in <Link href="/interpretations/moon-in-scorpio">Scorpio</Link>. The <Link href="/blog/planetary-dignity-rulership-exaltation">dignity lesson</Link> explains the scheme.</p>
           <p>A Moon in detriment or fall still has feelings. It just tends to express them in a way that sign isn’t built for, so they take a different road. A Moon in Capricorn tends to show love by turning up, on time, with whatever was needed.</p>
         </section>
 

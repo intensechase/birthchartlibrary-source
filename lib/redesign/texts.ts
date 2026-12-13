@@ -46,7 +46,7 @@ export const SECT_TEXT = {
 
 // Shown once per chart, on the first outer planet card; the others get OUTER_DIGNITY_SHORT (review 3, 12/9).
 export const OUTER_DIGNITY_SHORT = (name: string) => `Like the other planets found by telescope, ${name} has no traditional dignity. Its sign marks a generation; its house is the personal part.`
-export const OUTER_DIGNITY = 'Uranus, Neptune and Pluto have no place in the traditional dignity scheme, which was set long before they were found. Modern astrologers name them rulers of Aquarius, Pisces and Scorpio; this site gives Lilly’s rulers (Saturn, Jupiter and Mars) first and the modern ones second. Their sign shows the generation a person belongs to more than their own character; the house they sit in and the planets they touch say more about the individual.'
+export const OUTER_DIGNITY = 'Uranus, Neptune and Pluto have no place in the traditional dignity scheme, which was set long before they were found. Modern astrologers name them rulers of Aquarius, Pisces and Scorpio; this site gives the old rulers (Saturn, Jupiter and Mars) first and the modern ones second. Their sign shows the generation a person belongs to more than their own character; the house they sit in and the planets they touch say more about the individual.'
 
 export const GROUP_TEXT: Record<string, [string, string]> = {
   Fire: ['Fire is the element of drive and spark. It acts first and asks questions later, and it runs on enthusiasm, courage and the need to make something happen. A chart with strong Fire wants to lead, perform, compete or create, and it gets restless when life goes quiet for too long.',

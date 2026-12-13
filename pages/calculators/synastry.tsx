@@ -88,7 +88,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'What aspects does the synastry calculator look for?',
-    answer: 'The calculator checks for the five major aspects between all personal and social planets: conjunction (0°), sextile (60°), square (90°), trine (120°), and opposition (180°). Trines and sextiles tend to bring ease; squares and oppositions bring friction and growth edges. A conjunction depends on the two planets: Venus on Jupiter is easy, Mars on Saturn is not. We follow William Lilly\'s Christian Astrology (1647) for which pairs help and which strain.',
+    answer: 'The calculator checks for the five major aspects between all personal and social planets: conjunction (0°), sextile (60°), square (90°), trine (120°), and opposition (180°). Trines and sextiles tend to bring ease; squares and oppositions bring friction and growth edges. A conjunction depends on the two planets: Venus on Jupiter is easy, Mars on Saturn is not. Which pairs help and which strain follows the traditional rules; the Method page names the source.',
   },
   {
     question: 'Do I need birth time for synastry?',
@@ -96,7 +96,7 @@ const FAQ_ITEMS = [
   },
   {
     question: 'What is the most important aspect in synastry?',
-    answer: 'Lilly calls the Sun of one person on the Moon of the other the surest sign of unity, so Sun and Moon contacts lead. Venus and Mars show attraction, Sun and Venus admiration, Moon and Moon emotional attunement. No single aspect tells the whole story.',
+    answer: 'Old astrology counts the Sun of one person on the Moon of the other as the surest sign of unity, so Sun and Moon contacts lead. Venus and Mars show attraction, Sun and Venus admiration, Moon and Moon emotional attunement. No single aspect tells the whole story.',
   },
 ]
 

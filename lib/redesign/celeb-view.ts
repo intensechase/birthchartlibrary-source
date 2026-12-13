@@ -472,7 +472,7 @@ ${e.text}` },
             head: `In ${N} chart`,
             text: (gap <= 180 ? `${NS} Moon is ${Math.round(gap)}° ahead of the Sun` : `${NS} Moon is ${Math.round(360 - gap)}° behind the Sun (${Math.round(gap)}° ahead, counting forward)`) + `, so the Part of Fortune sits the same distance on from the Ascendant, at ${pDeg}° ${pSign}` +
               (pHouse ? ` in the ${ordinal(pHouse)} house.` : '.') +
-              ` William Lilly, the 17th-century English astrologer, used the same sum for day and night births, and read the point together with the planet that rules its sign, here ${the(lord)}` +
+              ` The older method used here takes the same sum for day and night births, and reads the point together with the planet that rules its sign, here ${the(lord)}` +
               (L && L.house ? `, which is in ${L.sign} in the ${ordinal(L.house)} house.` : '.'),
           },
         ],
