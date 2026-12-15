@@ -323,6 +323,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
                         if (body && DISC[body]) return <Disc key={i} disc={{ color: DISC[body], icon: ic }} size={big ? 36 : 26} iconSize={big ? 18 : 15} />
                         const sign = SIGN_NAMES.find(s => s.toLowerCase() === ic)
                         if (sign) return <Disc key={i} disc={{ color: GROUP_COLOR[ELEMENT_OF[sign]], icon: ic }} size={36} iconSize={18} />
+                        if (ic === 'kite') return <Disc key={i} disc={{ color: view.cards.kite?.disc.color ?? DISC.SUN, icon: ic }} size={36} iconSize={18} />
                         if (ic.endsWith('-mark')) { const el = ic.charAt(0).toUpperCase() + ic.slice(1, -5); return <Disc key={i} disc={{ color: GROUP_COLOR[el], mark: el }} size={36} iconSize={18} /> }
                         return <span key={i} className="asp"><Icon name={ic} size={16} /></span>
                       })

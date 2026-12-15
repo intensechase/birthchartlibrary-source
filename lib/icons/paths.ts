@@ -48,6 +48,8 @@ export const ICONS = {
   'square': {d: "M5.5 5.5H18.5V18.5H5.5Z"},
   'trine': {d: "M12 4.5L20 18.5H4Z"},
   'opposition': {d: "M3.5 17.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M14.5 6.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M8.6 15.4L15.4 8.6"},
+  // pattern: a Kite, the Grand Trine (top and the two side corners) with the tip below, opposite the top (owner 12/15)
+  'kite': {d: "M12 3L19 14L12 21L5 14ZM5 14H19M12 3V21"},
 } satisfies Record<string, IconDef>
 
 export type IconName = keyof typeof ICONS

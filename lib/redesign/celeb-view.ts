@@ -762,10 +762,11 @@ ${e.text}` },
     const [o, s1, s2] = kite.corners, tip = byId[kite.tip]
     const els = [...new Set(kite.corners.map(id => ELEMENT_OF[byId[id].sign]))]
     cards.kite = {
-      key: 'kite', title: 'Kite', disc: { color: els.length === 1 ? GROUP_COLOR[els[0]] : DISC.SUN, icon: 'trine' },
+      key: 'kite', title: 'Kite', disc: { color: els.length === 1 ? GROUP_COLOR[els[0]] : DISC.SUN, icon: 'kite' },
       chips: [...kite.corners, kite.tip].map(id => ({ label: BODY_NAME[id], small: byId[id].sign, icons: [BODY_ICON[id]], card: bodySlug(id) })),
       parts: [
-        { head: 'In your chart', text: `Your Grand Trine${els.length === 1 ? ` is in ${els[0].toLowerCase()} signs` : ''}: ${oxford(kite.corners.map(the))}. ${cap(the(kite.tip))} is the tip of the Kite. It sits opposite ${the(o)} and makes sextiles to ${the(s1)} and ${the(s2)}${tip.house ? `, from the ${ordinal(tip.house)} house (${HOUSE_KEYS[tip.house]})` : ''}.` },
+        // Two short lines, the triangle then the tip (owner 12/15: easier on the eyes than one dense paragraph).
+        { head: 'In your chart', text: `The triangle: ${oxford(kite.corners.map(id => `${the(id)} in ${byId[id].sign}`))}${els.length === 1 ? `, all ${els[0].toLowerCase()} signs` : ''}.\n\nThe tip: ${the(kite.tip)} in ${tip.sign}${tip.house ? `, in the ${ordinal(tip.house)} house (${HOUSE_KEYS[tip.house]})` : ''}. It sits opposite ${the(o)} and links to ${the(s1)} and ${the(s2)}.` },
         ...entryParts(kiteEntry, 'Your Kite'), // not "What ...": CardSheet folds those as general explainers
       ],
     }
@@ -835,8 +836,9 @@ ${e.text}` },
   if (kite && cards.kite) standsOut.push({
     card: 'kite',
     title: `A Kite, with ${the(kite.tip)} at the tip`,
-    note: `A Grand Trine of ${oxford(kite.corners.map(the))}, pulled into play by ${the(kite.tip)}`,
-    icons: ['trine', BODY_ICON[kite.tip]],
+    // One disc like every other row (owner 12/15): the kite shape in the triangle's element color.
+    note: (() => { const els = [...new Set(kite.corners.map(id => ELEMENT_OF[byId[id].sign]))]; return `Three ${els.length === 1 ? `${els[0].toLowerCase()} ` : ''}planets in a triangle, with ${the(kite.tip)} pulling it into action` })(),
+    icons: ['kite'],
   })
   // Strongest placements (review 12/9): a planet in its own sign or exalted, angular houses first
   // (1st, 4th, 7th, 10th), at most three. Then any element with no planets in it.

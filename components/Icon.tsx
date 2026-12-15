@@ -9,7 +9,7 @@ import type { IconName } from '@/lib/icons/paths'
 //
 // Bump SPRITE_VERSION after rebuilding the sprite so Cloudflare and browsers
 // fetch the new file instead of a cached one.
-const SPRITE_VERSION = 1
+const SPRITE_VERSION = 2
 
 interface IconProps {
   name: IconName
