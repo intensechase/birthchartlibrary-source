@@ -69,6 +69,12 @@ export default function MethodContent({ coverage }: { coverage: ChartCoverage })
               <strong className="font-medium text-slate-800 dark:text-slate-100">Positions:</strong> Swiss Ephemeris software, using its
               built-in Moshier ephemeris. Its authors state a precision better than 0.1 arcseconds for planets and about 3 arcseconds for the Moon.
             </li>
+            <li>
+              <strong className="font-medium text-slate-800 dark:text-slate-100">Source code:</strong> because the site uses the Swiss
+              Ephemeris under the GNU AGPL, all of its code is public, including every part that calculates a chart (the{' '}
+              <code>lib/swisseph</code> folder and the scripts that work out the celebrity charts):{' '}
+              <a className="underline" href="https://github.com/intensechase/birthchartlibrary-source" target="_blank" rel="noopener noreferrer">birthchartlibrary-source on GitHub</a>.
+            </li>
             <li><strong className="font-medium text-slate-800 dark:text-slate-100">Zodiac:</strong> tropical.</li>
             <li>
               <strong className="font-medium text-slate-800 dark:text-slate-100">Houses:</strong> Placidus. It can&apos;t be calculated at very
