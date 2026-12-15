@@ -349,7 +349,7 @@ ${e.text}` },
       // Only when the angle is that house's cusp (Placidus; not the Whole Sign fallback above ~66°).
       const isCusp = cusps ? Math.abs(((cusps[angHouse] - lon + 540) % 360) - 180) < 0.5 : false
       const before = isCusp && b.house && b.house !== angHouse
-        ?` By house it counts in your ${ordinal(b.house)}, since the ${ordinal(angHouse)} begins ${Math.max(1, Math.round(d))}° later, but this close to the ${label} most astrologers read it as on it.`
+        ?` By house it counts in your ${ordinal(b.house)}, just short of where the ${ordinal(angHouse)} begins, but this close to the ${label} most astrologers read it as on it.`
         : ''
       parts.push({ head: `${BODY_NAME[id]} on the ${label}`, icon: BODY_ICON[id], text: text + before })
       if (b.house === angHouse) onAngleSameHouse = true // review 3 (Kelly): the house text would say it again
@@ -474,7 +474,8 @@ ${e.text}` },
           ...(angleIn('POF', pSign) ? [{ head: `Part of Fortune in ${pSign}`, sign: pSign, text: (opts.you && YOU_FORTUNE[pSign]) || angleIn('POF', pSign) }] : []),
           {
             head: `In ${N} chart`,
-            text: (gap <= 180 ? `${NS} Moon is ${Math.round(gap)}° ahead of the Sun` : `${NS} Moon is ${Math.round(360 - gap)}° behind the Sun (${Math.round(gap)}° ahead, counting forward)`) + `, so the Part of Fortune sits the same distance on from the Ascendant, at ${pDeg}° ${pSign}` +
+            // No degrees in prose (owner 12/15).
+            text: `The Part of Fortune measures how far the Moon is ahead of the Sun, then counts the same distance on from the rising sign. In ${N} chart that lands in ${pSign}` +
               (pHouse ? ` in the ${ordinal(pHouse)} house.` : '.') +
               ` The older method used here takes the same sum for day and night births, and reads the point together with the planet that rules its sign, here ${the(lord)}` +
               (L && L.house ? `, which is in ${L.sign} in the ${ordinal(L.house)} house.` : '.'),
@@ -511,7 +512,8 @@ ${e.text}` },
   if (cusps) for (let h = 1; h <= 12; h++) {
     const s = signOfLon(cusps[h]), H = hubTx.house(h), inside = ten.filter(b => b.house === h).concat(bodies.filter(b => !TEN.includes(b.id) && b.house === h))
     const r = RULER[s], rb = byId[r], tr = modernRuler(s)
-    let mine = `${NS} ${ordinal(h)} house begins at ${s} ${Math.floor(cusps[h] % 30)}°, so ${the(r)} rules it.`
+    // No degrees in prose (owner 12/15): the wheel and table carry them.
+    let mine = `${NS} ${ordinal(h)} house begins in ${s}, so ${the(r)} rules it.`
     // Name the two areas the ruler links (review 12/9: "ties the two areas together" was vague).
     if (rb) mine += rb.house === h
       ? ` ${NS} ${BODY_NAME[r]} sits in ${rb.sign} inside this house, so the house's ruler is at home in it.`
@@ -531,14 +533,14 @@ ${e.text}` },
       // "Jupiter is in Pisces too, at 12°, before the 1st house starts at 20°, so it counts in the 12th."
       const one = elsewhere.length === 1
       const who = one
-        ? `${cap(the(elsewhere[0].id))} is in ${s} too, at ${Math.floor(elsewhere[0].deg)}°`
-        : `${cap(list(elsewhere.map(b => `${the(b.id)} (${Math.floor(b.deg)}°)`)))} are in ${s} too`
+        ? `${cap(the(elsewhere[0].id))} is in ${s} too`
+        : `${cap(list(elsewhere.map(b => the(b.id))))} are in ${s} too`
       if (byHouse.length === 1) {
         const hh = byHouse[0]
         // The planet's house starts in this same sign: the planet is past that cusp. Otherwise it sits before this house's cusp.
         const where = signOfLon(cusps[hh]) === s
-          ? `after the ${ordinal(hh)} house starts at ${Math.floor(cusps[hh] % 30)}°`
-          : `before the ${ordinal(h)} house starts at ${Math.floor(cusps[h] % 30)}°`
+          ? `past the point where the ${ordinal(hh)} house starts`
+          : `earlier in the sign than where the ${ordinal(h)} house starts`
         mine += ` ${who}, ${where}, so ${one ? 'it counts' : 'they count'} in the ${ordinal(hh)}.`
       } else {
         mine += ` ${who}, in other houses (${list(elsewhere.map(b => `${BODY_NAME[b.id]} in the ${ordinal(b.house!)}`))}).`
@@ -708,7 +710,7 @@ ${e.text}` },
     if (held) tiles.push({ label: 'Moon phase', value: `${ph[1]} phase`, card: 'moon-phase' })
     if (held) cards['moon-phase'] = {
       key: 'moon-phase', title: `${ph[1]} phase`, disc: { color: DISC.MOON, icon: 'moon' }, chips: [],
-      parts: [{ head: 'What it is', text: TERM_TEXT.phase, more: { href: '/glossary#moon-phase', label: 'Moon phase in the glossary' } }, { head: `In ${N} chart`, text: hasTime ? (el <= 180 ? `The Moon was about ${Math.round(el)}° ahead of the Sun. ${ph[2]}` : `The Moon was about ${Math.round(360 - el)}° behind the Sun, heading toward the next New Moon. ${ph[2]}`) : `The Moon was in this phase all day. ${ph[2]}` }],
+      parts: [{ head: 'What it is', text: TERM_TEXT.phase, more: { href: '/glossary#moon-phase', label: 'Moon phase in the glossary' } }, { head: `In ${N} chart`, text: hasTime ? (el <= 180 ? `The Moon was pulling away from the Sun, growing toward full. ${ph[2]}` : `The Moon was past full, shrinking toward the next New Moon. ${ph[2]}`) : `The Moon was in this phase all day. ${ph[2]}` }],
     }
   }
   const stel = SIGN_NAMES.map(s => ({ s, ps: settled.filter(b => b.sign === s) })).filter(x => x.ps.length >= 3)
@@ -820,7 +822,7 @@ ${e.text}` },
   const standsOut: NonNullable<CelebView['standsOut']> = []
   if (hasTime && cusps) for (const b of ten) for (const [ang, lon, label] of [['ASC', chart.ascendant, 'Ascendant'], ['MC', chart.midheaven, 'Midheaven']] as const) {
     let d = Math.abs(b.lon - lon); if (d > 180) d = 360 - d
-    if (d <= 5) standsOut.push({ card: bodySlug(b.id), title: `${BODY_NAME[b.id]} on the ${label}`, note: `${Math.round(d * 10) / 10}° from the ${ang === 'ASC' ? 'rising degree, the chart’s most personal point' : 'top of the chart, its most public point'}`, icons: [BODY_ICON[b.id]] })
+    if (d <= 5) standsOut.push({ card: bodySlug(b.id), title: `${BODY_NAME[b.id]} on the ${label}`, note: `Right on the ${ang === 'ASC' ? 'rising point, the chart’s most personal spot' : 'top of the chart, its most public point'}`, icons: [BODY_ICON[b.id]] })
   }
   // A stellium (three or more planets in one sign; its card is built above). Design review #1, 12/10.
   if (cards.stellium) for (const x of stel) {
@@ -862,7 +864,7 @@ ${e.text}` },
   for (const x of [...aspects].filter(x => !(SLOW3.has(x.a) && SLOW3.has(x.b)) && x.orb < 2 && (!x.loose || !hasTime)).sort((p, q) => p.orb - q.orb)) {
     if (standsOut.length >= 6) break
     const first = !standsOut.some(f => f.note.includes('tightest'))
-    standsOut.push({ card: x.key, title: `${BODY_NAME[x.a]} ${x.type} ${BODY_NAME[x.b]}`, note: x.loose ? `Held all day, whatever the birth time${first ? '; the tightest of these' : ''}` : `${x.orb.toFixed(1)}° from exact${first ? ', the tightest of these' : ''}`, icons: [BODY_ICON[x.a], x.type as IconName, BODY_ICON[x.b]] })
+    standsOut.push({ card: x.key, title: `${BODY_NAME[x.a]} ${x.type} ${BODY_NAME[x.b]}`, note: x.loose ? `Held all day, whatever the birth time${first ? '; the tightest of these' : ''}` : first ? 'Close to exact, the tightest of these' : 'Close to exact', icons: [BODY_ICON[x.a], x.type as IconName, BODY_ICON[x.b]] })
   }
 
   return {
