@@ -611,7 +611,7 @@ ${e.text}` },
         { head: `In ${N} chart`, text: mine },
         ...(youEntry(`HOUSE:${h}|${s}`) ? entryParts(youEntry(`HOUSE:${h}|${s}`)!, `${s} on the ${ordinal(h)}`, undefined, s) : []),
         ...insideParts,
-        ...(!inside.length && H?.emptyHouse ? [{ head: 'An empty house', text: H.emptyHouse }] : []),
+        ...(!inside.length && H?.emptyHouse ? [{ head: 'An empty house', text: (opts.you && H.emptyHouseYou) || H.emptyHouse }] : []),
       ],
     }
   }

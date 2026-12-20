@@ -10,7 +10,12 @@ import { readings } from '@/lib/content/read'
 
 export interface PlanetHub { description: string; mythology: string; asTransit: string; retrograde: string }
 export interface SignHub { description: string; mythology: string; inLove: string; shadow: string; keywords: string[] }
-export interface HouseHub { description: string; inDepth: string; oppositeAxis: string; emptyHouse: string; keywords: string[] }
+export interface HouseHub {
+  description: string; inDepth: string; oppositeAxis: string; emptyHouse: string
+  /** The empty-house text for the reader's own chart (you_text, 12/20); '' when the row has none. */
+  emptyHouseYou: string
+  keywords: string[]
+}
 
 export interface HubTexts {
   /** By body id (SUN, NORTH_NODE, LILITH); null when the body has no hub texts. '' for a text it lacks (retrograde). */
@@ -41,6 +46,7 @@ export async function hubTexts(): Promise<HubTexts> {
     house: n => h.get({ house: n }) ? {
       description: h.text({ house: n }), inDepth: h.text({ house: n, field: 'inDepth' }),
       oppositeAxis: h.text({ house: n, field: 'oppositeAxis' }), emptyHouse: h.text({ house: n, field: 'emptyHouse' }),
+      emptyHouseYou: h.get({ house: n, field: 'emptyHouse' })?.you_text ?? '',
       keywords: kw(h.get({ house: n })?.keywords, `house ${n}`),
     } : null,
   }

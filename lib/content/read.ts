@@ -42,6 +42,10 @@ const DRAFT_TYPES: Record<string, { lib: string; you: string; key: (r: Reading) 
   planet_house: { lib: 'house', you: 'youHouse', key: r => `${r.planet}_H${r.house}` },
   // Sign + house combos (Sun session III, 12/15): keys SUN_Aries_H1; combo = library, youCombo = you_text.
   combined: { lib: 'combo', you: 'youCombo', key: r => `${r.planet}_${r.sign}_H${r.house}` },
+  // Empty-house texts (12/20, drafts/interpretations/empty-house-voice.json): keys EMPTY_H1..EMPTY_H12, set house/youHouse.
+  house_info: { lib: 'house', you: 'youHouse', key: r => (r.field === 'emptyHouse' ? `EMPTY_H${r.house}` : '') },
+  // Part of Fortune by sign (12/20, drafts/interpretations/fortune-voice.json): keys POF_Aries.., sets sign/youSign.
+  angle_sign: { lib: 'sign', you: 'youSign', key: r => (r.planet === 'POF' && r.sign ? `POF_${r.sign}` : '') },
 }
 let draftsOff = 0
 const draftFiles = new Map<string, { mtime: number; data: any }>()
