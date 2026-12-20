@@ -23,6 +23,11 @@ describe('/api/cron/publish-pages guards', () => {
     expect(r.statusCode).toBe(400)
     expect(r.body.bad).toEqual(['/admin', '/celebrity-birth-charts/x'])
   })
+  it('accepts the Chinese zodiac animal and year pages, nothing else under it', async () => {
+    const r = await call({ paths: '/chinese-zodiac/tiger,/chinese-zodiac/year/1986,/chinese-zodiac/year/x/y' }, OK)
+    expect(r.statusCode).toBe(400)
+    expect(r.body.bad).toEqual(['/chinese-zodiac/year/x/y'])
+  })
   it('rebuilds and purges valid paths', async () => {
     const r = await call({ paths: '/interpretations/sun-in-leo,/interpretations/sun-in-house-5' }, OK)
     expect(r.statusCode).toBe(200)

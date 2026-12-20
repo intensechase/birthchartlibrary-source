@@ -5,6 +5,7 @@ import { apiHandler } from '@/lib/apiHandler'
 import { safeRevalidate } from '@/lib/revalidate'
 import { purgeUrls } from '@/lib/content/cloudflare'
 import { forgetReadings } from '@/lib/content/read'
+import { forgetSiteTexts } from '@/lib/content/site-texts'
 
 // Rebuild + Cloudflare-purge the pages a script's text writes touched (phase 2 step 2b).
 // Called by lib/content/apply.ts publishPages() from INSIDE the app container over SSH, so the
@@ -12,7 +13,8 @@ import { forgetReadings } from '@/lib/content/read'
 // without an Origin header are refused by apiHandler on purpose).
 // Only the page families a reading text appears on (lib/content/write.ts usedOn, 12/11): even with the secret,
 // this can do nothing else. 12/11: widened from /interpretations only, after a script write to an aspect row was refused.
-const ALLOWED = /^\/(interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility)\/[a-z0-9-]+$/
+// 12/20: plus the Chinese zodiac pages (site_texts cz-*), built at deploy time and otherwise waiting for one.
+const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4})$/
 const MAX = 100
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -29,6 +31,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     return res.status(400).json({ error: `paths: 1-${MAX} reading page paths`, bad })
   }
   forgetReadings() // a script wrote from another process: drop every cached type before rebuilding
+  forgetSiteTexts() // the same for site_texts (card texts, Chinese zodiac, ...)
   await safeRevalidate(res, paths)
   const r = await purgeUrls(paths)
   return res.status(200).json({ revalidated: paths.length, purged: r.ok })
