@@ -344,6 +344,10 @@ ${e.text}` },
 
   // ---- planet cards ----
   let outerDignitySaid = false // the long outer-planet dignity note goes on the first outer card only
+  // Same rule for the no-dignity note and the aspect explainers (12/20 stranger read: 6 identical
+  // dignity notes and 18 explainers per chart). Cards open in any order, so later ones keep a short form.
+  let peregrineSaid = false
+  const aspectSaid = new Set<string>()
   for (const b of bodies) {
     const id = b.id, P = hubTx.planet(id), slugP = bodySlug(id) // P: hub texts from the database (12/11)
     const chips: VChip[] = []
@@ -424,7 +428,10 @@ ${e.text}` },
       const is = (d: Dignity) => b.dignity === d || b.dignity2 === d
       // Best and weakest signs get their meaning sentence (sets G and W); the generic rank line is the fallback.
       const meaning = b.dignity !== 'peregrine' ? lines.get(strongKey(b)) : null
-      parts.push({ head: `${dignityTag(b, DIGNITY_LABEL)} in ${b.sign}`, text: `${say[b.dignity]}${also}${trip} ${meaning ?? CT.dignityMeaning[b.dignity]}`, dig: true })
+      const short = b.dignity === 'peregrine' && peregrineSaid
+      if (b.dignity === 'peregrine') peregrineSaid = true
+      const body = short ? `${T} has no major dignity in ${b.sign}. It isn't at home, exalted, in detriment or in fall there.${trip}` : `${say[b.dignity]}${also}${trip} ${meaning ?? CT.dignityMeaning[b.dignity]}`
+      parts.push({ head: `${dignityTag(b, DIGNITY_LABEL)} in ${b.sign}`, text: body, dig: true })
       dignity = { cells: [
         { label: 'At home', value: list(homes), on: is('rulership') },
         { label: 'Exalted', value: ex, on: is('exaltation') },
@@ -622,12 +629,13 @@ ${e.text}` },
     const libPair = aspectTx.pairText(x.type, x.a, x.b)  // aspect texts from the database (family 3, 12/9)
     const pairText = libPair ? libPair
       : `${cap(the(x.a))} carries ${ROLE[x.a]}; ${the(x.b)} carries ${ROLE[x.b]}. In ${N} chart ${art(x.type)} joins them. ${NATURE_LINE[A.nature]}`
+    const seen = aspectSaid.has(x.type); aspectSaid.add(x.type)
     cards[x.key] = {
       key: x.key, title: `${an} ${x.type} ${bn}`, line: x.loose ? `${NATURE_SAY[A.nature]}, close all day` : `${NATURE_SAY[A.nature]}, ${x.orb.toFixed(1)}° from exact`,
       disc: { color: DISC.RISING, icon: x.type as IconName },
       chips: [{ label: an, icons: [BODY_ICON[x.a]], card: bodySlug(x.a) }, { label: bn, icons: [BODY_ICON[x.b]], card: bodySlug(x.b) }],
       parts: [
-        { head: `What ${art(x.type)} is`, icon: x.type as IconName, text: lead(aspectTx.byType[x.type].description), more: { href: `/astrology-aspects/${x.type}`, label: `All about the ${x.type}` } },
+        { head: `What ${art(x.type)} is`, icon: x.type as IconName, text: lead(aspectTx.byType[x.type].description, seen ? 1 : 70), more: { href: `/astrology-aspects/${x.type}`, label: `All about the ${x.type}` } },
         ...(youEntry(`${x.a}|${x.type}|${x.b}`)
           ? entryParts(youEntry(`${x.a}|${x.type}|${x.b}`)!, `${an} and ${bn}`, BODY_ICON[x.a])
           : [{ head: `${an} and ${bn}`, icon: BODY_ICON[x.a], text: pairText }]),
