@@ -5,7 +5,7 @@
 import { either, type CelebView, type VBody, type VDisc } from '@/lib/redesign/celeb-view'
 import { natalOrb } from '@/lib/interpretations/aspects'
 import { BODY_NAME, BODY_ORDER, DISC, ELEMENT_OF, SIGN_NAMES, TEN, bodySlug, ordinal } from '@/lib/redesign/astro'
-import { RULER, modernRuler, DIGNITY_LABEL, SECT_TEXT } from '@/lib/redesign/texts'
+import { RULER, modernRuler, DIGNITY_LABEL } from '@/lib/redesign/texts'
 import { dignityTag } from '@/lib/redesign/dignity-tag'
 import type { Entry } from '@/lib/content/you'
 import type { YouTexts } from '@/lib/content/you'
@@ -182,7 +182,7 @@ export function buildReading(v: CelebView, birth: { date: string; time: string |
   return {
     birthLine: fmt + time, place: birth.city, hasTime, big, pair, feats, kite, planets, houses, groups: v.groups, changed: v.signChanges,
     summary: v.bigThree.map(b => b.label).join(', '),
-    sect: v.day === null ? null : SECT_TEXT[v.day ? 'day' : 'night'],
+    sect: v.sect,
   }
 }
 

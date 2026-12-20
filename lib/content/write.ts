@@ -107,7 +107,7 @@ export function usedOn(row: RowKey): UsedOn {
     pages: [`/astrology-aspects/${aspect_type}`],
     elsewhere: [CELEBS.replace('this placement', 'this aspect'), READERS],
   }
-  // Hub texts (12/11). Chart cards lead with their own short intros (lib/reading/card-intros.ts covers every body,
+  // Hub texts (12/11). Chart cards lead with their own short intros (site_texts card_text, read by lib/redesign/card-words.ts covers every body,
   // sign and house), so of these only a house's empty-house text also shows on chart pages.
   if (type === 'planet_info' && planet) return { pages: [`/astrology-planets/${p}`], elsewhere: [] }
   if (type === 'sign_info' && sign) return { pages: [`/zodiac-signs/${sign.toLowerCase()}`], elsewhere: [] }

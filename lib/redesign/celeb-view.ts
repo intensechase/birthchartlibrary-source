@@ -10,7 +10,7 @@
 import { readings } from '@/lib/content/read'
 import { aspectTexts } from '@/lib/content/aspects'
 import { hubTexts } from '@/lib/content/hubs'
-import { CARD_BODY_INTRO, CARD_SIGN_INTRO, CARD_HOUSE_INTRO, STELLIUM_SIGN, STELLIUM_OPP, STELLIUM_JOB } from '@/lib/reading/card-intros'
+import { cardTexts } from './card-words'
 import type { Entry } from '@/lib/content/you'
 import { youTexts } from '@/lib/content/you'
 import { ASPECTS, ASPECT_ORDER, natalOrb } from '@/lib/interpretations/aspects'
@@ -26,8 +26,7 @@ import {
   bodySlug, signIcon, ordinal, HOUSE_KEYS, BODY_KEYS, houseDisc, interceptedIn, isWholeSignCusps, toWholeSign,
 } from './astro'
 import {
-  type Dignity, RULER, modernRuler, EXALT, DIGNITY_LABEL, DIGNITY_MEANING, OUTER_DIGNITY, OUTER_DIGNITY_SHORT, GROUP_TEXT, TRIPLICITY, isDayChart,
-  NUM_KEYWORD, NUM_MEANING, YEAR_THEME, NUM_WHAT, TERM_TEXT, PHASES,
+  type Dignity, RULER, modernRuler, EXALT, DIGNITY_LABEL, TRIPLICITY, isDayChart, NUM_KEYWORD, PHASES,
 } from './texts'
 import { dignityTag } from './dignity-tag'
 import { chartLines, type Lines } from './lines'
@@ -65,6 +64,7 @@ export interface CelebView {
   cusps: number[] | null // index 1 to 12
   risingSign: string | null
   day: boolean | null // day chart (Sun above the horizon); null without a birth time
+  sect: string | null // the day/night chart sentence (card_text 'sect'), for lib/reading/build.ts
   bodies: VBody[]
   aspects: VAspect[]
   groups: VGroup[]
@@ -219,6 +219,7 @@ async function buildOneView(opts: {
 }): Promise<CelebView> {
   const { name, slug, chart } = opts
   const lines = opts.lines ?? await chartLines({ you: opts.you, name })
+  const CT = await cardTexts() // the written card texts (site_texts card_text)
   const say = (key: string) => { const t = lines.get(key); return t ? ' ' + t : '' }
   // Weakest and best signs as line keys (sets G and W): "line.strong.mars.capricorn".
   const strongKey = (b: VBody) => `line.${b.dignity === 'rulership' || b.dignity === 'exaltation' ? 'strong' : 'weak'}.${bodySlug(b.id)}.${b.sign.toLowerCase()}`
@@ -357,7 +358,7 @@ ${e.text}` },
 
     const parts: VPart[] = []
     let onAngleSameHouse = false
-    if (CARD_BODY_INTRO[id] || P?.description) parts.push({ head: `What ${theName(id)} is`, icon: BODY_ICON[id], text: CARD_BODY_INTRO[id] ?? lead(P?.description ?? ''), more: { href: `/astrology-planets/${id.toLowerCase()}`, label: `All about ${theName(id)}` } })
+    if (CT.body[id] || P?.description) parts.push({ head: `What ${theName(id)} is`, icon: BODY_ICON[id], text: CT.body[id] ?? lead(P?.description ?? ''), more: { href: `/astrology-planets/${id.toLowerCase()}`, label: `All about ${theName(id)}` } })
     // On an angle (within 5° of the Midheaven or Ascendant), own chart only, where a text exists
     // (owner 12/9): the most personal fact about an outer planet, so it leads the readings. When the
     // planet counts in the house before the angle, say so, since that house text reads differently.
@@ -423,7 +424,7 @@ ${e.text}` },
       const is = (d: Dignity) => b.dignity === d || b.dignity2 === d
       // Best and weakest signs get their meaning sentence (sets G and W); the generic rank line is the fallback.
       const meaning = b.dignity !== 'peregrine' ? lines.get(strongKey(b)) : null
-      parts.push({ head: `${dignityTag(b, DIGNITY_LABEL)} in ${b.sign}`, text: `${say[b.dignity]}${also}${trip} ${meaning ?? DIGNITY_MEANING[b.dignity]}`, dig: true })
+      parts.push({ head: `${dignityTag(b, DIGNITY_LABEL)} in ${b.sign}`, text: `${say[b.dignity]}${also}${trip} ${meaning ?? CT.dignityMeaning[b.dignity]}`, dig: true })
       dignity = { cells: [
         { label: 'At home', value: list(homes), on: is('rulership') },
         { label: 'Exalted', value: ex, on: is('exaltation') },
@@ -431,7 +432,7 @@ ${e.text}` },
         { label: 'Fall', value: opp(ex), on: is('fall') },
       ] }
     } else if (!b.alt && ['URANUS', 'NEPTUNE', 'PLUTO'].includes(id)) {
-      parts.push({ head: `Dignity in ${b.sign}`, text: outerDignitySaid ? OUTER_DIGNITY_SHORT(BODY_NAME[id]) : OUTER_DIGNITY })
+      parts.push({ head: `Dignity in ${b.sign}`, text: outerDignitySaid ? CT.outerShort.replace('{name}', BODY_NAME[id]) : CT.outer })
       outerDignitySaid = true
     }
     // (Day/night chart: its own card from the 'Born' tile; no longer repeated in the Sun card, 12/8.)
@@ -486,7 +487,7 @@ ${e.text}` },
     cards['chart-ruler'] = {
       key: 'chart-ruler', title: 'Chart ruler', disc: { color: DISC.RISING, icon: BODY_ICON[r] }, chips: byId[r] ? [{ label: BODY_NAME[r], icons: [BODY_ICON[r]], card: bodySlug(r) }] : [],
       // Facts, then the house link from the 1st (set E).
-      parts: [{ head: 'What it is', text: TERM_TEXT.chartRuler }, ...(byId[r] ? [{ head: `In ${N} chart`, text:
+      parts: [{ head: 'What it is', text: CT.term.chartRuler }, ...(byId[r] ? [{ head: `In ${N} chart`, text:
         `${risingSign} rises, so ${the(r)} rules the chart. ${NS} ${BODY_NAME[r]} is in ${byId[r].sign}, in the ${ordinal(byId[r].house!)} house, the house of ${topics(byId[r].house!)}.` +
         say(`line.ruler.1.${byId[r].house}`) + // its sign's note is in What stands out: not again here (repeat check 12/15)
         (tr && byId[tr] ? ` Modern astrologers give ${risingSign} to ${BODY_NAME[tr]}, and ${N} ${BODY_NAME[tr]} is in ${byId[tr].sign} in the ${ordinal(byId[tr].house!)} house.` : '') }] : [])],
@@ -541,7 +542,7 @@ ${e.text}` },
       disc: { color: GROUP_COLOR[el], icon: signIcon(s) },
       chips: inSign.map(b => ({ label: BODY_NAME[b.id], icons: [BODY_ICON[b.id]], card: bodySlug(b.id) })),
       parts: [
-        ...(info ? [{ head: `What ${s} is`, sign: s, text: CARD_SIGN_INTRO[s] ?? lead(info.description), more: { href: `/zodiac-signs/${s.toLowerCase()}`, label: `All about ${s}` } }] : []),
+        ...(info ? [{ head: `What ${s} is`, sign: s, text: CT.sign[s] ?? lead(info.description), more: { href: `/zodiac-signs/${s.toLowerCase()}`, label: `All about ${s}` } }] : []),
         ...(facts.length ? [{ head: `In ${N} chart`, text: facts.join(' ') }] : []),
       ],
     }
@@ -606,7 +607,7 @@ ${e.text}` },
       key: `house-${h}`, title: `The ${ordinal(h)} house`, line: HOUSE_KEYS[h], disc: houseDisc(h, s),
       chips: [{ label: s, icons: [signIcon(s)], card: s.toLowerCase() }, ...inside.map(b => ({ label: BODY_NAME[b.id], icons: [BODY_ICON[b.id]], card: bodySlug(b.id) }))],
       parts: [
-        ...(H ? [{ head: `What the ${ordinal(h)} house is`, text: CARD_HOUSE_INTRO[h] ?? lead(H.description), more: { href: `/astrology-houses/${h}`, label: `All about the ${ordinal(h)} house` } }] : []),
+        ...(H ? [{ head: `What the ${ordinal(h)} house is`, text: CT.house[h] ?? lead(H.description), more: { href: `/astrology-houses/${h}`, label: `All about the ${ordinal(h)} house` } }] : []),
         { head: `In ${N} chart`, text: mine },
         ...(youEntry(`HOUSE:${h}|${s}`) ? entryParts(youEntry(`HOUSE:${h}|${s}`)!, `${s} on the ${ordinal(h)}`, undefined, s) : []),
         ...insideParts,
@@ -686,8 +687,8 @@ ${e.text}` },
       chips: [...(st ? [{ label: st === 'lacking' ? 'Lacking' : 'Dominant', tone: st } as VChip] : []), ...ps.map(b => ({ label: BODY_NAME[b.id], small: b.sign, icons: [BODY_ICON[b.id]], card: bodySlug(b.id) }))],
       ring: m,
       parts: [
-        { head: `What ${m} is`, text: GROUP_TEXT[m][0] },
-        { head: `The ${m} signs`, text: GROUP_TEXT[m][1] },
+        { head: `What ${m} is`, text: CT.group[m][0] },
+        { head: `The ${m} signs`, text: CT.group[m][1] },
         { head: `In ${N} chart`, text: t },
       ],
     }
@@ -703,13 +704,13 @@ ${e.text}` },
     const root = key === 'personal-year' && value > 9 ? reduce(digits(value)) : null
     const shown = root ? `${value}/${root}` : String(value)
     numbers.push({ key, name: label, value, ...(root ? { shown } : {}), keyword: NUM_KEYWORD[value] ?? '' })
-    let mean = NUM_MEANING[value] ?? ''
-    if (key === 'personal-year' && YEAR_THEME[value]) mean = `For ${opts.you ? 'you' : name}, numerologists read ${thisYear} as ${YEAR_THEME[value]}. ${mean}` // a reading, not a forecast
-    if (root) mean += ` ${value === 11 ? 'An' : 'A'} ${value} year is a stronger form of a ${root} year, ${YEAR_THEME[root]}, so that plainer theme runs underneath it.${value === 33 ? ' A 33 year is rare: it needs every part of the sum to be a master number.' : ''}`
+    let mean = CT.numMeaning[value] ?? ''
+    if (key === 'personal-year' && CT.yearTheme[value]) mean = `For ${opts.you ? 'you' : name}, numerologists read ${thisYear} as ${CT.yearTheme[value]}. ${mean}` // a reading, not a forecast
+    if (root) mean += ` ${value === 11 ? 'An' : 'A'} ${value} year is a stronger form of a ${root} year, ${CT.yearTheme[root]}, so that plainer theme runs underneath it.${value === 33 ? ' A 33 year is rare: it needs every part of the sum to be a master number.' : ''}`
     cards[key] = {
       key, title: `${label} ${shown}`, line: from, disc: { color: DISC.RISING, text: String(value) }, switcher: 'numbers', chips: [],
       parts: [
-        { head: `What the ${label.toLowerCase()} number is`, text: NUM_WHAT[key] },
+        { head: `What the ${label.toLowerCase()} number is`, text: CT.numWhat[key] },
         { head: 'How it is worked out', text: how },
         { head: `The number ${value}`, text: mean },
       ],
@@ -750,7 +751,7 @@ ${e.text}` },
     tiles.push({ label: 'Born', value: day ? 'Day chart' : 'Night chart', card: 'day-night' })
     cards['day-night'] = {
       key: 'day-night', title: day ? 'Day chart' : 'Night chart', disc: { color: day ? DISC.SUN : DISC.MOON, icon: day ? 'sun' : 'moon' }, chips: [],
-      parts: [{ head: 'What it is', text: day ? TERM_TEXT.day : TERM_TEXT.night, more: { href: '/glossary#day-and-night-charts', label: 'Day and night charts in the glossary' } }, { head: `In ${N} chart`, text: `At ${when} in ${opts.birthCity}, the Sun was ${day ? 'above' : 'below'} the horizon, in the ${ordinal(sun.house)} house.` }],
+      parts: [{ head: 'What it is', text: day ? CT.term.day : CT.term.night, more: { href: '/glossary#day-and-night-charts', label: 'Day and night charts in the glossary' } }, { head: `In ${N} chart`, text: `At ${when} in ${opts.birthCity}, the Sun was ${day ? 'above' : 'below'} the horizon, in the ${ordinal(sun.house)} house.` }],
     }
   }
   if (sun && moon) {
@@ -765,9 +766,9 @@ ${e.text}` },
       key: 'moon-phase', title: `${ph[1]} phase`, disc: { color: DISC.MOON, icon: 'moon' }, chips: [],
       // Owner 12/15 (decision 5): what the phase is, plus one plain line of our own (set P). The old
       // "said to" line stays only until that set is written.
-      parts: [{ head: 'What it is', text: TERM_TEXT.phase, more: { href: '/glossary#moon-phase', label: 'Moon phase in the glossary' } }, { head: `In ${N} chart`, text:
+      parts: [{ head: 'What it is', text: CT.term.phase, more: { href: '/glossary#moon-phase', label: 'Moon phase in the glossary' } }, { head: `In ${N} chart`, text:
         (hasTime ? (el <= 180 ? 'The Moon was pulling away from the Sun, growing toward full.' : 'The Moon was past full, shrinking toward the next New Moon.') : 'The Moon was in this phase all day.') +
-        (say(`line.phase.${slugOf(ph[1])}`) || ' ' + ph[2]) }],
+        (say(`line.phase.${slugOf(ph[1])}`) || ' ' + CT.phase[ph[1]]) }],
     }
   }
   const stel = SIGN_NAMES.map(s => ({ s, ps: settled.filter(b => b.sign === s) })).filter(x => x.ps.length >= 3)
@@ -777,7 +778,7 @@ ${e.text}` },
       key: 'stellium', title: 'Stellium', disc: { color: GROUP_COLOR[ELEMENT_OF[stel[0].s]], icon: signIcon(stel[0].s) },
       chips: stel.flatMap(x => x.ps.map(b => ({ label: BODY_NAME[b.id], small: x.s, icons: [BODY_ICON[b.id]], card: bodySlug(b.id) }))),
       parts: [
-        { head: 'What it is', text: TERM_TEXT.stellium },
+        { head: 'What it is', text: CT.term.stellium },
         // 12/8: say where the cluster sits and what its sign brings, not only who is in it.
         { head: `In ${N} chart`, text: stel.map(x => {
           const hs = [...new Set(x.ps.map(b => b.house).filter(Boolean))] as number[]
@@ -788,11 +789,11 @@ ${e.text}` },
         // text can keep to its own job. Plain, built from the cluster, the rising sign and the opposite sign.
         ...stel.map(x => {
           const you = !!opts.you, them = you ? 'you' : 'them'
-          const jobs = x.ps.map(b => STELLIUM_JOB[b.id]?.(you)).filter(Boolean) as string[]
+          const jobs = x.ps.map(b => CT.stelliumJob[b.id]?.[you ? 'you' : 'they']).filter(Boolean) as string[]
           const opp = SIGN_NAMES[(SIGN_NAMES.indexOf(x.s as never) + 6) % 12]
           const rise = risingSign && risingSign !== x.s ? ` People meet ${N} ${risingSign} rising first; the ${x.s} side is what they find once they know ${them}.` : ''
           return { head: `${x.s}, ${WORD[x.ps.length].toLowerCase()} times over`, sign: x.s,
-            text: `${STELLIUM_SIGN[x.s]}${jobs.length ? ` In ${N} chart it runs through ${list(jobs)}.` : ''}${rise} The quiet side is usually the opposite sign, ${opp}: ${STELLIUM_OPP[opp]}.`,
+            text: `${CT.stelliumSign[x.s]}${jobs.length ? ` In ${N} chart it runs through ${list(jobs)}.` : ''}${rise} The quiet side is usually the opposite sign, ${opp}: ${CT.stelliumOpp[opp]}.`,
             more: { href: `/zodiac-signs/${x.s.toLowerCase()}`, label: `All about ${x.s}` } }
         }),
       ],
@@ -839,7 +840,7 @@ ${e.text}` },
     key: 'retrograde', title: 'Retrograde planets', disc: { color: DISC.RISING, icon: 'mercury' },
     chips: retro.map(b => ({ label: BODY_NAME[b.id], icons: [BODY_ICON[b.id]], card: bodySlug(b.id) })),
     // Set R: one sentence by kind. Personal = Mercury, Venus or Mars among them; outer = only Jupiter to Pluto.
-    parts: [{ head: 'What it is', text: TERM_TEXT.retro, more: { href: '/glossary#retrograde', label: 'Retrograde in the glossary' } }, { head: `In ${N} chart`, text: (retro.length ? `${cap(oxford(retro.map(b => the(b.id))))} ${retro.length === 1 ? 'was' : 'were'} retrograde at birth.` : `None of ${N} ten planets were retrograde at birth, so every one of them was moving forward.`) +
+    parts: [{ head: 'What it is', text: CT.term.retro, more: { href: '/glossary#retrograde', label: 'Retrograde in the glossary' } }, { head: `In ${N} chart`, text: (retro.length ? `${cap(oxford(retro.map(b => the(b.id))))} ${retro.length === 1 ? 'was' : 'were'} retrograde at birth.` : `None of ${N} ten planets were retrograde at birth, so every one of them was moving forward.`) +
       say(`line.retro.${!retro.length ? 'none' : retro.some(b => ['MERCURY', 'VENUS', 'MARS'].includes(b.id)) ? 'personal' : 'outer'}`) }],
   }
 
@@ -849,7 +850,7 @@ ${e.text}` },
     tier = { tier: 'No time', rodden: null, meaning: null, url: null }
     cards['birth-time'] = {
       key: 'birth-time', title: 'No reliable birth time', disc: { color: DISC.RISING, text: '?' }, chips: [],
-      parts: [{ head: 'What that changes', text: TERM_TEXT.noTime }],
+      parts: [{ head: 'What that changes', text: CT.term.noTime }],
     }
   } else {
     const r = opts.tierSource?.rating ?? null
@@ -1016,7 +1017,7 @@ ${e.text}` },
   standsOut.splice(6)
 
   return {
-    name, hasTime, asc: hasTime ? chart.ascendant : null, mc: hasTime ? chart.midheaven : null, cusps, risingSign, day,
+    name, hasTime, asc: hasTime ? chart.ascendant : null, mc: hasTime ? chart.midheaven : null, cusps, risingSign, day, sect: day === null ? null : CT.sect[day ? 'day' : 'night'],
     bodies, aspects, groups, numbers, tiles, bigThree, signChanges, tier, cards, noAds: opts.frontPageSkip, fortuneHouse, standsOut,
     ...(kite ? { kite } : {}),
     ...(hasTime && lilithLon != null ? { lilith: Math.round(lilithLon * 1000) / 1000 } : {}),
