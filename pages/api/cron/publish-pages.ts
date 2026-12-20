@@ -13,8 +13,9 @@ import { forgetSiteTexts } from '@/lib/content/site-texts'
 // without an Origin header are refused by apiHandler on purpose).
 // Only the page families a reading text appears on (lib/content/write.ts usedOn, 12/11): even with the secret,
 // this can do nothing else. 12/11: widened from /interpretations only, after a script write to an aspect row was refused.
-// 12/20: plus the Chinese zodiac pages (site_texts cz-*), built at deploy time and otherwise waiting for one.
-const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4})$/
+// 12/20: plus the Chinese zodiac pages (site_texts cz-*), built at deploy time and otherwise waiting for one,
+// and the love articles (site_texts love), which otherwise refresh weekly.
+const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac|love)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4})$/
 const MAX = 100
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {

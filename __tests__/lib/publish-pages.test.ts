@@ -24,7 +24,7 @@ describe('/api/cron/publish-pages guards', () => {
     expect(r.body.bad).toEqual(['/admin', '/celebrity-birth-charts/x'])
   })
   it('accepts the Chinese zodiac animal and year pages, nothing else under it', async () => {
-    const r = await call({ paths: '/chinese-zodiac/tiger,/chinese-zodiac/year/1986,/chinese-zodiac/year/x/y' }, OK)
+    const r = await call({ paths: '/chinese-zodiac/tiger,/chinese-zodiac/year/1986,/love/a-and-b,/chinese-zodiac/year/x/y' }, OK)
     expect(r.statusCode).toBe(400)
     expect(r.body.bad).toEqual(['/chinese-zodiac/year/x/y'])
   })
