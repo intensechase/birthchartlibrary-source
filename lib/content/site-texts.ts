@@ -4,7 +4,9 @@
 import { query } from '@/lib/db'
 
 const TTL = 60 * 60 * 1000
-const cache = new Map<string, { at: number; map: Promise<Map<string, unknown>> }>()
+// Shared through globalThis so publish-pages' forgetSiteTexts() reaches the pages' copy too (see lib/content/read.ts).
+const g = globalThis as { __bclSiteTextCache?: Map<string, { at: number; map: Promise<Map<string, unknown>> }> }
+const cache = (g.__bclSiteTextCache ??= new Map())
 
 /** Every text of one kind, key -> body, in key order. */
 export function siteTexts<T>(kind: string): Promise<Map<string, T>> {

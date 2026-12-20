@@ -27,7 +27,10 @@ export class ReadingSet {
 }
 
 const TTL = 60 * 60 * 1000
-const cache = new Map<string, { at: number; set: Promise<ReadingSet> }>()
+// On globalThis, not module scope: Next bundles API routes and pages separately, each with its own copy of this
+// module, so publish-pages' forgetReadings() cleared only its own cache and rebuilt pages kept old text (12/20).
+const g = globalThis as { __bclReadingCache?: Map<string, { at: number; set: Promise<ReadingSet> }> }
+const cache = (g.__bclReadingCache ??= new Map())
 
 // LOCAL PREVIEW ONLY (writing refresh, owner 12/15; plan docs/notes/PLAN-sitewide-writing.md step 2).
 // In `next dev`, planet-session drafts replace the matching rows so every local page (owner chart, practice
