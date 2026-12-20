@@ -18,6 +18,8 @@ export interface YouTexts {
   ENTRIES: Record<string, Entry>
   YOU_IN_SIGN: Record<string, string>
   YOU_IN_HOUSE: Record<string, string>
+  /** Sign + house combos with a "you" version ('SUN_Aries_H1'). On a planet's card a combo replaces the house text. */
+  YOU_COMBO: Record<string, string>
   YOU_ON_ANGLE: Record<string, string>
   YOU_RISING: Record<string, string>
   YOU_MC: Record<string, string>
@@ -28,14 +30,16 @@ const entryOf = (r: Reading, plain: boolean): Entry =>
   plain ? { plain: true, hook: r.hook ?? '', text: r.you_text ?? '' } : { hook: r.hook ?? '', text: r.you_text ?? '' }
 
 export async function youTexts(): Promise<YouTexts> {
-  const [sign, house, pair, sunRising, bigThree, houseSign, kite, angle] = await Promise.all(
-    ['planet_sign', 'planet_house', 'aspect_pair', 'sun_rising', 'big_three', 'house_sign', 'kite', 'angle_sign'].map(t => readings(t)))
+  const [sign, house, pair, sunRising, bigThree, houseSign, kite, angle, combined] = await Promise.all(
+    ['planet_sign', 'planet_house', 'aspect_pair', 'sun_rising', 'big_three', 'house_sign', 'kite', 'angle_sign', 'combined'].map(t => readings(t)))
   // A row carries a "you" text when you_text is set, even to '' (the 36 Big Three entries are hook-only, text '').
   const you = (set: { rows: Reading[] }) => set.rows.filter(r => r.you_text != null || r.hook)
-  const t: YouTexts = { ENTRIES: {}, YOU_IN_SIGN: {}, YOU_IN_HOUSE: {}, YOU_ON_ANGLE: {}, YOU_RISING: {}, YOU_MC: {}, YOU_FORTUNE: {} }
+  const t: YouTexts = { ENTRIES: {}, YOU_IN_SIGN: {}, YOU_IN_HOUSE: {}, YOU_COMBO: {}, YOU_ON_ANGLE: {}, YOU_RISING: {}, YOU_MC: {}, YOU_FORTUNE: {} }
 
   for (const r of you(sign)) t.YOU_IN_SIGN[`${r.planet}_${r.sign}`] = r.you_text!
   for (const r of you(house)) t.YOU_IN_HOUSE[`${r.planet}_H${r.house}`] = r.you_text!
+  // Only combos rewritten in the new voice carry a you_text (same rule as celeb-view getCombo).
+  for (const r of combined.rows) if (r.you_text) t.YOU_COMBO[`${r.planet}_${r.sign}_H${r.house}`] = r.you_text
   for (const r of you(pair)) {
     if (r.field === 'on_angle') t.YOU_ON_ANGLE[`${r.planet}_${r.aspect_planet}`] = r.you_text!
     else t.ENTRIES[`${r.planet}|${r.aspect_type}|${r.aspect_planet}`] = entryOf(r, true)

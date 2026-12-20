@@ -72,7 +72,7 @@ export function sharedSpan(a: Point, b: Point, type: string): string | null {
 
 let summaries: Record<string, string> = {}
 // Entries + "you" texts for this build, from the database (family 5; the caller loads them with youTexts()).
-let ENTRIES: YouTexts['ENTRIES'] = {}, YOU_IN_SIGN: YouTexts['YOU_IN_SIGN'] = {}, YOU_IN_HOUSE: YouTexts['YOU_IN_HOUSE'] = {}
+let ENTRIES: YouTexts['ENTRIES'] = {}, YOU_IN_SIGN: YouTexts['YOU_IN_SIGN'] = {}, YOU_IN_HOUSE: YouTexts['YOU_IN_HOUSE'] = {}, YOU_COMBO: YouTexts['YOU_COMBO'] = {}
 function aspect(a: Point, b: Point, type: string, orb: number): RAspect {
   const aspectSummary = summaries
   const key = `${a}|${type}|${b}`
@@ -82,7 +82,7 @@ function aspect(a: Point, b: Point, type: string, orb: number): RAspect {
 // aspectSummary: each aspect type's one-line summary, from the database (lib/content/aspects.ts; the caller loads it).
 export function buildReading(v: CelebView, birth: { date: string; time: string | null; city: string }, subject: string | null, aspectSummary: Record<string, string>, you: YouTexts): Reading {
   summaries = aspectSummary
-  ;({ ENTRIES, YOU_IN_SIGN, YOU_IN_HOUSE } = you)
+  ;({ ENTRIES, YOU_IN_SIGN, YOU_IN_HOUSE, YOU_COMBO } = you)
   whose = subject ? possessive(subject) : 'your'
   const by: Record<string, VBody> = Object.fromEntries(v.bodies.map(b => [b.id, b]))
   const hasTime = v.hasTime && v.asc != null && v.mc != null
@@ -144,7 +144,8 @@ export function buildReading(v: CelebView, birth: { date: string; time: string |
     const find = (head: string) => card?.parts.find(p => p.head === head)?.text ?? ''
     // "you" versions written for the reading win; the shared third person library is the fallback
     const signTextOf = (sign: string) => YOU_IN_SIGN[`${id}_${sign}`] ?? find(`${BODY_NAME[id]} in ${sign}`)
-    const houseText = b.house ? (YOU_IN_HOUSE[`${id}_H${b.house}`] ?? find(`${BODY_NAME[id]} in the ${ordinal(b.house)} house`)) : ''
+    // A sign + house combo replaces the house text, as on the planet card (owner 12/15: "replace").
+    const houseText = b.house ? (YOU_COMBO[`${id}_${b.sign}_H${b.house}`] ?? YOU_IN_HOUSE[`${id}_H${b.house}`] ?? find(`${BODY_NAME[id]} in the ${ordinal(b.house)} house`)) : ''
     const generational = SLOW.has(id)
     const alts = b.alt && !generational ? bothSigns(b).map(sign => ({ sign, paras: parasOf(signTextOf(sign)) })).filter(a => a.paras.length) : undefined
     const paras = [...(generational || alts ? [] : [signTextOf(b.sign)]), houseText].flatMap(parasOf)

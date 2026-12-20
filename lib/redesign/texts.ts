@@ -108,7 +108,7 @@ export const NUM_WHAT: Record<string, string> = {
 export const TERM_TEXT = {
   day: 'Born with the Sun above the horizon. Traditional astrology then treats the Sun as the chart’s leading light, so Jupiter is at its kindest and Saturn is milder than in a night chart.',
   night: 'Born with the Sun below the horizon. Traditional astrology then treats the Moon as the chart’s leading light, so Venus is at its kindest and Mars is milder than in a day chart.',
-  phase: 'The Moon’s phase at birth, read from the angle between the Sun and the Moon. Each of the eight phases is said to be a different way of meeting life, from the new Moon’s fresh start to the balsamic Moon’s letting go.',
+  phase: 'The shape of the Moon on the day of birth, from a thin sliver to full and back again. It depends on how far the Moon had pulled ahead of the Sun. Astrologers count eight phases and read them as stages of one story: starting something, building it, seeing it whole, and letting it go. The story begins again about once a month.',
   stellium: 'Three or more planets packed into one sign or, with a birth time, one house. Astrologers give that part of life extra weight, and the sign’s style colors much of the chart.',
   chartRuler: 'The planet that rules the rising sign, so it needs a birth time. Astrologers treat it as the chart’s captain: wherever it sits, by sign and house, is where they read the whole chart as putting its energy.',
   retro: 'A planet is retrograde when, seen from Earth, it seems to move backward through the zodiac. Astrologers read a natal retrograde as energy turned inward: worked out privately, often late, and in a style of its own.',
@@ -116,12 +116,12 @@ export const TERM_TEXT = {
 }
 
 export const PHASES: [number, string, string][] = [
-  [45, 'New Moon', 'New Moon births are said to act on instinct and start fresh, meeting life head on.'],
-  [90, 'Crescent', 'Crescent births are said to push forward and break from the past.'],
-  [135, 'First quarter', 'First quarter births are said to build, decide and act under pressure.'],
-  [180, 'Gibbous', 'Gibbous births are said to refine and perfect, always asking how to make it better.'],
-  [225, 'Full Moon', 'Full Moon births are said to see clearly and live through relationships.'],
-  [270, 'Disseminating', 'Disseminating births are said to share what they know and teach.'],
-  [315, 'Last quarter', 'Last quarter births are said to question old forms and turn in a new direction.'],
-  [360, 'Balsamic', 'Balsamic births are said to finish cycles, with an eye on what comes next.'],
+  [45, 'New Moon', 'It is read as the phase of fresh starts.'],
+  [90, 'Crescent', 'It is read as the phase of pushing past old limits.'],
+  [135, 'First quarter', 'It is read as the phase of building under pressure.'],
+  [180, 'Gibbous', 'It is read as the phase of getting it right.'],
+  [225, 'Full Moon', 'It is read as the phase of seeing clearly, usually with another person’s help.'],
+  [270, 'Disseminating', 'It is read as the phase of passing things on.'],
+  [315, 'Last quarter', 'It is read as the phase of questioning what everyone’s used to.'],
+  [360, 'Balsamic', 'It is read as the phase of finishing.'],
 ]

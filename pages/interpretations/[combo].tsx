@@ -40,6 +40,13 @@ interface Props {
 // The at-a-glance tiles (12/8), worked out at build time so the lookups stay out of the browser bundle.
 // Sign pages: dignity, element and mode, the sign's ruler. House pages: what it covers, its kind, its
 // natural sign, and the planet's joy where it has one (Lilly, Christian Astrology I ch 7).
+const SUN_HOUR: Record<number, string> = {
+  1: 'The last hours before sunrise', 2: 'The small hours before dawn', 3: 'Just after midnight',
+  4: 'Late evening, before midnight', 5: 'The evening', 6: 'Early evening, just after sunset',
+  7: 'Late afternoon, before sunset', 8: 'Mid-afternoon', 9: 'Early afternoon',
+  10: 'Late morning, toward noon', 11: 'Mid-morning', 12: 'Just after sunrise',
+}
+
 async function glanceFacts(planetKey: string, at: { sign: string } | { house: number }): Promise<Props['facts']> {
   const { BODY_NAME, MODE_OF, ELEMENT_OF, HOUSE_KEYS: KEYS } = await import('@/lib/redesign/astro')
   const { RULER, modernRuler, DIGNITY_LABEL } = await import('@/lib/redesign/texts')
@@ -59,6 +66,9 @@ async function glanceFacts(planetKey: string, at: { sign: string } | { house: nu
     { label: 'Kind', value: h % 3 === 1 ? 'Angular' : h % 3 === 2 ? 'Succedent' : 'Cadent', href: '/astrology-houses' },
     { label: 'Natural sign', value: natural.charAt(0).toUpperCase() + natural.slice(1), href: `/zodiac-signs/${natural}` },
     ...(JOY[planetKey] === h ? [{ label: 'Joy', value: `${BODY_NAME[planetKey]} has its joy here`, href: `/astrology-houses/${h}` }] : []),
+    // The Sun's house gives the time of day (sun time), but only in houses built on the daily turn (Placidus):
+    // the fact lives here and in the chart card's code line, never in the house text (owner 12/15).
+    ...(planetKey === 'SUN' ? [{ label: 'Born around', value: `${SUN_HOUR[h]}, by sun time (Placidus houses)` }] : []),
   ]
 }
 

@@ -29,8 +29,79 @@ export class ReadingSet {
 const TTL = 60 * 60 * 1000
 const cache = new Map<string, { at: number; set: Promise<ReadingSet> }>()
 
+// LOCAL PREVIEW ONLY (writing refresh, owner 12/15; plan docs/notes/PLAN-sitewide-writing.md step 2).
+// In `next dev`, planet-session drafts replace the matching rows so every local page (owner chart, practice
+// charts, celebrity and library pages) shows them before anything reaches the database. Files:
+// drafts/interpretations/<planet>-voice.json = { sign, house, youSign, youHouse, combo, youCombo }, keys
+// SUN_Capricorn / SUN_H5 / SUN_Aries_H1;
+// sign/house = library text (description), youSign/youHouse = you_text. Only *-voice.json files are read (the
+// older files there are applied batches). A production build never runs this: NODE_ENV is 'production' there.
+// BCL_DRAFTS=0 turns it off; withoutDrafts() turns it off for one render (/dev-owner ?drafts=0).
+const DRAFT_TYPES: Record<string, { lib: string; you: string; key: (r: Reading) => string }> = {
+  planet_sign: { lib: 'sign', you: 'youSign', key: r => `${r.planet}_${r.sign}` },
+  planet_house: { lib: 'house', you: 'youHouse', key: r => `${r.planet}_H${r.house}` },
+  // Sign + house combos (Sun session III, 12/15): keys SUN_Aries_H1; combo = library, youCombo = you_text.
+  combined: { lib: 'combo', you: 'youCombo', key: r => `${r.planet}_${r.sign}_H${r.house}` },
+}
+let draftsOff = 0
+const draftFiles = new Map<string, { mtime: number; data: any }>()
+const draftTexts = new Set<string>()
+
+async function loadDrafts(): Promise<any[]> {
+  const fs = await import('fs'), path = await import('path')
+  const dir = path.join(process.cwd(), 'drafts', 'interpretations')
+  if (!fs.existsSync(dir)) return []
+  const out: any[] = []
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('-voice.json'))) {
+    const file = path.join(dir, f), mtime = fs.statSync(file).mtimeMs
+    let hit = draftFiles.get(file)
+    if (!hit || hit.mtime !== mtime) {
+      try { hit = { mtime, data: JSON.parse(fs.readFileSync(file, 'utf8')) } } catch (e) { console.error(`[drafts] bad JSON in ${f}`, e); continue }
+      draftFiles.set(file, hit)
+    }
+    out.push(hit.data)
+  }
+  return out
+}
+
+async function withDrafts(type: string, set: ReadingSet): Promise<ReadingSet> {
+  const spec = DRAFT_TYPES[type]
+  if (!spec || draftsOff > 0 || process.env.NODE_ENV !== 'development' || process.env.BCL_DRAFTS === '0') return set
+  const files = await loadDrafts()
+  if (!files.length) return set
+  const lib: Record<string, string> = {}, you: Record<string, string> = {}
+  for (const d of files) { Object.assign(lib, d?.[spec.lib] || {}); Object.assign(you, d?.[spec.you] || {}) }
+  if (!Object.keys(lib).length && !Object.keys(you).length) return set
+  const rows = set.rows.map(r => {
+    const k = spec.key(r), l = lib[k], y = you[k]
+    if (typeof l !== 'string' && typeof y !== 'string') return r
+    const copy = { ...r } // never touch the cached database rows
+    if (typeof l === 'string') { copy.description = l; draftTexts.add(l) }
+    if (typeof y === 'string') { copy.you_text = y; draftTexts.add(y) }
+    return copy
+  })
+  return new ReadingSet(rows)
+}
+
+/** Run one render with the planet drafts turned off (live database text only). Local preview only. */
+export async function withoutDrafts<T>(fn: () => Promise<T>): Promise<T> {
+  draftsOff++
+  try { return await fn() } finally { draftsOff-- }
+}
+/** True when a text shown on a page is (or starts with) a draft served by the overlay. Local preview only. */
+export function isDraftText(t: string | null | undefined): boolean {
+  if (!t) return false
+  for (const d of draftTexts) if (t === d || t.startsWith(d.slice(0, 80))) return true
+  return false
+}
+
 /** All readings of one type, from memory when loaded within the hour. */
 export function readings(type: string): Promise<ReadingSet> {
+  if (process.env.NODE_ENV === 'development' && DRAFT_TYPES[type]) return dbReadings(type).then(s => withDrafts(type, s))
+  return dbReadings(type)
+}
+
+function dbReadings(type: string): Promise<ReadingSet> {
   const hit = cache.get(type)
   if (hit && Date.now() - hit.at < TTL) return hit.set
   const set = query<Reading>(

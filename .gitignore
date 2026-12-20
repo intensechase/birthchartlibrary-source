@@ -57,3 +57,6 @@ data/adb-pages/
 
 # Astro-Databank data files: licensed/restricted, never commit
 docs/reference/astro-databank/sample/
+
+# Generated source sheets (docs/notes/sheet.mjs); rebuild any time
+drafts/sheets/
