@@ -102,6 +102,6 @@ export const COUPLE_ARTICLES: Record<string, { slug: string; title: string }> = 
   'maya-hawke-vs-christian-lee-hutson':        { slug: 'maya-hawke-and-christian-lee-hutson',     title: 'Maya Hawke & Christian Lee Hutson' },
   'aja-wilson-vs-bam-adebayo':                 { slug: 'aja-wilson-and-bam-adebayo',              title: 'A\'ja Wilson & Bam Adebayo' },
   'kaia-gerber-vs-lewis-pullman':              { slug: 'kaia-gerber-and-lewis-pullman',           title: 'Kaia Gerber & Lewis Pullman' },
-  'madeleine-petsch-vs-tyga':                  { slug: 'madeleine-petsch-and-tyga',               title: 'Madeleine Petsch & Tyga' },
+  'madeleine-petsch-vs-tyga':                  { slug: 'madeleine-petsch-and-tyga',               title: 'Madelaine Petsch & Tyga' },
   'venus-williams-vs-andrea-preti':            { slug: 'venus-williams-and-andrea-preti',         title: 'Venus Williams & Andrea Preti' },
 }

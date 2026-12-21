@@ -322,7 +322,7 @@ const PAIR_LOVE_ARTICLES: Partial<Record<string, { slug: string; label: string }
   ],
   'Leo+Aquarius':          [{ slug: 'mila-kunis-and-ashton-kutcher',    label: 'Mila Kunis & Ashton Kutcher' }],
   'Cancer+Aquarius':       [{ slug: 'ronald-reagan-and-nancy-reagan',   label: 'Ronald Reagan & Nancy Reagan' }],
-  'Leo+Scorpio':           [{ slug: 'bill-clinton-and-hillary-clinton', label: 'Bill Clinton & Hillary Clinton' }, { slug: 'madeleine-petsch-and-tyga', label: 'Madeleine Petsch & Tyga' }],
+  'Leo+Scorpio':           [{ slug: 'bill-clinton-and-hillary-clinton', label: 'Bill Clinton & Hillary Clinton' }, { slug: 'madeleine-petsch-and-tyga', label: 'Madelaine Petsch & Tyga' }],
   'Leo+Libra':             [{ slug: 'jimmy-carter-and-rosalynn-carter',  label: 'Jimmy Carter & Rosalynn Carter' }],
   'Aries+Leo':             [{ slug: 'roger-federer-and-mirka-federer',   label: 'Roger Federer & Mirka Federer' }],
   'Aries+Libra':           [

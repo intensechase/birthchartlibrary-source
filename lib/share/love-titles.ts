@@ -311,7 +311,7 @@ export const LOVE_TITLES: Record<string, { title: string; sign1?: string; sign2?
     "sign2": "Pisces"
   },
   "madeleine-petsch-and-tyga": {
-    "title": "Madeleine Petsch & Tyga: A Leo and a Scorpio",
+    "title": "Madelaine Petsch & Tyga: A Leo and a Scorpio",
     "sign1": "Leo",
     "sign2": "Scorpio"
   },
