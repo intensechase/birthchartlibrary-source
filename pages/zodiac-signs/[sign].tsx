@@ -70,6 +70,14 @@ export const getStaticProps: GetStaticProps<SignPageProps> = async (context) => 
   }
 }
 
+// Plain one-liners for the element FAQ (12/20: replaced 'associated with passion, drive, and spontaneous energy').
+const ELEMENT_LINE: Record<string, string> = {
+  Fire: 'Fire signs act first and sort out the feelings later.',
+  Earth: 'Earth signs trust what they can touch and build slowly.',
+  Air: 'Air signs think out loud and connect through ideas and talk.',
+  Water: 'Water signs feel first and read the room before they act.',
+}
+
 const SIGN_DATES: Record<string, string> = {
   Aries: 'March 21 – April 19', Taurus: 'April 20 – May 20', Gemini: 'May 21 – June 20',
   Cancer: 'June 21 – July 22', Leo: 'July 23 – August 22', Virgo: 'August 23 – September 22',
@@ -99,9 +107,9 @@ export default function SignDetailPage({ sign, name, title, description, famousC
 
   const faqs = [
     { question: `What dates are ${name}?`, answer: `${name} runs approximately from ${SIGN_DATES[name]}.` },
-    { question: `What element is ${name}?`, answer: `${name} is a ${info.element} sign. ${info.element} signs are associated with ${info.element === 'Fire' ? 'passion, drive, and spontaneous energy' : info.element === 'Earth' ? 'practicality, stability, and material focus' : info.element === 'Air' ? 'intellect, communication, and social connection' : 'emotion, intuition, and deep feeling'}.` },
-    { question: `What planet rules ${name}?`, answer: `${name} is ruled by ${info.ruledBy}. This planetary rulership shapes ${name}'s core themes and how this energy expresses itself in a birth chart.` },
-    { question: `What are ${name}'s key personality traits?`, answer: `${name} is associated with ${hub.keywords.join(', ')}. As a ${info.modality} ${info.element} sign, ${name} brings a ${info.modality.toLowerCase()} quality to these themes.` },
+    { question: `What element is ${name}?`, answer: `${name} is a ${info.element} sign, with ${SIGN_LIST.filter(s => s !== name && SIGNS[s]?.element === info.element).join(' and ')}. ${ELEMENT_LINE[info.element] ?? ''}` },
+    { question: `What planet rules ${name}?`, answer: `${name} is ruled by ${info.ruledBy}. In a birth chart, the sign and house of ${ruler} add to the reading of any planet in ${name}.` },
+    { question: `What are ${name}'s key personality traits?`, answer: `People with strong ${name} placements tend to show ${hub.keywords.slice(0, 4).join(', ')} and ${hub.keywords[4]}. The usual stumbling block is ${hub.keywords[5]}.` },
   ]
 
   const elementArticle: Record<string, { slug: string; title: string }> = {
