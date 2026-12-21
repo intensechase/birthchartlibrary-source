@@ -125,7 +125,13 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const art = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w // "an opposition", "a trine"
 const possessive = (name: string) => (name.endsWith('s') ? name + '’' : name + '’s')
 // The house topics as a phrase: "money, values, and belongings".
-const topics = (h: number) => oxford(HOUSE_KEYS[h].split(', '))
+// What a house covers, said plainly after "the house of" in card prose (12/20: was the HOUSE_KEYS label list, which read
+// as a stock list on every card and put "health" and "endings" into readings). HOUSE_KEYS stays as the short label.
+const HOUSE_PHRASE = ['', 'the self and first impressions', 'money and what you value', 'talk, siblings and the neighborhood',
+  'home and roots', 'fun, romance and the things you make', 'daily work and routines', 'partners and one-on-one ties',
+  'shared money and trust', 'travel, belief and big ideas', 'career and reputation', 'friends, groups and hopes',
+  'solitude and what stays private']
+const topics = (h: number) => HOUSE_PHRASE[h]
 const slugOf = (s: string) => s.toLowerCase().replace(/ /g, '-')
 
 // First whole sentences reaching ~70 words: the short version of shared text.
@@ -835,7 +841,7 @@ ${e.text}` },
       chips: [...kite.corners, kite.tip].map(id => ({ label: BODY_NAME[id], small: byId[id].sign, icons: [BODY_ICON[id]], card: bodySlug(id) })),
       parts: [
         // Two short lines, the triangle then the tip (owner 12/15: easier on the eyes than one dense paragraph).
-        { head: 'In your chart', text: `The triangle: ${oxford(kite.corners.map(id => `${the(id)} in ${byId[id].sign}`))}${els.length === 1 ? `, all ${els[0].toLowerCase()} signs` : ''}.\n\nThe tip: ${the(kite.tip)} in ${tip.sign}${tip.house ? `, in the ${ordinal(tip.house)} house, the house of ${topics(tip.house)}` : ''}. It sits opposite ${the(o)} and links to ${the(s1)} and ${the(s2)}.` },
+        { head: 'In your chart', text: `The triangle: ${oxford(kite.corners.map(id => `${the(id)} in ${byId[id].sign}`))}${els.length === 1 ? `, all ${els[0].toLowerCase()} signs` : ''}.\n\nThe tip: ${the(kite.tip)} in ${tip.sign}${tip.house ? `, in the ${ordinal(tip.house)} house, the house of ${topics(tip.house)}` : ''}. It sits opposite ${the(o)} and links to ${the(s1)} and ${the(s2)}.${say(`line.kite.${bodySlug(kite.tip)}`)}` },
         ...entryParts(kiteEntry, 'Your Kite'), // not "What ...": CardSheet folds those as general explainers
       ],
     }

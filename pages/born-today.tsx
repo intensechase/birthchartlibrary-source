@@ -24,12 +24,12 @@ interface Props {
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const now = new Date()
 
-  const dateStr = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })
+  const dateStr = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' })
 
   // Stage 'library': today's birthdays as person cards, the week filling in.
   const { buildHomeView } = await import('@/lib/redesign/home-view')
   const home = await buildHomeView(now)
-  return { props: { celebrities: [], dateStr, people: home.weekAll }, revalidate: 21600 }
+  return { props: { celebrities: [], dateStr, people: home.weekAll }, revalidate: 3600 }
 }
 
 export default function BornTodayPage({ celebrities, dateStr, people }: Props) {

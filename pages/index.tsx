@@ -15,7 +15,7 @@ export const getStaticProps: GetStaticProps<HomeProps> = async () => {
   const homeView = await buildHomeView(now)
   return {
     props: JSON.parse(JSON.stringify({ homeView })),
-    revalidate: 21600,
+    revalidate: 3600, // hourly, so the Eastern date turns over near midnight
   }
 }
 

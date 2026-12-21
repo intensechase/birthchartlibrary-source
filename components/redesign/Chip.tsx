@@ -4,7 +4,11 @@ import { CardLink } from './cards'
 
 // Small round chip inside a card: Ruler, Rules, an aspect, a planet in a sign.
 export default function Chip({ chip }: { chip: VChip }) {
-  if (chip.tone === 'dominant' || chip.tone === 'lacking') return <span className={`pill ${chip.tone}`}>{chip.label}</span>
+  // A toned chip that names a card (the element chips on the balance card) still opens it and shows its count (12/20:
+  // Water and Air were bare labels there, so the lead and the missing element's readings were unreachable).
+  if (chip.tone === 'dominant' || chip.tone === 'lacking') return chip.card
+    ? <CardLink card={chip.card} className={`rchip pill ${chip.tone}`}>{chip.small ? <small>{chip.small}</small> : null}{chip.label}</CardLink>
+    : <span className={`pill ${chip.tone}`}>{chip.label}</span>
   const inner = (
     <>
       {chip.small && !chip.icons?.length ? <small>{chip.small}</small> : null}

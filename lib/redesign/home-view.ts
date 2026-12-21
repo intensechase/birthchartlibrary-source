@@ -39,7 +39,7 @@ const DAY = 86400000
 // UTC steps put the Dec 21, 2026 solstice (20:50 UTC) on "December 22" and an
 // evening-of-Dec-8 new moon on Dec 9.
 const ET = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric' })
-function etDate(d: Date): { y: number; m: number; day: number } {
+export function etDate(d: Date): { y: number; m: number; day: number } {
   const p = Object.fromEntries(ET.formatToParts(d).map(x => [x.type, x.value]))
   return { y: Number(p.year), m: Number(p.month) - 1, day: Number(p.day) }
 }
@@ -186,7 +186,9 @@ const SHELVES: [string, string, string, RegExp][] = [
 ]
 
 export async function buildHomeView(now = new Date()): Promise<HomeView> {
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  // Today's calendar day in Eastern time, like the sky panel's dates (12/20: UTC flipped to tomorrow at 7 PM ET).
+  const et = etDate(now)
+  const today = new Date(Date.UTC(et.y, et.m, et.day))
   const sky = await buildSky(today)
 
   // Everyone with a written page born within 3 days of today (any year).
