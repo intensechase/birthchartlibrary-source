@@ -269,7 +269,8 @@ export default function CardSheet({ view, children, texts }: { view: CelebView; 
                 {card.tags?.length ? <p className="tags">{card.tags.map(t => <span key={t}>{t}</span>)}</p> : null}
               </div>
             </div>
-            {card.key === current ? <CardBody card={card} view={view} texts={texts} /> : <ClosedLinks card={card} />}
+            {/* Every card's reading is in the server HTML again, hidden until opened (owner 12/21, Google test check 1). */}
+            <CardBody card={card} view={view} texts={texts} />
           </div>
         ))}
       </div>

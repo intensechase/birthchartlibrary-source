@@ -344,21 +344,17 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     const shouldNoindex = !chartData || !hasQualityBio(celeb.bio_source)
 
     // The page view (lib/redesign/celeb-page-views.ts, shared with /api/card-texts). A person with no chart data gets
-    // no view and falls through to the older layout below (the only reader of it). Card texts leave the page data
-    // and load on demand (lib/redesign/card-texts.ts, 12/11); cardTexts is the URL they come from, versioned by a
-    // hash of the texts so a rebuilt page never gets an older cached answer.
+    // no view and falls through to the older layout below (the only reader of it). Card texts are back in the page
+    // data and the HTML (owner 12/21, Google test check 1: Bing showed celebrity pages half as often with them hidden
+    // while Google indexed nothing; docs/BCL-STRATEGY-REFERENCE.md). cardTexts stays null, so nothing loads on demand.
     let view: CelebView | null = null
     let births: CelebBirths | null = null
-    let cardTexts: string | null = null
+    const cardTexts: string | null = null
     if (chartData) {
       const { buildCelebPageViews } = await import('@/lib/redesign/celeb-page-views')
-      const { takeExtras, leanView } = await import('@/lib/redesign/card-texts')
       const built = await buildCelebPageViews(celeb, chartData)
-      const texts = { main: takeExtras(built.view), ...Object.fromEntries((built.births?.alts ?? []).map(a => [a.key, takeExtras(a.view)])) }
-      const { versionOf } = await import('@/lib/redesign/card-texts-version')
-      cardTexts = `/api/card-texts/${celeb.slug}?v=${versionOf(texts)}`
-      view = leanView(built.view)
-      births = built.births ? { ...built.births, alts: built.births.alts.map(a => ({ ...a, view: leanView(a.view) })) } : null
+      view = built.view
+      births = built.births
     }
 
     return {
