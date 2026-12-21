@@ -77,7 +77,7 @@ export default function RisingSignPage({ sign, name, text, people }: Props) {
           { label: 'The sign itself', value: name, href: `/zodiac-signs/${sign}` },
         ]} />
 
-        <Prose id="read" title={`What ${name} rising looks like`} text={text} />
+        <Prose id="read" title={`How ${name} rising works`} text={text} />
 
         <People id="famous" title={`Famous ${name} risings`} lede="Charts with a recorded birth time. Without the time there is no rising sign, so untimed charts are left off." people={people} />
 

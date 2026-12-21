@@ -15,7 +15,7 @@ import { forgetSiteTexts } from '@/lib/content/site-texts'
 // this can do nothing else. 12/11: widened from /interpretations only, after a script write to an aspect row was refused.
 // 12/20: plus the Chinese zodiac pages (site_texts cz-*), built at deploy time and otherwise waiting for one,
 // and the love articles (site_texts love), which otherwise refresh weekly.
-const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac|love)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4})$/
+const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac|love|rising-signs)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4}|rising-signs)$/
 const MAX = 100
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {

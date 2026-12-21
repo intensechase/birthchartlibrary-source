@@ -14,7 +14,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   }
 
   if (!await rateLimit(`chart:${user.id}`, 20, 3600000)) {
-    return res.status(429).json({ error: 'Too many charts created... please wait and try again.' })
+    return res.status(429).json({ error: 'Too many charts created. Please wait and try again.' })
   }
 
   const { turnstileToken } = req.body

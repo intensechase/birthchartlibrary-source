@@ -47,7 +47,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   <channel>
     <title>Birth Chart Library Blog</title>
     <link>${baseUrl}/blog</link>
-    <description>Astrology explained... one article at a time. Learn about birth charts, zodiac signs, planets, houses, and more.</description>
+    <description>Astrology explained, one article at a time. Learn about birth charts, zodiac signs, planets, houses, and more.</description>
     <language>en</language>
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml"/>
     ${items}

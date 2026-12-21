@@ -23,7 +23,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
 
   if (turnstileToken) {
     const captchaOk = await verifyTurnstile(turnstileToken as string)
-    if (!captchaOk) return res.status(403).json({ error: 'Captcha verification failed... please try again.' })
+    if (!captchaOk) return res.status(403).json({ error: 'Captcha verification failed. Please try again.' })
   }
 
   const user = await queryOne<{ id: string; email: string; password_hash: string | null }>(

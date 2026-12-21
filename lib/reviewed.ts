@@ -10,7 +10,7 @@ const RULES: Rule[] = [
   { path: '/start', exact: true, date: '2026-12-07' },
   { path: '/learn/', date: '2026-12-07' },
   { path: '/zodiac-signs', date: '2026-12-07' },
-  { path: '/rising-signs', date: '2026-12-06' },
+  { path: '/rising-signs', date: '2026-12-20' },
   { path: '/moon-signs', date: '2026-12-07' },
   { path: '/astrology-planets', date: '2026-12-07' },
   { path: '/astrology-houses', date: '2026-12-07' },

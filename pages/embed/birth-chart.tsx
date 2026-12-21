@@ -78,7 +78,7 @@ export default function EmbedBirthChart() {
         setResult(data)
       }
     } catch {
-      setError('Network error... please try again')
+      setError('Network error. Please try again')
     }
     setLoading(false)
   }

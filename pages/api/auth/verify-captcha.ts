@@ -13,7 +13,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   const ip = getClientIp(req)
 
   if (!await rateLimit(`auth:${ip}`, MAX_ATTEMPTS, WINDOW_MS)) {
-    return res.status(429).json({ error: 'Too many attempts... please wait and try again.' })
+    return res.status(429).json({ error: 'Too many attempts. Please wait and try again.' })
   }
 
   const { token } = req.body

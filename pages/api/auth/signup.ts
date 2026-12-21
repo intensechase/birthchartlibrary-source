@@ -41,7 +41,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     return res.status(400).json({ error: 'Please complete the security check.' })
   }
   const captchaOk = await verifyTurnstile(turnstileToken)
-  if (!captchaOk) return res.status(403).json({ error: 'Captcha verification failed... please try again.' })
+  if (!captchaOk) return res.status(403).json({ error: 'Captcha verification failed. Please try again.' })
 
   const passwordError = validatePassword(password)
   if (passwordError) return res.status(400).json({ error: passwordError })

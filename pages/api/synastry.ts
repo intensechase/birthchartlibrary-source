@@ -42,7 +42,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
 
   const ip = getClientIp(req)
   if (!await rateLimit(`synastry:${ip}`, 10, 3600000)) {
-    return res.status(429).json({ error: 'Rate limit reached... try again in an hour.' })
+    return res.status(429).json({ error: 'Rate limit reached. Try again in an hour.' })
   }
 
   const { personA, personB, turnstileToken, relationshipType } = req.body

@@ -353,7 +353,7 @@ export default function SynastryPage() {
       router.replace({ pathname: router.pathname, query: { result: 1 } }, undefined, { shallow: true, scroll: false })
       window.scrollTo(0, 0)
     } catch {
-      setError('Network error... please try again')
+      setError('Network error. Please try again')
     } finally {
       setLoading(false)
     }

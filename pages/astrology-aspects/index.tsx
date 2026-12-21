@@ -8,13 +8,13 @@ import { Disc } from '@/components/redesign/Disc'
 import { LearnHero, NextLinks, Prose, LessonNav } from '@/components/redesign/Learn'
 
 // Redesign copy (same text as the legacy page, hyphens reworded).
-const ASPECT_GUIDE = `When you look at a birth chart, the lines drawn between planets are aspects. Each line shows that two planets are in a geometric relationship ... they are communicating, for better or worse. The nature of that communication depends on the angle between them.
+const ASPECT_GUIDE = `When you look at a birth chart, the lines drawn between planets are aspects. Each line shows that two planets are in a geometric relationship: they are communicating, for better or worse. The nature of that communication depends on the angle between them.
 
 Astrologers read the harmonious aspects (trines and sextiles) as flow and cooperation: the planets involved work together, and the areas of life they govern come with some ease.
 
 They read the challenging aspects (squares and oppositions) as tension and friction: the planets involved pull against each other, and the push to settle that is where much of the effort in a life goes.
 
-The conjunction is neither harmonious nor challenging by default ... it merges two planetary energies into one, and the result depends entirely on which planets are involved.
+The conjunction is neither harmonious nor challenging by default: it merges two planetary energies into one, and the result depends entirely on which planets are involved.
 
 A balanced chart usually has a mix of all aspect types. Astrologers read all harmonious aspects as comfort without much push, and all challenging aspects as push without much rest.`
 
