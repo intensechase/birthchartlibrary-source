@@ -68,10 +68,6 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   // Best-effort emails — don't block signup, but surface failures to Sentry.
   // User is already logged in and can resend verification from their account.
   const verifyUrl = `${env.appUrl}/verify-email?token=${verificationToken}`
-  sendWelcomeEmail(normalized).catch(err => {
-    console.error('Welcome email failed:', err)
-    Sentry.captureException(err, { tags: { email: 'welcome', user_id: userId } })
-  })
   sendEmailVerification(normalized, verifyUrl).catch(err => {
     console.error('Verification email failed:', err)
     Sentry.captureException(err, { tags: { email: 'verification', user_id: userId } })
@@ -87,6 +83,13 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
       Sentry.captureException(err, { tags: { step: 'signup-chart', user_id: userId } })
     }
   }
+
+  // The welcome email says "next step: your birth chart". Someone who signed up with a chart
+  // already gets the "Your chart is ready" email from saveChart, so they skip it (12/20).
+  if (!chartId) sendWelcomeEmail(normalized).catch(err => {
+    console.error('Welcome email failed:', err)
+    Sentry.captureException(err, { tags: { email: 'welcome', user_id: userId } })
+  })
 
   return res.status(201).json({ user: { id: userId, email: normalized }, chartId })
 })
