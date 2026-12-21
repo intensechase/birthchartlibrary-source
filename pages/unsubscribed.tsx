@@ -1,10 +1,12 @@
 import Head from 'next/head'
 import AuthShell from '@/components/redesign/AuthShell'
 import Link from 'next/link'
-import { useRouter } from 'next/router'
+import type { GetServerSideProps } from 'next'
 
-export default function UnsubscribedPage() {
-  const bad = useRouter().query.link === 'bad'
+// Read on the server so a bad link never flashes "You are unsubscribed" first.
+export const getServerSideProps: GetServerSideProps<{ bad: boolean }> = async ({ query }) => ({ props: { bad: query.link === 'bad' } })
+
+export default function UnsubscribedPage({ bad }: { bad: boolean }) {
   return (
     <>
       <Head>
