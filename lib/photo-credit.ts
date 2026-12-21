@@ -20,7 +20,7 @@ export function toPhotoCredit(row: {
   return {
     author: row.image_author ?? null,
     license: row.image_license ?? null,
-    licenseUrl: row.image_license_url ?? null,
+    licenseUrl: /^https?:\/\//i.test(row.image_license_url ?? "") ? row.image_license_url! : null,
     filePage: row.image_file_page ?? null,
   }
 }
