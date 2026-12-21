@@ -30,6 +30,7 @@ import {
 } from './texts'
 import { dignityTag } from './dignity-tag'
 import { chartLines, type Lines } from './lines'
+import { shortName } from '@/lib/short-name'
 
 // ---------- view types (plain JSON, passed as props) ----------
 // alt: with no birth time, the other sign this body held on the birth day (it changed sign that day).
@@ -1023,6 +1024,18 @@ ${e.text}` },
     icons: [BODY_ICON[tight.a], tight.type as IconName, BODY_ICON[tight.b]],
   })
   standsOut.splice(6)
+
+  // Name once per text, then the short name (12/20 site read: "George Roy Hill" four times in one
+  // chart-ruler paragraph, because each line fills the name slot). Same short name as the page.
+  const short = opts.you ? name : shortName(name, slug)
+  if (short !== name && name.includes(' ')) {
+    const full = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')
+    for (const c of Object.values(cards)) for (const p of c.parts ?? []) {
+      if (!p.text) continue
+      let seen = false
+      p.text = p.text.replace(full, m => (seen ? short : ((seen = true), m)))
+    }
+  }
 
   return {
     name, hasTime, asc: hasTime ? chart.ascendant : null, mc: hasTime ? chart.midheaven : null, cusps, risingSign, day, sect: day === null ? null : CT.sect[day ? 'day' : 'night'],

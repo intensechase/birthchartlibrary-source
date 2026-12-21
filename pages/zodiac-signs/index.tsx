@@ -23,7 +23,7 @@ export default function ZodiacSignsPage() {
   const collectionPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Zodiac Signs — Complete Guide to All 12 Signs',
+    name: 'Zodiac Signs: Complete Guide to All 12 Signs',
     description: 'Explore all 12 zodiac signs: elements, modalities, ruling planets, and what they reveal about personality, strengths, growth, and compatibility.',
     url: 'https://birthchartlibrary.com/zodiac-signs',
     mainEntity: {
