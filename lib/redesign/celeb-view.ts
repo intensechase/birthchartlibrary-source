@@ -132,6 +132,8 @@ const HOUSE_PHRASE = ['', 'the self and first impressions', 'money and what you 
   'shared money and trust', 'travel, belief and big ideas', 'career and reputation', 'friends, groups and hopes',
   'solitude and what stays private']
 const topics = (h: number) => HOUSE_PHRASE[h]
+// The element articles (blog, refreshed 12/7) behind each element card's "The X signs" section (owner 12/20).
+const ELEMENT_ARTICLE: Record<string, string> = { Fire: 'fire-signs-aries-leo-sagittarius', Earth: 'earth-signs-taurus-virgo-capricorn', Air: 'air-signs-gemini-libra-aquarius', Water: 'water-signs-cancer-scorpio-pisces' }
 const slugOf = (s: string) => s.toLowerCase().replace(/ /g, '-')
 
 // First whole sentences reaching ~70 words: the short version of shared text.
@@ -703,7 +705,7 @@ ${e.text}` },
       ring: m,
       parts: [
         { head: `What ${m} is`, text: CT.group[m][0] },
-        { head: `The ${m} signs`, text: CT.group[m][1] },
+        { head: `The ${m} signs`, text: CT.group[m][1], ...(ELEMENT_ARTICLE[m] ? { more: { href: `/blog/${ELEMENT_ARTICLE[m]}`, label: `More about the ${m} signs` } } : {}) },
         { head: `In ${N} chart`, text: t },
       ],
     }
