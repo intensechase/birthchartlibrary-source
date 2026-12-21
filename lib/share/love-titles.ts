@@ -384,7 +384,7 @@ export const LOVE_TITLES: Record<string, { title: string; sign1?: string; sign2?
     "sign2": "Pisces"
   },
   "pink-and-carey-hart": {
-    "title": "Pink & Carey Hart: A Virgo and a Cancer Who Keep Choosing Each Other",
+    "title": "Pink & Carey Hart: A Virgo and a Cancer, Twenty Years On",
     "sign1": "Cancer",
     "sign2": "Virgo"
   },

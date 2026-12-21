@@ -1,5 +1,5 @@
 {
- "_note": "Sitemap keep list (owner 12/6: 'less is more'). Learning pages (signs, planets, houses, aspects, interpretations, Chinese zodiac animals, glossary, method, hubs) and core pages are always listed by code. For profiles, compare pages, love articles, blog posts and compatibility pairs, ONLY paths here are listed. Built 2026-12-06 from pages Bing showed at least once (Sep 1-Dec 5) + the 30 GSC test URLs. Pages not listed stay live and indexable. To release a batch (drip ~20 at a time), add paths here. 12/6 later: all 78 compatibility pairs listed by code (learning pages); 29 blog posts on topics no hub covers added (rising signs, techniques, beginner guides). Blog posts that repeat a hub stay out. 12/6: 13 love articles rewritten from Astro-Databank signs added.",
+ "_note": "Sitemap keep list (owner 12/6: 'less is more'). Learning pages (signs, planets, houses, aspects, interpretations, Chinese zodiac animals, glossary, method, hubs) and core pages are always listed by code. For profiles, compare pages, love articles, blog posts and compatibility pairs, ONLY paths here are listed. Built 2026-12-06 from pages Bing showed at least once (Sep 1-Dec 5) + the 30 GSC test URLs. Pages not listed stay live and indexable. To release a batch (drip ~20 at a time), add paths here. 12/6 later: all 78 compatibility pairs listed by code (learning pages); 29 blog posts on topics no hub covers added (rising signs, techniques, beginner guides). Blog posts that repeat a hub stay out. 12/6: 13 love articles rewritten from Astro-Databank signs added. 12/20: /love/pink-and-carey-hart + /love/kaia-gerber-and-lewis-pullman added (owner asked to index them after the status fixes).",
  "paths": [
   "/blog/aquarius-season-2027",
   "/blog/birth-chart-for-beginners",
@@ -260,6 +260,8 @@
   "/love/tina-fey-and-jeff-richmond",
   "/love/tom-brady-and-gisele-bundchen",
   "/love/tom-hanks-and-rita-wilson",
-  "/love/zoe-saldana-and-marco-perego"
+  "/love/zoe-saldana-and-marco-perego",
+  "/love/pink-and-carey-hart",
+  "/love/kaia-gerber-and-lewis-pullman"
  ]
 }

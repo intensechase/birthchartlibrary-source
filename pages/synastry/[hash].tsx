@@ -129,6 +129,10 @@ export const getServerSideProps: GetServerSideProps = async ({ params, req, res 
     if (isMe(row.person_a)) row.person_a = { ...row.person_a, name: YOU }
     else if (isMe(row.person_b)) row.person_b = { ...row.person_b, name: YOU }
   }
+  // Anyone else gets a neutral name in place of a stock chart label ("My Chart's Venus" reads oddly to a friend;
+  // one word, because contact lines use the first word of each name).
+  const stock = /^(my chart|another chart for me|you)$/i
+  if (!mine) for (const k of ['person_a', 'person_b'] as const) if (stock.test(row[k].name?.trim() ?? '')) row[k] = { ...row[k], name: 'Someone' }
 
   // Readings saved before 2026-11-24 did not say whether the time was known; those
   // rows were filled in by hand, so a missing mark means not known.
