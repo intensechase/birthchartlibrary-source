@@ -11,6 +11,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const u = req.query.u ?? req.body?.u
   const s = req.query.s ?? req.body?.s
   if (!isValidId(u) || typeof s !== 'string' || !checkEmailOff(u, s)) {
+    if (req.method === 'GET') return res.redirect(302, '/email-off')  // the page explains a bad link
     return res.status(400).send('This link is not valid.')
   }
   if (req.method === 'GET') return res.redirect(302, `/email-off?u=${encodeURIComponent(u)}&s=${encodeURIComponent(s)}`)

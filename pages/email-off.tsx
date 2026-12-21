@@ -30,7 +30,9 @@ export default function EmailOffPage() {
         <meta name="robots" content="noindex" />
       </Head>
       <TextPage title={title} art={false}>
-        {!isReady ? null : state === 'done' ? (
+        {!isReady ? null : !u || !s ? (
+          <p>This link is old or incomplete. You can turn the daily email off in your <Link href="/account">account settings</Link>, or use the link at the bottom of your most recent email.</p>
+        ) : state === 'done' ? (
           <p>No more daily horoscope emails. Your chart and your horoscope page stay as they are, and you can turn the email back on in your <Link href="/account">account settings</Link>.</p>
         ) : (
           <>
