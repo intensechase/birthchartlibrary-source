@@ -1,9 +1,9 @@
 {
   "id": "/",
   "name": "Birth Chart Library",
-  "short_name": "BCL",
+  "short_name": "Birth Chart",
   "description": "Your birth chart, read plainly, next to the famous people who share it.",
-  "start_url": "/",
+  "start_url": "/birth-chart",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0F1328",

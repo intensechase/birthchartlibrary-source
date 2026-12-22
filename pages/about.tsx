@@ -18,9 +18,9 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
         <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:url" content="https://birthchartlibrary.com/about" />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content="https://birthchartlibrary.com/api/og" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content="https://birthchartlibrary.com/api/og" />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="About Birth Chart Library" />
         <meta name="twitter:description" content={DESCRIPTION} />

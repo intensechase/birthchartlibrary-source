@@ -6,12 +6,17 @@ import { breadcrumbSchema, faqSchema, jsonLd } from '@/lib/schema'
 import { DISC } from '@/lib/redesign/astro'
 import type { IconName } from '@/lib/icons/paths'
 import { Facts, Fold, LearnHero, NextLinks, PrevNext, Prose, RealCharts } from '@/components/redesign/Learn'
+import AspectWheel from '@/components/redesign/AspectWheel'
+import { wheelPeople } from '@/lib/content/aspect-people'
+import type { WheelPeople } from '@/lib/aspect-wheel'
 import { ogTopic } from '@/lib/share/og-url'
 
 interface AspectPageProps {
   slug: string
   // The page's reading texts, from the database (phase 2 step 4, family 3); fixed facts stay in ASPECTS.
   text: AspectText
+  known: Record<string, string>   // the wheel's one line per aspect
+  wheel: WheelPeople
   prevSlug: string | null
   prevName: string | null
   nextSlug: string | null
@@ -34,10 +39,13 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
   const prev = idx > 0 ? ASPECT_ORDER[idx - 1] : null
   const next = idx < ASPECT_ORDER.length - 1 ? ASPECT_ORDER[idx + 1] : null
 
+  const byType = (await aspectTexts()).byType
   return {
     props: {
       slug,
-      text: (await aspectTexts()).byType[slug],
+      text: byType[slug],
+      known: Object.fromEntries(ASPECT_ORDER.map(s => [s, `A ${ASPECTS[s].nature} aspect, known for ${byType[s].keywords.slice(0, 2).join(' and ').toLowerCase()}.`])),
+      wheel: await wheelPeople(),
       prevSlug: prev ?? null,
       prevName: prev ? ASPECTS[prev].name : null,
       nextSlug: next ?? null,
@@ -47,7 +55,7 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
   }
 }
 
-export default function AspectDetailPage({ slug, text, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
+export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
   const facts = ASPECTS[slug]
   if (!facts) return null
   const info = { ...facts, ...text }
@@ -79,7 +87,7 @@ export default function AspectDetailPage({ slug, text, prevSlug, prevName, nextS
         {/* Share image (design review #22, 12/10). */}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        <meta property="og:image" content={ogTopic(`aspect/${slug}`)} />
+        <meta property="og:image" key="og:image" content={ogTopic(`aspect/${slug}`)} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },
@@ -100,6 +108,7 @@ export default function AspectDetailPage({ slug, text, prevSlug, prevName, nextS
         ]} />
 
         <Prose title={`What a ${info.name.toLowerCase()} means`} text={info.description} />
+        <AspectWheel key={slug} start={slug} known={known} data={wheel} />
         <RealCharts path={`/astrology-aspects/${slug}`} />
         <Prose title="In your chart" text={info.inYourChart} />
         <Prose title="Working with it" text={info.workingWithIt} />

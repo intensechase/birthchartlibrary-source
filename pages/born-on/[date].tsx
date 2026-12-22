@@ -61,9 +61,9 @@ export default function BornOnDatePage({ slug, dateLabel, sign, other, people, p
         <meta property="og:title" content={title} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={ogTopic(`born-on/${slug}`)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic(`born-on/${slug}`)} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },

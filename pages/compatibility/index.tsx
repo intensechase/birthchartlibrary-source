@@ -57,9 +57,9 @@ export default function CompatibilityPage({ scoreClassByCombo }: Props) {
       <Head>
         <title>Zodiac Sign Compatibility: All 78 Sign Pairs, and What They Leave Out</title>
         <meta name="description" content="Two Sun signs tell you whether the first conversation goes well. How every sign pair gets along, the element shortcut, and three long marriages the scores got wrong." />
-        <meta property="og:image" content={ogTopic('compat')} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('compat')} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },

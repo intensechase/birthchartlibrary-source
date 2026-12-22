@@ -34,9 +34,9 @@ export default function GlossaryPage({ glossary }: Props) {
       <Head>
         <title>{`Astrology Glossary: ${count} Terms Defined | Birth Chart Library`}</title>
         <meta name="description" content="A complete glossary of astrology terms: aspects, houses, planets, signs, retrogrades, and more. Every term defined in plain English." />
-        <meta property="og:image" content={ogTopic('glossary', glossary.length)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('glossary', glossary.length)} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(glossary.slice(0, 10).map(t => ({ question: `What is ${t.term}?`, answer: t.definition })))) }} />
       <main className="rdp"><div className="lrn">

@@ -55,7 +55,7 @@ export default function RisingSignPage({ sign, name, text, people }: Props) {
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         {/* Share image (design review #22, 12/10). */}
-        <meta property="og:image" content={ogTopic(`rising/${sign}`)} />
+        <meta property="og:image" key="og:image" content={ogTopic(`rising/${sign}`)} />
         <link rel="canonical" key="canonical" href={url} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
           { name: 'Home', url: 'https://birthchartlibrary.com' },

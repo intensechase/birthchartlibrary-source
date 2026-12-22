@@ -4,14 +4,15 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { safeSessionGet } from '@/lib/safe-storage'
 import { PENDING_COMPARE_KEY, PENDING_KEY, readKept } from '@/lib/kept-chart'
-import { safeNext } from '@/lib/safe-next'
+import { afterSignIn } from '@/lib/safe-next'
 import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import AuthShell, { AuthCaptcha, PrivacyLine } from '@/components/redesign/AuthShell'
 import { plainError } from '@/lib/plain-error'
 
 export default function LoginPage() {
   const router = useRouter()
-  const redirectTo = safeNext(router.query.redirectTo) ?? '/birth-chart'
+  const back = afterSignIn(router.query.redirectTo)
+  const redirectTo = back ?? '/birth-chart'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -88,7 +89,7 @@ export default function LoginPage() {
         title="Sign in"
         sub="Back to your chart and your people."
         after={<>
-          <p>New here? <Link className="tlink" href={router.query.redirectTo ? `/signup?next=${encodeURIComponent(redirectTo)}` : '/signup'}>Create a free account</Link></p>
+          <p>New here? <Link className="tlink" href={back ? `/signup?next=${encodeURIComponent(redirectTo)}` : '/signup'}>Create a free account</Link></p>
           <PrivacyLine text="Your data is encrypted, never sold, and you can delete it anytime." />
         </>}
       >
@@ -109,7 +110,7 @@ export default function LoginPage() {
                 That email and password do not match.{' '}
                 <Link href={`/forgot-password?email=${encodeURIComponent(email.trim())}`}>Reset your password</Link>, or if
                 you&apos;re not sure this is the email you signed up with, try another one or{' '}
-                <Link href={router.query.redirectTo ? `/signup?next=${encodeURIComponent(redirectTo)}` : '/signup'}>create an account</Link>.
+                <Link href={back ? `/signup?next=${encodeURIComponent(redirectTo)}` : '/signup'}>create an account</Link>.
               </> : error}
             </p>
           ) : null}

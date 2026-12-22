@@ -36,7 +36,7 @@ export default function RisingSignsHub({ sections, lines }: Props) {
         <meta name="description" content={DESC} />
         <meta property="og:title" content={TITLE} />
         <meta property="og:description" content={DESC} />
-        <meta property="og:image" content={ogTopic('rising')} />
+        <meta property="og:image" key="og:image" content={ogTopic('rising')} />
         <link rel="canonical" key="canonical" href="https://birthchartlibrary.com/rising-signs" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
           { name: 'Home', url: 'https://birthchartlibrary.com' },

@@ -1,5 +1,6 @@
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
+import { OG_HOME } from '@/lib/share/og-url'
 import { useRouter } from 'next/router'
 import { Figtree, Outfit } from 'next/font/google'
 import Analytics from '@/components/Analytics'
@@ -44,6 +45,8 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
         <meta name="twitter:site" content="@birthchartlib" key="twitter:site" />
         <meta property="og:site_name" content="Birth Chart Library" key="og:site_name" />
+        {/* Pages with a card of their own replace this (same key). */}
+        <meta property="og:image" key="og:image" content={OG_HOME} />
       </Head>
       <Analytics />
       {!router.pathname.startsWith('/embed') && (

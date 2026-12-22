@@ -247,7 +247,7 @@ export default function InterpretationPage({ type, planetSlug, planetKey, planet
         {/* Share image (design review #22, 12/10). */}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={metaDescription} />
-        <meta property="og:image" content={ogTopic(`interp${canonicalPath.slice('/interpretations'.length)}`)} />
+        <meta property="og:image" key="og:image" content={ogTopic(`interp${canonicalPath.slice('/interpretations'.length)}`)} />
         <link rel="canonical" key="canonical" href={`https://birthchartlibrary.com${canonicalPath}`} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([

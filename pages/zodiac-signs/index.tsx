@@ -43,9 +43,9 @@ export default function ZodiacSignsPage() {
       <Head>
         <title>The Twelve Zodiac Signs: Elements, Modes and What Each Sign Means</title>
         <meta name="description" content="Twelve signs come from two questions: what is it made of, and how does it move? The elements, the modes and all twelve signs, each with a famous chart." />
-        <meta property="og:image" content={ogTopic('signs')} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('signs')} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(collectionPageSchema) }} />
       </Head>

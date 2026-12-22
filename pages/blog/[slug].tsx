@@ -131,9 +131,9 @@ export default function ArticlePage({ title, content, category, readTime, publis
         <meta name="description" content={description} />
         <link rel="canonical" key="canonical" href={`https://birthchartlibrary.com/blog/${slug}`} />
         {isNoindexBlogSlug(slug) && <meta name="robots" content="noindex,follow" />}
-        <meta property="og:image" content={ogBlog(slug)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogBlog(slug)} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
 

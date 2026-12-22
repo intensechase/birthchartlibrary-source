@@ -57,5 +57,5 @@ export function blogCard(r: BlogRow | null): Card | null {
   if (!r) return null
   const title = cleanName(r.title, 110)
   if (!title) return null
-  return { label: cleanName(r.category, 30) || 'Birth Chart Library', title, subtitle: '', discs: [] }
+  return { label: cleanName(r.category, 30) || 'Birth Chart Library', title, subtitle: '', discs: [], ring: true }
 }

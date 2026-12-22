@@ -152,9 +152,9 @@ function CouplesTool({ current, past }: Props) {
         <meta property="og:title" content="Celebrity Couples Astrology: real charts compared" />
         <meta property="og:description" content={`${total} celebrity couples ranked by how their two birth charts meet.`} />
         <meta property="og:url" content="https://birthchartlibrary.com/love/celebrity-couples" />
-        <meta property="og:image" content={ogTopic('love/couples')} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('love/couples')} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([

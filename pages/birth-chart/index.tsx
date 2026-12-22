@@ -95,7 +95,7 @@ const MINE_HEAD = (
     <meta name="description" content="Make your birth chart free, no account needed. Your Sun, Moon and Rising, every planet and house, read the same way as every celebrity chart in the library." />
     {/* Share image (design review #22, 12/10). */}
     <meta property="og:title" content="Free Birth Chart: your sky at birth, read plainly" />
-    <meta property="og:image" content={ogTopic('birth-chart')} />
+    <meta property="og:image" key="og:image" content={ogTopic('birth-chart')} />
     {/* Back with a chart on this device: hold the form back so it does not flash first. */}
     <script dangerouslySetInnerHTML={{ __html: `try{var k=+localStorage.getItem('${KEPT_UNTIL_KEY}');if(k>Date.now()&&localStorage.getItem('${KEPT_KEY}')&&!/[?&](new|for)=/.test(location.search)&&!/bcl_logged_in=/.test(document.cookie))document.documentElement.classList.add('kept-chart')}catch(e){}` }} />
   </Head>

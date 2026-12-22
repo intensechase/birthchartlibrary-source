@@ -4,7 +4,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { PENDING_COMPARE_KEY, clearWaiting, waitingChart, type PendingChart } from '@/lib/kept-chart'
 import { safeSessionGet } from '@/lib/safe-storage'
-import { safeNext } from '@/lib/safe-next'
+import { afterSignIn } from '@/lib/safe-next'
 import { track } from '@/lib/track'
 import type { TurnstileInstance } from '@marsidev/react-turnstile'
 import AuthShell, { AuthCaptcha, PrivacyLine } from '@/components/redesign/AuthShell'
@@ -38,7 +38,7 @@ export default function SignupPage() {
   // A comparison they pressed Save on: the compare page saves it on arrival.
   const [compare, setCompare] = useState(false)
   useEffect(() => { setHeld(waitingChart()); setCompare(safeSessionGet(PENDING_COMPARE_KEY) !== null) }, [])
-  const next = safeNext(router.query.next)
+  const next = afterSignIn(router.query.next)
 
   const rules = {
     length: password.length >= 8,

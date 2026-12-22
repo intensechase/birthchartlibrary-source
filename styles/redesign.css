@@ -1404,3 +1404,29 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .csheet .cstable th, .csheet .cstable td { padding: 3px 6px 3px 0; }
 }
 @page chartsheet { size: letter landscape; margin: .4in; }
+
+/* Aspect wheel (components/redesign/AspectWheel.tsx, 12/22) */
+.rdp .aw-pick { display: flex; gap: 12px; margin: 4px 0 12px; }
+.rdp .aw-pick label { flex: 1; max-width: 200px; }
+.rdp .aw-pick span { display: block; font-size: 14px; color: var(--sub); margin-bottom: 4px; }
+.rdp .aw-pick select { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font: inherit; font-size: 16px; }
+.rdp .aw-body { display: grid; gap: 16px; }
+@media (min-width: 680px) { .rdp .aw-body { grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: center; min-height: 380px; } }
+.rdp .aw-svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.rdp .aw-deg { fill: var(--fg); font-size: 24px; font-weight: 650; }
+.rdp .aw-knob { cursor: grab; touch-action: none; outline: none; }
+.rdp .aw-knob:active { cursor: grabbing; }
+.rdp .aw-ring { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.rdp .aw-knob:focus-visible .aw-ring { stroke: var(--linkhi); stroke-width: 3; stroke-dasharray: none; }
+.rdp .lsec .aw-name { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; color: var(--fg); }
+@media (max-width: 679px) { .rdp .aw-read { min-height: 300px; } }
+.rdp .lsec .aw-people h3 { font-size: 15px; color: var(--sub); margin: 14px 0 4px; }
+.rdp .aw-people ul { list-style: none; margin: 0; padding: 0; }
+.rdp .aw-people a { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--fg); font-weight: 600; }
+.rdp .aw-people a:hover { color: var(--linkhi); }
+.rdp .aw-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rdp .aw-jump button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.rdp .aw-jump button small { color: var(--sub); }
+.rdp .aw-jump button:hover { border-color: var(--link); }
+.rdp .aw-jump button[aria-pressed="true"] { background: var(--linkhi); border-color: var(--linkhi); color: var(--dark); }
+.rdp .aw-jump button[aria-pressed="true"] small { color: inherit; }

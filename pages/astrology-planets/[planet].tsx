@@ -199,9 +199,9 @@ export default function PlanetDetailPage({ planet, key_, planetName, title, desc
         <meta property="og:description" content={description} />
         <meta property="og:url" content={`https://birthchartlibrary.com/astrology-planets/${planet}`} />
         <meta property="og:type" content="article" />
-        <meta property="og:image" content={ogTopic(`planet/${key_.toLowerCase().replace(/_/g, '-')}`)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic(`planet/${key_.toLowerCase().replace(/_/g, '-')}`)} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />

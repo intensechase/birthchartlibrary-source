@@ -84,9 +84,9 @@ export default function BlogPage({ articles }: Props) {
       <Head>
         <title>Astrology Articles and Guides | Birth Chart Library</title>
         <meta name="description" content="Astrology articles by topic: the basics, dignity and retrogrades, timing, relationships, the sky calendar, and using a chart day to day." />
-        <meta property="og:image" content={ogTopic('blog')} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('blog')} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <main className="rdp"><div className="lrn">
         <LearnHero title="Articles">

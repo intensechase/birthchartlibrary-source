@@ -1,5 +1,6 @@
 import type { GetStaticProps, InferGetStaticPropsType } from 'next'
 import Head from 'next/head'
+import { OG_HOME } from '@/lib/share/og-url'
 import { websiteSchema, organizationSchema, jsonLd } from '@/lib/schema'
 import RedesignHome from '@/components/redesign/HomePage'
 import type { HomeView } from '@/lib/redesign/home-view'
@@ -30,9 +31,9 @@ export default function Index(props: InferGetStaticPropsType<typeof getStaticPro
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://birthchartlibrary.com" />
         <meta property="og:site_name" content="Birth Chart Library" />
-        <meta property="og:image" content="https://birthchartlibrary.com/api/og" />
+        <meta property="og:image" key="og:image" content={OG_HOME} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:image" content="https://birthchartlibrary.com/api/og" />
+        <meta name="twitter:image" content={OG_HOME} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }} />

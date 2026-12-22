@@ -41,7 +41,7 @@ describe('celebrity, compare, chart and blog share cards (guide 9)', () => {
   })
   it('blog card from the stored post only', () => {
     expect(blogCard(null)).toBeNull()
-    expect(blogCard({ title: 'Mercury Retrograde, Plainly', category: 'Planets' })).toMatchObject({ label: 'Planets', title: 'Mercury Retrograde, Plainly', discs: [] })
+    expect(blogCard({ title: 'Mercury Retrograde, Plainly', category: 'Planets' })).toMatchObject({ label: 'Planets', title: 'Mercury Retrograde, Plainly', discs: [], ring: true })
   })
   it('born-on and blog-index topic keys', () => {
     expect(topicCard('born-on/july-9')).toMatchObject({ title: 'Born on July 9', subtitle: 'Cancer Sun' })

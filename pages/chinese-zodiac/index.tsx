@@ -20,9 +20,9 @@ export default function ChineseZodiacPage({ traits }: { traits: Record<string, s
         <meta property="og:title" content="Chinese Zodiac: All 12 Animals, Elements & Year Calculator" />
         <meta property="og:description" content="Your Chinese zodiac animal comes from your birth year, but the year starts at the Lunar New Year, not January 1. The 12 animals, the 5 elements, and a famous face for each." />
         <meta property="og:url" content="https://birthchartlibrary.com/chinese-zodiac" />
-        <meta property="og:image" content={ogTopic('chinese')} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic('chinese')} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },

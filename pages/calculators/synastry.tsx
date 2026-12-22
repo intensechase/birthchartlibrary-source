@@ -435,7 +435,7 @@ export default function SynastryPage() {
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://birthchartlibrary.com/calculators/synastry" />
         <meta property="og:site_name" content="Birth Chart Library" />
-        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Synastry Calculator: Free Birth Chart Compatibility" />
         <meta name="twitter:description" content="Compare two birth charts to reveal relationship aspects, compatibility patterns, and growth edges." />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([

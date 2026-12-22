@@ -59,7 +59,7 @@ function stars(seed: string, L: Layout) {
   return Array.from({ length: 7 }, (_, i) => ({ x: 70 + (i * (L.W - 140)) / 7 + rnd() * 110, y: L.horizon + 140 + rnd() * band, r: 1.5 + rnd(), o: 0.4 + rnd() * 0.4 }))
 }
 
-function Glyph({ name, size }: { name: IconName; size: number }) {
+export function Glyph({ name, size }: { name: IconName; size: number }) {
   const def = ICONS[name] as { d: string; fill?: string; scale?: number }
   const t = def.scale ? (12 * (1 - def.scale)).toFixed(3) : null
   return (
@@ -96,7 +96,7 @@ function Disc({ d, x, y, size, L }: { d: CardDisc; x: number; y: number; size: n
 const RING: CardDisc[] = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
   .map((s, i) => ({ color: ['#FF8A65', '#8FCB8F', '#F2D16B', '#5FA8F0'][i % 4], icon: s.toLowerCase() as IconName }))
 
-function Logo({ size }: { size: number }) {
+export function Logo({ size }: { size: number }) {
   const dots = [[4.5, 24, '#FF8A65'], [7.11, 33.75, '#8FCB8F'], [14.25, 40.89, '#F2D16B'], [24, 43.5, '#5FA8F0'], [33.75, 40.89, '#FF8A65'], [40.89, 33.75, '#8FCB8F'],
     [43.5, 24, '#F2D16B'], [40.89, 14.25, '#5FA8F0'], [33.75, 7.11, '#FF8A65'], [24, 4.5, '#8FCB8F'], [14.25, 7.11, '#F2D16B'], [7.11, 14.25, '#5FA8F0']] as const
   return (

@@ -125,9 +125,9 @@ export default function ChartDetailPage({ noData, chartData, label, birthDate, b
         <>
           <meta property="og:title" content={metaTitle || 'Birth Chart'} />
           <meta property="og:description" content={metaDescription || ''} />
-          <meta property="og:image" content={ogImageUrl} />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
+          <meta property="og:image" key="og:image" content={ogImageUrl} />
+          <meta property="og:image:width" key="og:image:width" content="1200" />
+          <meta property="og:image:height" key="og:image:height" content="630" />
           <meta property="og:url" content={shareUrl} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="twitter:title" content={metaTitle || 'Birth Chart'} />

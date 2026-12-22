@@ -9,3 +9,5 @@ export const ogCeleb = (slug: string) => `${OG}/celebrity?slug=${encodeURICompon
 export const ogCompare = (a: string, b: string) => `${OG}/compare?pair=${encodeURIComponent(`${a}-vs-${b}`)}`
 export const ogChart = (id: string, sq = false) => `${OG}/chart?id=${encodeURIComponent(id)}${sq ? '&sq=1' : ''}`
 export const ogBlog = (slug: string) => `${OG}/blog?slug=${encodeURIComponent(slug)}`
+// The site's own card. The number is there so phones fetch a changed picture instead of a saved one.
+export const OG_HOME = `${OG}?v=2`

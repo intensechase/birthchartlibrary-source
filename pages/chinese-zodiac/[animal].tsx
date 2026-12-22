@@ -60,9 +60,9 @@ export default function AnimalPage({ animal, people, info, byElement }: Props) {
         <meta name="description" content={`Everything about the ${name} in the Chinese zodiac: personality traits, strengths, challenges, compatibility, element variations, and which years are ${name} years.`} />
         <meta property="og:title" content={`Year of the ${name}: Chinese Zodiac Personality & Traits`} />
         <meta property="og:description" content={`Everything about the ${name} in the Chinese zodiac: personality traits, strengths, challenges, compatibility, element variations, and which years are ${name} years.`} />
-        <meta property="og:image" content={ogTopic(`chinese/${animal}`)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
+        <meta property="og:image" key="og:image" content={ogTopic(`chinese/${animal}`)} />
+        <meta property="og:image:width" key="og:image:width" content="1200" />
+        <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },
