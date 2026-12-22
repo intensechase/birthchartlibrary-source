@@ -71,7 +71,8 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
       [slug, today]
     )
 
-    if (!article) return { notFound: true }
+    // revalidate matters: without it, a scheduled post opened before its date stays a saved 404 until the next deploy.
+    if (!article) return { notFound: true, revalidate: 60 }
 
     const isHtml = /<[a-z][\s\S]*>/i.test(article.content)
 
@@ -115,7 +116,7 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
     }
   } catch (err) {
     console.error('[blog/slug] getStaticProps error:', err)
-    return { notFound: true }
+    return { notFound: true, revalidate: 60 }
   }
 }
 
