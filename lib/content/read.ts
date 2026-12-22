@@ -90,6 +90,17 @@ async function withDrafts(type: string, set: ReadingSet): Promise<ReadingSet> {
   return new ReadingSet(rows)
 }
 
+// LOCAL PREVIEW ONLY: BCL_DRAFT_ROWS=<rows.json> (the apply-rows.ts input) lays draft rows of ANY type over the
+// database rows in `next dev`, so a whole chart can be read before it is applied (12/22 re-voice).
+async function withDraftRows(type: string, set: ReadingSet): Promise<ReadingSet> {
+  const file = process.env.BCL_DRAFT_ROWS
+  if (!file || draftsOff > 0 || process.env.NODE_ENV !== 'development') return set
+  const fs = await import('fs')
+  const drafts = new Map<string, Partial<Reading>>()
+  for (const r of JSON.parse(fs.readFileSync(file, 'utf8')).rows as Partial<Reading>[]) if (r.type === type) drafts.set(keyOf(r), r)
+  return drafts.size ? new ReadingSet(set.rows.map(r => ({ ...r, ...drafts.get(keyOf(r)) }))) : set
+}
+
 /** Run one render with the planet drafts turned off (live database text only). Local preview only. */
 export async function withoutDrafts<T>(fn: () => Promise<T>): Promise<T> {
   draftsOff++
@@ -104,7 +115,7 @@ export function isDraftText(t: string | null | undefined): boolean {
 
 /** All readings of one type, from memory when loaded within the hour. */
 export function readings(type: string): Promise<ReadingSet> {
-  if (process.env.NODE_ENV === 'development' && DRAFT_TYPES[type]) return dbReadings(type).then(s => withDrafts(type, s))
+  if (process.env.NODE_ENV === 'development') return dbReadings(type).then(s => withDrafts(type, s)).then(s => withDraftRows(type, s))
   return dbReadings(type)
 }
 

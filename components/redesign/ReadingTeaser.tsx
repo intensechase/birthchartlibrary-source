@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { ReadingTeaser as Teaser } from '@/lib/reading/teaser'
 import { track } from '@/lib/track'
+import Paras from './Paras'
 
 // The opening of the full reading, under a chart made without an account (owner,
 // 11/23): At a glance and the first thing that stands out. The rest is not in
@@ -33,7 +34,7 @@ export default function ReadingTeaser({ t, subject, onSave, saveText }: { t: Tea
         <div className="pairx">
           <h3>{t.pair.title}</h3>
           {t.pair.entry.hook && !t.pair.entry.plain ? <p>{t.pair.entry.hook}</p> : null}
-          {parasOf(t.pair.entry.text).map((p, i) => <p key={i}>{p}</p>)}
+          <Paras paras={parasOf(t.pair.entry.text)} />
         </div>
       ) : null}
       {t.first?.entry ? (
@@ -41,7 +42,7 @@ export default function ReadingTeaser({ t, subject, onSave, saveText }: { t: Tea
           <div className="pairx">
             <h3>{t.first.title}</h3>
             {t.first.entry.hook && !t.first.entry.plain ? <p>{t.first.entry.hook}</p> : null}
-            {parasOf(t.first.entry.text).map((p, i) => <p key={i}>{p}</p>)}
+            <Paras paras={parasOf(t.first.entry.text)} />
           </div>
         </>
       ) : null}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Paras, { isList } from './Paras'
 
 // Shows at least one full paragraph (about `lead` words, default 70) and folds the rest
 // behind Read more. The folded text is still in the HTML (build list SEO guardrail).
@@ -9,6 +10,8 @@ function split(text: string, lead: number): [string[], string[]] {
   let words = 0, i = 0
   while (i < paras.length && (i === 0 || words < lead)) { words += paras[i].split(/\s+/).length; first.push(paras[i]); i++ }
   let rest = paras.slice(i)
+  // Key points and nothing else would read as the whole text: show the first paragraph under them too.
+  if (first.length === 1 && isList(first[0]) && rest.length) return [[first[0], rest[0]], rest.slice(1)]
   // One long opening paragraph: break it at a sentence near the lead.
   if (first.length === 1 && words > lead * 1.85) {
     const s = first[0].split(/(?<=[.!?])\s+(?=[A-Z])/)
@@ -27,8 +30,8 @@ export default function ReadMore({ text, lead = 70 }: { text: string; lead?: num
   return (
     <>
       <div className="ex">
-        {first.map((p, i) => <p key={i}>{p}</p>)}
-        {rest.length ? <div className="ex" hidden={!open}>{rest.map((p, i) => <p key={i}>{p}</p>)}</div> : null}
+        <Paras paras={first} />
+        {rest.length ? <div className="ex" hidden={!open}><Paras paras={rest} /></div> : null}
       </div>
       {rest.length ? <button className="rm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Show less' : 'Read more'}</button> : null}
     </>
