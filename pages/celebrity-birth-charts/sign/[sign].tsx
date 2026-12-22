@@ -4,6 +4,7 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import { SIGN_LIST_LOWER as SIGNS } from '@/lib/constants'
 import { RISING_SIGN_SQL, getListableCelebrities } from '@/lib/celebrities'
 import { SIGN_NAMES } from '@/lib/redesign/astro'
+import { isFeaturable } from '@/lib/social-blocklist'
 import ListPage, { SignIcon, type ListPerson } from '@/components/redesign/ListPage'
 
 function capitalize(s: string) { return s.charAt(0).toUpperCase() + s.slice(1) }
@@ -30,6 +31,7 @@ interface Props {
   sections: CategorySection[]
   otherNotable: Celebrity[]
   totalShown: number
+  featured: string[]  // three names for the page description (never anyone on the social blocklist)
   otherSigns: { slug: string; name: string }[]  // Stage 'library': everyone with this Sun sign, as list cards.
   people: ListPerson[]
 }
@@ -50,6 +52,15 @@ const CATEGORY_BUCKETS = [
   { key: 'Model', label: 'Models', icon: '📸' },
   { key: 'Artist', label: 'Artists', icon: '🎨' },
 ]
+
+// Page titles use the words people search ("virgo celebrities", "famous capricorns"; keyword check 12/22/2026).
+// Signs with no natural plural keep the plain name; Cancer says "zodiac" so nobody reads it as the illness.
+const FAMOUS: Record<string, string> = {
+  Aries: 'Famous Aries', Taurus: 'Famous Taurus People', Gemini: 'Famous Geminis', Cancer: 'Famous Cancer Suns',
+  Leo: 'Famous Leos', Virgo: 'Famous Virgos', Libra: 'Famous Libras', Scorpio: 'Famous Scorpios',
+  Sagittarius: 'Famous Sagittarius People', Capricorn: 'Famous Capricorns', Aquarius: 'Famous Aquarius People', Pisces: 'Famous Pisces',
+}
+const celebWord = (signName: string) => (signName === 'Cancer' ? 'Cancer Zodiac' : signName)
 
 export const getStaticPaths: GetStaticPaths = async () => ({
   paths: [],
@@ -84,7 +95,7 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
     return { name: c.name, slug: c.slug, sun: signName, small, tags }
   })
   return {
-    props: { sign, signName, sections: [], otherNotable: [], totalShown: people.length, otherSigns: [], people },
+    props: { sign, signName, sections: [], otherNotable: [], totalShown: people.length, otherSigns: [], people, featured: people.map(p => p.name).filter(isFeaturable).slice(0, 3) },
     revalidate: 86400,
   }
 }
@@ -93,7 +104,7 @@ function RdSign({ sign, signName, people }: { sign: string; signName: string; pe
   return (
     <ListPage
       crumbs={[{ label: 'Celebrity charts', href: '/celebrity-birth-charts' }, { label: `${signName} Sun` }]}
-      title={`Famous ${signName} birth charts`}
+      title={signName === 'Cancer' ? 'Cancer zodiac celebrities' : `${signName} celebrities`}
       sub={`${people.length} people in the library were born with the Sun in ${signName}. Each chart has a sourced birth date and a written reading. Pick a field to narrow the list.`}
       extra={<Link className="more" href={`/zodiac-signs/${sign}`}>What a {signName} Sun means</Link>}
       filterLabel="Filter by what they do"
@@ -113,13 +124,13 @@ function RdSign({ sign, signName, people }: { sign: string; signName: string; pe
   )
 }
 
-export default function SignFilterPage({ sign, signName, sections, otherNotable, totalShown, otherSigns, people }: Props) {
+export default function SignFilterPage({ sign, signName, sections, otherNotable, totalShown, otherSigns, people, featured }: Props) {
 
   return (
     <>
       <Head>
-        <title>{`${signName} Celebrity Birth Charts | Birth Chart Library`}</title>
-        <meta name="description" content={`Explore notable ${signName} celebrities across acting, music, athletics, and more. Sun in ${signName}. See their full natal charts and planetary placements.`} />
+        <title>{`${celebWord(signName)} Celebrities: ${FAMOUS[signName]} and Their Birth Charts`}</title>
+        <meta name="description" content={`${FAMOUS[signName].replace(/ People$/, ' people')} in the library: ${featured.join(', ')}, and ${people.length - featured.length} more. See each birth chart, explained in plain words.`} />
         <link rel="canonical" key="canonical" href={`https://birthchartlibrary.com/celebrity-birth-charts/sign/${sign}`} />
       </Head>
       <main className="rdp"><RdSign sign={sign} signName={signName} people={people} /></main>
