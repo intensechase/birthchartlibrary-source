@@ -299,6 +299,7 @@ export default function PlanetDetailPage({ planet, key_, planetName, title, desc
 
             <NextLinks links={[
               { href: '/birth-chart?ref=planet-page', title: `Where is your ${planetName}?`, sub: `Your free chart shows its sign, house and what it means for you.` },
+              ...(key_ === 'SATURN' ? [{ href: '/calculators/saturn-return', title: 'When is your Saturn return?', sub: 'Your exact dates, from your birth date.' }] : []),
               { href: '/astrology-interpretations', title: 'Interpretation library', sub: 'All 288 placement readings, every planet in every sign and house.' },
               { href: '/astrology-aspects', title: 'The aspects', sub: `How ${the.replace(/^The /, 'the ')} talks to the other planets.` },
               ...(loveLink ? [{ href: loveLink.href, title: loveLink.label.replace(' & ', ' and ').replace('Sun Sign Compatibility', 'Sign compatibility').replace('Moon Sign Compatibility', 'Moon sign compatibility'), sub: loveLink.sub + '.' }] : []),

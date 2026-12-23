@@ -5,7 +5,7 @@ import Link from 'next/link'
 // footer stay live and reachable from their section (moon signs from Signs, the interpretations index
 // from Planets, Chinese zodiac from every chart's Extras, the sky from the home page).
 const COLS: { title: string; links: [string, string][] }[] = [
-  { title: 'You', links: [['/birth-chart', 'My chart'], ['/calculators/synastry', 'Compare two charts'], ['/account', 'Your account']] },
+  { title: 'You', links: [['/birth-chart', 'My chart'], ['/calculators/synastry', 'Compare two charts'], ['/calculators/saturn-return', 'Saturn return'], ['/calculators', 'All calculators'], ['/account', 'Your account']] },
   { title: 'Library', links: [['/celebrity-birth-charts', 'Celebrity charts'], ['/born-today', 'Born today'], ['/celebrity-match', 'Celebrity twins'], ['/love/celebrity-couples', 'Famous couples']] },
   { title: 'Learn', links: [['/start', 'Start here'], ['/zodiac-signs', 'Signs'], ['/rising-signs', 'Rising signs'], ['/astrology-planets', 'Planets'], ['/astrology-houses', 'Houses'], ['/astrology-aspects', 'Aspects'], ['/compatibility', 'Sign compatibility'], ['/glossary', 'Glossary'], ['/blog', 'Articles']] },
   { title: 'About', links: [['/about', 'About the library'], ['/method', 'How charts are made'], ['/method#sources', 'Our sources'], ['/photo-credits', 'Photo credits'], ['/contact', 'Contact'], ['/privacy', 'Privacy'], ['/terms', 'Terms']] },

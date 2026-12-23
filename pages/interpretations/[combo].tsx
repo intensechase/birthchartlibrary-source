@@ -336,6 +336,7 @@ export default function InterpretationPage({ type, planetSlug, planetKey, planet
 
             <NextLinks links={[
               { href: '/birth-chart?ref=interp-next', title: `Where is your ${planetName}?`, sub: 'Your free chart shows its sign, its house and what both mean for you.' },
+              ...(planetName === 'Saturn' ? [{ href: '/calculators/saturn-return', title: 'When is your Saturn return?', sub: 'Your exact dates, from your birth date.' }] : []),
               { href: '/astrology-interpretations', title: 'Interpretation library', sub: 'Any planet in any sign or house.' },
             ]} />
             <PrevNext prev={step(-1)} next={step(1)} />

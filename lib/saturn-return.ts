@@ -53,10 +53,11 @@ export function ageOn(birth: number, at: number): number {
   return a.getUTCFullYear() - b.getUTCFullYear() - (before ? 1 : 0)
 }
 
-/** Saturn's house in Placidus (as stored with the chart) and in Whole Sign; null without a birth time. */
-export function saturnHouses(lon: number | null | undefined, asc: number | null | undefined, placidus: number | null | undefined): { placidus: number; whole: number } | null {
+/** Saturn's exact place, and its house in Placidus (as stored with the chart) and Whole Sign; null without a birth time. */
+export interface SaturnHouses { placidus: number; whole: number; lon: number }
+export function saturnHouses(lon: number | null | undefined, asc: number | null | undefined, placidus: number | null | undefined): SaturnHouses | null {
   if (lon == null || asc == null || !placidus) return null
-  return { placidus, whole: ((Math.floor(lon / 30) - Math.floor(asc / 30) + 12) % 12) + 1 }
+  return { placidus, lon, whole: ((Math.floor(lon / 30) - Math.floor(asc / 30) + 12) % 12) + 1 }
 }
 
 export interface SaturnPass { at: number; backward: boolean }
@@ -76,7 +77,7 @@ export interface SaturnAnswer {
   degree: number
   returns: SaturnReturn[]
   halfway: { age: number; at: number }[]   // Saturn opposite: about 14, 44, 73
-  marginDays: number        // how far a date can move with an unknown birth hour
+  marginDays: number        // how far a date can move with an unknown birth hour; 0 when the time is known
   passesMayDiffer: boolean  // Saturn turns around so close to the spot that the hour of birth decides one pass or three
 }
 
@@ -84,12 +85,14 @@ function passesFor(position: number, born: number, n: number, step?: number): Sa
   return near(position + 360 * n, born + LAP * n, step).map(at => ({ at, backward: saturnAt(at + DAY / 2) < saturnAt(at - DAY / 2) }))
 }
 
-export function saturnReturns(date: string): SaturnAnswer | null {
+/** `lon` is Saturn's exact place when the birth time is known (0 to 360); without it the date alone gives a range. */
+export function saturnReturns(date: string, lon?: number): SaturnAnswer | null {
   const born = birthMs(date)
   if (born === null) return null
-  const position = saturnAt(born)
+  const noon = saturnAt(born)
+  const position = lon === undefined ? noon : noon + (((lon - noon) % 360) + 540) % 360 - 180
   // The birth could be any hour of that date anywhere from Hawaii to New Zealand.
-  const early = saturnAt(born - 24 * 3600000), late = saturnAt(born + 22 * 3600000)
+  const early = lon === undefined ? saturnAt(born - 24 * 3600000) : position, late = lon === undefined ? saturnAt(born + 22 * 3600000) : position
   const signStart = Math.floor(position / 30) * 30
   let margin = 0, differ = false
   const returns = [1, 2, 3].map(n => {
@@ -107,7 +110,7 @@ export function saturnReturns(date: string): SaturnAnswer | null {
   const a = signOf(early), b = signOf(late), sign = signOf(position)
   return {
     born, position, sign, otherSign: a !== sign ? a : b !== sign ? b : null, degree: Math.floor(position % 30), returns, halfway,
-    marginDays: Math.max(1, Math.ceil(margin / DAY)), passesMayDiffer: differ,
+    marginDays: lon === undefined ? Math.max(1, Math.ceil(margin / DAY)) : 0, passesMayDiffer: differ,
   }
 }
 

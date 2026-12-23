@@ -679,7 +679,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .steps .btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; }
 /* City search list (shared component, light by default) */
 .rdp .mform ul[role="listbox"], .rdp .mform .absolute.bg-white { background: var(--panel2); border-color: var(--rule); color: var(--fg); }
-.rdp .mform ul[role="listbox"] button { border-color: var(--rule); color: var(--fg); }
+.rdp .mform ul[role="listbox"] button { padding: 10px 16px; border-color: var(--rule); color: var(--fg); }
 .rdp .mform ul[role="listbox"] button:hover { background: var(--panel); }
 .rdp .mform ul[role="listbox"] .text-slate-400, .rdp .mform .text-slate-500 { color: var(--sub); }
 
@@ -1552,3 +1552,10 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .srcal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 14px; }
 .rdp .srcal .tlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 .rdp .srtext.house { margin-top: 12px; background: color-mix(in srgb, var(--h) 13%, var(--night)); border-color: color-mix(in srgb, var(--h) 34%, var(--rule)); }
+.rdp .srtext.house .hsys { margin: 0 0 12px; justify-content: flex-start; }
+.rdp .sr .srlead b { color: var(--fg); }
+.rdp .mform.srhform { margin-top: 14px; padding: 0; border: 0; background: none; }
+.rdp .srhform .hint { font-size: 13px; color: var(--sub); }
+.rdp .srhform .btn { margin-top: 0; }
+.rdp .srtable .my { white-space: nowrap; }
+@media (max-width: 380px) { .rdp .srtable { font-size: 13px; } .rdp .srtable th, .rdp .srtable td { padding-right: 6px; } }

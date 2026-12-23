@@ -40,9 +40,15 @@ test('bad, impossible and out of range dates give no answer', () => {
   for (const d of ['', '1997-02-30', '1899-12-31', '2028-01-01', 'x']) expect(saturnReturns(d)).toBeNull()
 })
 test("Saturn's house in both systems, and none without a birth time", () => {
-  expect(saturnHouses(250, 290, 11)).toEqual({ placidus: 11, whole: 12 })
-  expect(saturnHouses(10, 340, 1)).toEqual({ placidus: 1, whole: 2 })
+  expect(saturnHouses(250, 290, 11)).toEqual({ placidus: 11, whole: 12, lon: 250 })
+  expect(saturnHouses(10, 340, 1)).toEqual({ placidus: 1, whole: 2, lon: 10 })
   expect(saturnHouses(250, null, 11)).toBeNull()
+})
+test('a known birth time gives one answer with no margin, close to the date-only one', () => {
+  const rough = saturnReturns('1956-07-09')!, exact = saturnReturns('1956-07-09', (rough.position + 0.03) % 360)!
+  expect(exact.marginDays).toBe(0)
+  expect(exact.otherSign).toBeNull()
+  exact.returns[0].passes.forEach((p, i) => expect(Math.abs(p.at - rough.returns[0].passes[i].at)).toBeLessThan(3 * 86400000))
 })
 test('a year row covers a birthday inside it', () => {
   const r = yearRow(1997), a = saturnReturns('1997-05-14')!

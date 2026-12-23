@@ -55,7 +55,7 @@ function clearCookies(response: NextResponse): NextResponse {
 // admin, cron and unsubscribe routes are closed for every method. A new
 // route is closed on the preview until it is added here. Every response
 // also says noindex (Cloudflare Access already keeps crawlers out).
-const PREVIEW_OPEN_POSTS = ['/api/calculate', '/api/synastry', '/api/celebrity-match', '/api/compatibility', '/api/embed/calculate']
+const PREVIEW_OPEN_POSTS = ['/api/calculate', '/api/synastry', '/api/celebrity-match', '/api/compatibility', '/api/embed/calculate', '/api/saturn-house']
 const PREVIEW_CLOSED = ['/api/auth', '/api/account', '/api/admin', '/api/cron', '/api/guest-subscribe', '/api/guest-unsubscribe', '/api/course', '/api/email-off', '/api/celebrity-requests', '/api/synastry-save', '/api/user-charts', '/api/my-chart', '/api/birth-chart', '/login', '/signup', '/account', '/admin']
 
 function previewGuard(request: NextRequest): NextResponse | null {

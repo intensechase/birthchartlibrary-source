@@ -32,6 +32,7 @@ const STATIC_PAGES: SearchResult[] = [
   { title: 'Celebrity birth charts', href: '/celebrity-birth-charts', category: 'Page' },
   { title: 'Chinese zodiac', href: '/chinese-zodiac', category: 'Page' },
   { title: 'Calculators', href: '/calculators', category: 'Page' },
+  { title: 'Saturn return calculator', href: '/calculators/saturn-return', category: 'Page' },
   { title: 'Compare two charts', href: '/calculators/synastry', category: 'Page' },
   { title: 'Celebrity twins', href: '/celebrity-match', category: 'Page' },
   { title: 'Born today', href: '/born-today', category: 'Page' },

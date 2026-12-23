@@ -1,14 +1,17 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { Disc } from './Disc'
+import HouseSwitch from './HouseSwitch'
+import CityAutocomplete from '@/components/CityAutocomplete'
 import { PersonCard } from './HomePage'
 import SaturnWheel from './SaturnWheel'
 import type { HomePerson } from '@/lib/redesign/home-view'
 import { DISC, ELEMENT_OF, GROUP_COLOR, houseDisc, ordinal, signIcon } from '@/lib/redesign/astro'
-import { FIRST_BIRTH, ageOn, returnNow, saturnAt, saturnHouses, saturnReturns, type SaturnAnswer, type SaturnReturn } from '@/lib/saturn-return'
+import { FIRST_BIRTH, ageOn, returnNow, saturnAt, saturnHouses, saturnReturns, type SaturnAnswer, type SaturnHouses, type SaturnReturn } from '@/lib/saturn-return'
 import { isSignedIn, readKept } from '@/lib/kept-chart'
 import { calendarFile, googleCalendarUrl, type DayEvent } from '@/lib/calendar'
 import { track } from '@/lib/track'
+import { errorFrom, OFFLINE_MESSAGE } from '@/lib/plain-error'
 
 // The Saturn return calculator: the form and its answer, shared by /calculators/saturn-return and the widget
 // (/embed/saturn-return). Everything is worked out in the browser; the birth date is never sent or put in the address.
@@ -73,7 +76,7 @@ function headline(a: SaturnAnswer, now: number): { title: string; text: string }
 
 // The reader's own chart, when we already have it: saved in their account, or made here as a guest. It fills in the date
 // and gives Saturn's house. `id` is only there for a saved chart.
-export interface OwnSaturn { born: string; houses: { placidus: number; whole: number } | null; id?: string }
+export interface OwnSaturn { born: string; houses: SaturnHouses | null; id?: string }
 
 export function useOwnSaturn(): OwnSaturn | null {
   const [own, setOwn] = useState<OwnSaturn | null>(null)
@@ -93,15 +96,50 @@ export function useOwnSaturn(): OwnSaturn | null {
   return own
 }
 
+// The next halfway point, when it comes before the next return: for most people it is the nearest date of all.
+function halfwayNext(a: SaturnAnswer, now: number) {
+  const { r, state } = returnNow(a, now)
+  return state === 'before' ? a.halfway.find(h => h.at > now && h.at < r.signFrom) ?? null : null
+}
+
+// Saturn's house for anyone, no account: the time and place are used once by /api/saturn-house and not kept.
+function HouseForm({ born, onHouses }: { born: string; onHouses: (h: SaturnHouses) => void }) {
+  const [time, setTime] = useState('')
+  const [place, setPlace] = useState({ city: '', lat: 0, lng: 0 })
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  return (
+    <form className="mform srhform" onSubmit={async e => {
+      e.preventDefault()
+      if (!place.city) { setErr('Pick your birth place from the list.'); return }
+      setBusy(true); setErr(null)
+      try {
+        const res = await fetch('/api/saturn-house', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ birthDate: born, birthTime: time, birthLat: place.lat, birthLng: place.lng }) })
+        if (!res.ok) setErr(await errorFrom(res))
+        else { const j = await res.json(); if (j.houses) onHouses(j.houses); else setErr('We couldn’t work that one out. Check the time and place.') }
+      } catch { setErr(OFFLINE_MESSAGE) }
+      setBusy(false)
+    }}>
+      <label className="field"><span>Birth time</span><input type="time" value={time} onChange={e => setTime(e.target.value)} required /></label>
+      <div className="field"><span>Birth place</span><CityAutocomplete value={place.city} onChange={(city, lat, lng) => setPlace({ city, lat, lng })} /></div>
+      {err ? <p className="err" role="alert">{err}</p> : null}
+      <button type="submit" className="btn wide" disabled={busy}>{busy ? 'Working it out…' : 'Show my house'}</button>
+      <p className="hint center">No account needed. We use these once and don’t save them.</p>
+    </form>
+  )
+}
+
 function AddToCalendar({ a, r, now }: { a: SaturnAnswer; r: SaturnReturn; now: number }) {
   const ahead = r.passes.filter(p => p.at > now)
   if (!ahead.length) return null
   const page = 'https://birthchartlibrary.com/calculators/saturn-return?ref=calendar'
-  const events: DayEvent[] = ahead.map(p => ({
+  const give = a.marginDays === 0 ? '' : ` Give or take ${a.marginDays === 1 ? 'a day' : `${a.marginDays} days`}.`
+  const half = r.n === returnNow(a, now).r.n ? halfwayNext(a, now) : null
+  const events: DayEvent[] = [...(half ? [{ at: half.at, title: `Halfway to my ${ORD[r.n]} Saturn return`, note: `Saturn is opposite where it was when I was born.${give}\nMore: ${page}` }] : []), ...ahead.map(p => ({
     at: p.at,
     title: `My ${ORD[r.n]} Saturn return${r.passes.length > 1 ? ` (pass ${r.passes.indexOf(p) + 1} of 3)` : ''}`,
-    note: `Saturn is back where it was when I was born, in ${a.sign}. Give or take ${a.marginDays === 1 ? 'a day' : `${a.marginDays} days`}.\nWhat it means: ${page}`,
-  }))
+    note: `Saturn is back where it was when I was born, in ${a.sign}.${give}\nWhat it means: ${page}`,
+  }))]
   function save() {
     const url = URL.createObjectURL(new Blob([calendarFile(events, `saturn-${r.n}`)], { type: 'text/calendar;charset=utf-8' }))
     const el = document.createElement('a')
@@ -144,10 +182,18 @@ export function SaturnForm({ onAnswer, widget, own }: { onAnswer: (a: SaturnAnsw
   )
 }
 
-export function SaturnResult({ a, now, texts, people, widget, own }: { a: SaturnAnswer; now: number; own?: OwnSaturn | null; texts?: Record<string, string>; people?: Record<string, HomePerson[]>; widget?: boolean }) {
+export function SaturnResult({ a: byDate, now, texts, people, widget, own }: { a: SaturnAnswer; now: number; own?: OwnSaturn | null; texts?: Record<string, string>; people?: Record<string, HomePerson[]>; widget?: boolean }) {
+  const born = new Date(byDate.born).toISOString().slice(0, 10)
+  const mine = own?.born === born ? own : null
+  const [added, setAdded] = useState<SaturnHouses | null>(null)
+  const known = mine?.houses ?? added
+  // With a known birth time the dates are worked out again from Saturn's exact place.
+  const lon = known?.lon
+  const a = useMemo(() => (lon === undefined ? byDate : saturnReturns(born, lon) ?? byDate), [byDate, born, lon])
+  const half = halfwayNext(a, now)
   const current = returnNow(a, now).r.n
   const [n, setN] = useState(current)
-  useEffect(() => setN(current), [a, current])
+  useEffect(() => setN(current), [current])
   const r = a.returns[n - 1]
   const h = headline(a, now)
   const paras = (key: string) => (texts?.[key] ?? '').split(/\n\s*\n/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)
@@ -156,13 +202,14 @@ export function SaturnResult({ a, now, texts, people, widget, own }: { a: Saturn
   // The house follows the reader's own choice of house system, the same one their chart page remembers.
   const [whole, setWhole] = useState(false)
   useEffect(() => { try { setWhole(localStorage.getItem('bcl-houses') === 'W') } catch { /* private mode */ } }, [])
-  const mine = own && new Date(a.born).toISOString().slice(0, 10) === own.born ? own : null
-  const house = mine?.houses ? (whole ? mine.houses.whole : mine.houses.placidus) : null
+  const pickHouses = (w: boolean) => { setWhole(w); try { localStorage.setItem('bcl-houses', w ? 'W' : 'P') } catch { /* private mode */ } }
+  const house = known ? (whole ? known.whole : known.placidus) : null
   return (
     <section className="ans sr" aria-label="Your Saturn return" style={{ ['--c' as string]: GROUP_COLOR[ELEMENT_OF[a.sign]] } as CSSProperties}>
       <div aria-live="polite">
         <h2>{h.title}</h2>
         <p className="srlead">{h.text}</p>
+        {half ? <p className="srlead">Before that, you reach the halfway point: <b>{monthYear(half.at)}</b>, when you’re {half.age}.</p> : null}
       </div>
       <p className="srsign">
         <Disc disc={{ color: DISC.SATURN, icon: 'saturn' }} size={36} iconSize={20} />
@@ -187,9 +234,11 @@ export function SaturnResult({ a, now, texts, people, widget, own }: { a: Saturn
       <ol className="srdates">
         {r.passes.map((p, i) => <li key={p.at} className={past(p.at) ? 'past' : undefined}><b>{fullDate(p.at)}</b><small>{r.passes.length === 1 ? 'Saturn passes once' : i === 0 ? 'First pass' : p.backward ? 'Second pass, moving backward' : 'Last pass'}{`, age ${ageOn(a.born, p.at)}`}</small></li>)}
       </ol>
-      <p className="srnote">{a.passesMayDiffer
+      <p className="srnote">{a.marginDays === 0
+        ? 'Worked out from your birth time. Depending on where you live, it could be the day before or after on your calendar.'
+        : a.passesMayDiffer
         ? `Saturn turns around very close to your spot on one of these returns, so your birth time can decide whether it passes once or three times. Treat the dates as a guide.`
-        : `Give or take ${a.marginDays === 1 ? 'a day' : `up to ${a.marginDays} days`}, since we don't know what time you were born.`}</p>
+        : `Give or take ${a.marginDays === 1 ? 'a day' : `up to ${a.marginDays} days`}, since we don’t have your birth time.`}</p>
       {widget ? null : <AddToCalendar a={a} r={r} now={now} />}
       <PathChart a={a} r={r} now={now} />
       <h3>The wider stretch</h3>
@@ -207,15 +256,18 @@ export function SaturnResult({ a, now, texts, people, widget, own }: { a: Saturn
           {house && texts?.[`house-${house}`] ? (
             <div className="srtext house" style={{ ['--h' as string]: houseDisc(house).color }}>
               <h3><Disc disc={houseDisc(house)} size={36} />It shows up in your {ordinal(house)} house</h3>
-              {paras(`house-${house}`)}
-              <p className="srnote">From your own chart, in {whole ? 'Whole Sign' : 'Placidus'} houses.</p>
-              <p><Link className="tlink" href={mine?.id ? `/birth-chart/${mine.id}?card=saturn` : '/birth-chart?chart=mine'}>Open your chart</Link></p>
+              <HouseSwitch houses={{ whole, set: pickHouses }} />
+              <div aria-live="polite">{paras(`house-${house}`)}</div>
+              <p className="srnote">{mine?.houses ? 'From your own chart. ' : ''}{known!.whole === known!.placidus
+                ? 'Your Saturn is in the same house in both systems.'
+                : `In ${whole ? 'Placidus' : 'Whole Sign'}, it’s in your ${ordinal(whole ? known!.placidus : known!.whole)} house. Astrologers divide the chart in different ways, and both are widely used.`} <Link className="tlink" href="/learn/house-systems">How the two differ</Link></p>
+              <p><Link className="tlink" href={mine?.houses ? (mine.id ? `/birth-chart/${mine.id}?card=saturn` : '/birth-chart?chart=mine') : '/birth-chart?ref=saturn-return'}>{mine?.houses ? 'Open your chart' : 'Make your whole chart'}</Link></p>
             </div>
           ) : (
             <div className="srgo">
               <h3>Where it shows up in your life</h3>
-              <p>{mine ? 'That depends on the house Saturn is in, and your chart has no birth time yet, so we can’t tell. If you find it, add it to your chart and come back here.' : 'That depends on the house Saturn is in, and for that you need your birth time. Make your chart, then come back: this page will show your house.'}</p>
-              <Link className="btn" href={mine?.id ? `/birth-chart/${mine.id}` : '/birth-chart?ref=saturn-return'}>{mine ? 'Open my chart' : 'Make my chart'}</Link>
+              <p>That depends on the house Saturn is in. Add your birth time and place to see yours, in Placidus or Whole Sign.</p>
+              <HouseForm born={born} onHouses={setAdded} />
             </div>
           )}
           {same.length ? <><h3>They have Saturn in {a.sign}, too</h3><div className="pgrid">{same.map(p => <PersonCard key={p.slug} p={p} />)}</div></> : null}

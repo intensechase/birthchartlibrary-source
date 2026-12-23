@@ -48,6 +48,7 @@ function twinsLink(w: string): { href: string; text: string } | null {
 function fallback(q: string): { href: string; text: string } | null {
   const w = q.trim().toLowerCase()
   const t = twinsLink(w); if (t) return t
+  if (/saturn.*return|return.*saturn/.test(w)) return { href: '/calculators/saturn-return', text: 'Looking for your Saturn return? Get your dates here' }
   const hit = (list: string[]) => list.find(x => w.includes(x))
   const a = hit(ASPECTS); if (a) return { href: `/astrology-aspects/${a}`, text: `Looking for the term ${a}? Read what it means` }
   const s = hit(SIGNS); if (s) return { href: `/zodiac-signs/${s}`, text: `Looking for ${s[0].toUpperCase() + s.slice(1)}? Read about the sign` }

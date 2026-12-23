@@ -98,8 +98,8 @@ export default function SaturnReturnPage({ texts, people, years, nowInfo, built 
                   <tr key={r.year} id={`born-${r.year}`}>
                     <th scope="row">{r.year}</th>
                     <td>{r.signs.map(s => <span key={s} className="srsg"><Disc disc={signDisc(s)} size={22} iconSize={13} />{s}</span>)}</td>
-                    <td>{shortMonth(r.first[0])} to {shortMonth(r.first[1])}</td>
-                    <td>{shortMonth(r.second[0])} to {shortMonth(r.second[1])}</td>
+                    <td><span className="my">{shortMonth(r.first[0])}</span> to <span className="my">{shortMonth(r.first[1])}</span></td>
+                    <td><span className="my">{shortMonth(r.second[0])}</span> to <span className="my">{shortMonth(r.second[1])}</span></td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -115,7 +115,7 @@ export default function SaturnReturnPage({ texts, people, years, nowInfo, built 
 
         <Prose id="how" title="How the dates are worked out">
           <p>We take Saturn’s position at noon (Universal Time) on your birth date, then find every moment it gets back there. The positions come from the <a className="tlink" href="https://www.astro.com/swisseph/" rel="noopener">Swiss Ephemeris</a>, the same source our birth charts use. Then we work it out again for the earliest and latest your birthday could have been anywhere in the world, which is where “give or take a day” comes from.</p>
-          <p>All of that happens in your browser. The date you enter isn’t sent to us or saved. <Link className="tlink" href="/method">More about how we work</Link></p>
+          <p>All of that happens in your browser. The date you enter isn’t sent to us or saved. If you add a birth time and place to see your house, our server works it out once and doesn’t keep it. <Link className="tlink" href="/method">More about how we work</Link></p>
         </Prose>
 
         <ToolShare url={URL} name="Saturn return calculator" widget="https://birthchartlibrary.com/embed/saturn-return" height={620} />
@@ -132,6 +132,9 @@ export default function SaturnReturnPage({ texts, people, years, nowInfo, built 
   )
 }
 
+// Not shown in the "They have Saturn in ... too" list on this page only (owner 12/22); the chart page stays.
+const LEFT_OUT = new Set(['Michael Jackson'])
+
 // Daily: "Who's having one now" and the reader-facing dates come from the table, never typed by hand.
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const [{ saturnTexts }, { peopleWhere }, { isFeaturable }, { yearRow, saturnNow }, { SIGN_NAMES }] = await Promise.all([
@@ -145,7 +148,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   return {
     props: {
       texts,
-      people: Object.fromEntries(SIGN_NAMES.map((sign, i) => [sign, lists[i].filter(p => isFeaturable(p.name)).slice(0, 4)])),
+      people: Object.fromEntries(SIGN_NAMES.map((sign, i) => [sign, lists[i].filter(p => isFeaturable(p.name) && !LEFT_OUT.has(p.name)).slice(0, 4)])),
       years: Array.from({ length: 81 }, (_, i) => yearRow(1935 + i)),
       nowInfo: { sign: s.sign, until: monthYear(s.here.to), born: s.born.map(b => `${monthYear(b.from)} to ${monthYear(b.to)}`) },
       built,
