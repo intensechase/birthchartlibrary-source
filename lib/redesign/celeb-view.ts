@@ -30,7 +30,7 @@ import {
 } from './texts'
 import { dignityTag } from './dignity-tag'
 import { chartLines, type Lines } from './lines'
-import { shortName } from '@/lib/short-name'
+import { shortName, friendName } from '@/lib/short-name'
 
 // ---------- view types (plain JSON, passed as props) ----------
 // alt: with no birth time, the other sign this body held on the birth day (it changed sign that day).
@@ -403,7 +403,7 @@ ${e.text}` },
         ? (early ? `Going by the birth time you have, your Moon had been in ${b.sign} for only ${span}` : `Going by the birth time you have, your Moon was ${span} away from moving into ${other}`) +
           `. Birth times aren't always exact. If you were really born that much ${early ? 'earlier' : 'later'}, you have ${otherMoon} instead. Read that one too and see which sounds more like you.`
         : (early ? `The Moon had only been in ${b.sign} for ${span}` : `The Moon was ${span} from moving into ${other}`) +
-          ` at the recorded birth time. If the real time was that much ${early ? 'earlier' : 'later'}, this is ${otherMoon} instead, so the ${other} reading is worth a look too.` })
+          ` at the recorded birth time. Birth times aren't always exact. If the real one was that much ${early ? 'earlier' : 'later'}, this is ${otherMoon} instead, so it's worth reading the ${other} one too.` })
     }
     const couldBe = !b.alt ? [b.sign] : b.alt.when === 'earlier' ? [b.alt.sign, b.sign] : [b.sign, b.alt.sign]
     for (const s of couldBe) {
@@ -1037,7 +1037,7 @@ ${e.text}` },
 
   // Name once per text, then the short name (12/20 site read: "George Roy Hill" four times in one
   // chart-ruler paragraph, because each line fills the name slot). Same short name as the page.
-  const short = opts.you ? name : shortName(name, slug)
+  const short = opts.you ? name : slug === 'your-chart' ? friendName(name) : shortName(name, slug)
   if (short !== name && name.includes(' ')) {
     const full = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')
     for (const c of Object.values(cards)) for (const p of c.parts ?? []) {
@@ -1045,6 +1045,13 @@ ${e.text}` },
       let seen = false
       p.text = p.text.replace(full, m => (seen ? short : ((seen = true), m)))
     }
+  }
+  // "this person" on a shared link (or a name typed in small letters) still needs a capital at the start of a sentence.
+  if (!opts.you && /^[a-z]/.test(name)) {
+    const start = new RegExp(`(^|[.!?]\\s+)${name[0]}(?=${name.slice(1).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b)`, 'g')
+    const fix = (t: string) => t.replace(start, (_m, pre: string) => pre + name[0].toUpperCase())
+    for (const c of Object.values(cards)) for (const p of c.parts ?? []) if (p.text) p.text = fix(p.text)
+    for (const x of standsOut) { x.title = fix(x.title); x.note = fix(x.note) }
   }
 
   return {

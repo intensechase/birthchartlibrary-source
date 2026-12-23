@@ -32,6 +32,10 @@ const SAID: Record<string, string> = {
 // A saved chart's default label ("My Chart") stays whole: its first word alone read "My’s Venus" (owner 12/13).
 const firstWord = (name: string) => (/^my\s/i.test(name) ? name : name.split(' ')[0])
 
+// A saved chart (a friend, or "this person" on a shared link): the first name, and the placeholder stays whole.
+export const PLACEHOLDER_NAME = 'this person'
+export const friendName = (name: string) => (name === PLACEHOLDER_NAME ? name : firstWord(name))
+
 export function shortName(name: string, slug?: string | null): string {
   if (slug && SAID[slug]) return SAID[slug]
   return name.replace(/\s*\(.*\)$/, '').split(' ').pop() || name
