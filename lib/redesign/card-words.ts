@@ -35,7 +35,12 @@ export interface CardTexts {
 }
 
 export async function cardTexts(): Promise<CardTexts> {
-  const m = await siteTexts<any>('card_text')
+  let m = await siteTexts<any>('card_text')
+  // `next dev` only: BCL_CARD_DRAFTS=<file.json> ({ key: body }) previews new card texts before they are written.
+  if (process.env.NODE_ENV === 'development' && process.env.BCL_CARD_DRAFTS) {
+    const fs = await import('fs')
+    m = new Map([...m, ...Object.entries(JSON.parse(fs.readFileSync(process.env.BCL_CARD_DRAFTS, 'utf8')))])
+  }
   const get = (k: string) => {
     const v = m.get(k)
     if (v === undefined) throw new Error(`site_texts card_text: no row '${k}'`)

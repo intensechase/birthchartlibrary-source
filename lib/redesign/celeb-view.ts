@@ -355,6 +355,7 @@ ${e.text}` },
   let outerDignitySaid = false // the long outer-planet dignity note goes on the first outer card only
   // Same rule for the no-dignity note and the aspect explainers (12/20 stranger read: 6 identical
   // dignity notes and 18 explainers per chart). Cards open in any order, so later ones keep a short form.
+  const saidBefore = new Set<Dignity>()
   let peregrineSaid = false
   const aspectSaid = new Set<string>()
   for (const b of bodies) {
@@ -399,8 +400,8 @@ ${e.text}` },
       const span = hrs === 1 ? 'about an hour' : `about ${hrs} hours`
       const otherMoon = `${/^[AEIOU]/.test(other) ? 'an' : 'a'} ${other} Moon`
       parts.push({ head: 'Near the edge of the sign', icon: BODY_ICON[id], text: opts.you
-        ? (early ? `Your Moon had only been in ${b.sign} for ${span} when you were born` : `Your Moon was ${span} from moving into ${other} when you were born`) +
-          `, going by the recorded time. If the real time was that much ${early ? 'earlier' : 'later'}, you have ${otherMoon} instead. Read that one too, and see which sounds more like you.`
+        ? (early ? `Going by the birth time you have, your Moon had been in ${b.sign} for only ${span}` : `Going by the birth time you have, your Moon was ${span} away from moving into ${other}`) +
+          `. Birth times aren't always exact. If you were really born that much ${early ? 'earlier' : 'later'}, you have ${otherMoon} instead. Read that one too and see which sounds more like you.`
         : (early ? `The Moon had only been in ${b.sign} for ${span}` : `The Moon was ${span} from moving into ${other}`) +
           ` at the recorded birth time. If the real time was that much ${early ? 'earlier' : 'later'}, this is ${otherMoon} instead, so the ${other} reading is worth a look too.` })
     }
@@ -413,33 +414,34 @@ ${e.text}` },
     if (b.dignity) {
       const homes = SIGN_NAMES.filter(s => RULER[s] === id)
       const opp = (s: string) => SIGN_NAMES[(SIGN_NAMES.indexOf(s as never) + 6) % 12]
-      const ex = EXALT[id], T = cap(the(id))
+      const ex = EXALT[id]
       const say: Record<Dignity, string> = {
-        rulership: `${T} is at home in ${b.sign}, ${homes.length > 1 ? 'one of its own signs' : 'its own sign'}, so it works here fully as itself, with nothing in its way. That's its strongest standing.`,
-        exaltation: `${T} is exalted in ${b.sign}, an honored guest there. That's its second strongest standing, after ${list(homes)}, ${homes.length > 1 ? 'its home signs' : 'its home sign'}.`,
-        detriment: `${b.sign} sits opposite ${the(id)}’s home in ${list(homes.filter(h => opp(h) === b.sign))}. It has to work against the grain to act like itself. That's its hardest standing.`,
-        fall: `${b.sign} is ${the(id)}’s fall, the sign opposite its exaltation in ${ex}. It works harder to feel settled here. That's its second hardest standing, after its detriment.`,
-        peregrine: `${T} neither rules nor is exalted in ${b.sign}, and it isn't in detriment or fall there, so it has no major dignity. It acts on its own terms and leans on the planets around it.`,
+        rulership: `${b.sign} is ${homes.length > 1 ? 'one of the signs' : 'the sign'} ${the(id)} rules${saidBefore.has('rulership') ? ", so it's at home here too." : '. Astrologers call this being at home, because it can be itself here without much effort. No sign suits it better.'}`,
+        exaltation: saidBefore.has('exaltation') ? `${cap(the(id))} is exalted in ${b.sign}, so it does very well here too.` : `Astrologers say ${the(id)} is exalted in ${b.sign}. It doesn't rule this sign, but it does very well here, like a welcome guest.`,
+        detriment: `${b.sign} is the sign opposite ${list(homes.filter(h => opp(h) === b.sign))}, where ${the(id)} is at home. Astrologers call this detriment. What comes easily to it there takes more thought here.`,
+        fall: `${b.sign} is the sign opposite ${ex}, where ${the(id)} does so well. Astrologers call this its fall. It can take longer to feel comfortable here.`,
+        peregrine: `Some signs make things easier for a planet, and some make things harder. ${b.sign} doesn't do either for ${the(id)}, so astrologers say it has no major dignity here.`,
       }
       // Lilly's triplicity: a smaller dignity that depends on day or night (Mars holds water either way).
       const el = ELEMENT_OF[b.sign], [byDay, byNight] = TRIPLICITY[el]
       const both = byDay === id && byNight === id
       let trip = ''
-      if (both) trip = ` It also holds triplicity in ${el.toLowerCase()} signs by day and by night, one of the smaller traditional dignities.`
-      else if (day !== null && (day ? byDay : byNight) === id) trip = ` Because this is a ${day ? 'day' : 'night'} chart, it also holds triplicity in ${el.toLowerCase()} signs, one of the smaller traditional dignities.`
-      else if (day === null && (byDay === id || byNight === id)) trip = ` In a ${byDay === id ? 'day' : 'night'} chart it would also hold triplicity in ${el.toLowerCase()} signs, one of the smaller traditional dignities; without a birth time, day or night isn't known.`
+      if (both) trip = ` It also gets a small boost from being in ${el === 'Air' || el === 'Earth' ? 'an' : 'a'} ${el.toLowerCase()} sign. Astrologers call that triplicity.`
+      else if (day !== null && (day ? byDay : byNight) === id) trip = ` It also gets a small boost, because ${the(id)} does well in ${el.toLowerCase()} signs in a ${day ? 'day' : 'night'} chart. Astrologers call that triplicity.`
+      else if (day === null && (byDay === id || byNight === id)) trip = ` In a ${byDay === id ? 'day' : 'night'} chart it would also get a small boost from being in ${el === 'Air' || el === 'Earth' ? 'an' : 'a'} ${el.toLowerCase()} sign, which astrologers call triplicity. It takes a birth time to know.`
       // Mercury's double standings (Virgo, Pisces): one more sentence, and both cells lit.
       const also = b.dignity2 === 'exaltation'
-        ? ` ${b.sign} is also where ${the(id)} is exalted, so it holds both of the strongest standings at once.`
+        ? ` It's also exalted here, so astrologers see this as its best sign of all.`
         : b.dignity2 === 'fall'
-        ? ` ${b.sign} is also ${the(id)}’s fall, the sign opposite its exaltation in ${ex}, so it is in detriment and fall at once.`
+        ? ` It's also called ${the(id)}’s fall, because ${the(id)} is exalted in ${ex} too.`
         : ''
       const is = (d: Dignity) => b.dignity === d || b.dignity2 === d
       // Best and weakest signs get their meaning sentence (sets G and W); the generic rank line is the fallback.
       const meaning = b.dignity !== 'peregrine' ? lines.get(strongKey(b)) : null
       const short = b.dignity === 'peregrine' && peregrineSaid
       if (b.dignity === 'peregrine') peregrineSaid = true
-      const body = short ? `${T} has no major dignity in ${b.sign}. It isn't at home, exalted, in detriment or in fall there.${trip}` : `${say[b.dignity]}${also}${trip} ${meaning ?? CT.dignityMeaning[b.dignity]}`
+      saidBefore.add(b.dignity) // the term is explained once per chart, like peregrine
+      const body = short ? `${b.sign} doesn't make things easier or harder for ${the(id)}.${trip}` : `${say[b.dignity]}${also}${trip} ${meaning ?? CT.dignityMeaning[b.dignity]}`
       parts.push({ head: `${dignityTag(b, DIGNITY_LABEL)} in ${b.sign}`, text: body, dig: true })
       dignity = { cells: [
         { label: 'At home', value: list(homes), on: is('rulership') },
@@ -531,7 +533,7 @@ ${e.text}` },
             // No degrees in prose (owner 12/15). Facts only: how it is worked out belongs in the explainer
             // above (plan 12/15, item I), not in every chart.
             text: `${NS} Part of Fortune falls in ${pSign}` + (pHouse ? `, in the ${ordinal(pHouse)} house, the house of ${topics(pHouse)}.` : '.') +
-              ` ${cap(the(lord))} rules ${pSign}, so it has a say in this point` +
+              ` ${cap(the(lord))} rules ${pSign}, so it can say more about this` +
               (L && L.house ? `. ${NS} ${BODY_NAME[lord]} is in ${L.sign}, in the ${ordinal(L.house)} house.` : '.'),
           },
         ],
@@ -722,8 +724,8 @@ ${e.text}` },
     const shown = root ? `${value}/${root}` : String(value)
     numbers.push({ key, name: label, value, ...(root ? { shown } : {}), keyword: NUM_KEYWORD[value] ?? '' })
     let mean = CT.numMeaning[value] ?? ''
-    if (key === 'personal-year' && CT.yearTheme[value]) mean = `For ${opts.you ? 'you' : name}, numerologists read ${thisYear} as ${CT.yearTheme[value]}. ${mean}` // a reading, not a forecast
-    if (root) mean += ` ${value === 11 ? 'An' : 'A'} ${value} year is a stronger form of a ${root} year, ${CT.yearTheme[root]}, so that plainer theme runs underneath it.${value === 33 ? ' A 33 year is rare: it needs every part of the sum to be a master number.' : ''}`
+    if (key === 'personal-year' && CT.yearTheme[value]) mean = `${opts.you ? 'For you' : `For ${name}`}, numerologists read ${thisYear} as ${CT.yearTheme[value]}. ${mean}` // a reading, not a forecast
+    if (root) mean += ` ${value === 11 ? 'An' : 'A'} ${value} year is also a ${root} year underneath: ${CT.yearTheme[root]}.${value === 33 ? ' A 33 year is rare: it needs every part of the sum to be a master number.' : ''}`
     cards[key] = {
       key, title: `${label} ${shown}`, line: from, disc: { color: DISC.RISING, text: String(value) }, switcher: 'numbers', chips: [],
       parts: [
@@ -736,7 +738,7 @@ ${e.text}` },
   if (Y && M && D) {
     const rm = reduce(M), rd = reduce(D), ry = reduce(digits(Y)), lp = reduce(rm + rd + ry)
     addNum('life-path', 'Life Path', lp, 'From the birth date',
-      `The birth date is reduced part by part: the month ${M} gives ${rm}, the day ${D} gives ${rd}, and the year ${Y} adds up to ${digits(Y)}, which gives ${ry}. Together, ${rm} + ${rd} + ${ry} = ${rm + rd + ry}${rm + rd + ry !== lp ? `, which reduces to ${lp}` : ''}.`)
+      `Take each part of the birth date and add its digits until one digit is left (11, 22, and 33 stay as they are). The month ${M} gives ${rm}, the day ${D} gives ${rd}, and the year ${Y} adds up to ${digits(Y)}, which gives ${ry}. Together, ${rm} + ${rd} + ${ry} = ${rm + rd + ry}${rm + rd + ry !== lp ? `, which reduces to ${lp}` : ''}.`)
   }
   const birthName = opts.birthName?.trim()
   if (birthName && /[A-Za-z]/.test(birthName)) {
@@ -799,7 +801,7 @@ ${e.text}` },
         // 12/8: say where the cluster sits and what its sign brings, not only who is in it.
         { head: `In ${N} chart`, text: stel.map(x => {
           const hs = [...new Set(x.ps.map(b => b.house).filter(Boolean))] as number[]
-          const where = !hs.length ? '' : hs.length === 1 ? ` All of them sit in the ${ordinal(hs[0])} house (${HOUSE_KEYS[hs[0]]}), so that part of life gets the weight too.` : ` They spread over the ${list(hs.sort((p, q) => p - q).map(ordinal))} houses.`
+          const where = !hs.length ? '' : hs.length === 1 ? ` All of them sit in the ${ordinal(hs[0])} house (${HOUSE_KEYS[hs[0]]}), so that part of life gets a lot of attention too.` : ` They spread over the ${list(hs.sort((p, q) => p - q).map(ordinal))} houses.`
           return `${WORD[x.ps.length]} planets in ${x.s}: ${list(x.ps.map(b => the(b.id)))}.${where}`
         }).join(' ') },
         // Review 3 (owner 12/9, STYLE 10): the "all together" reading lives here, so each planet's own
@@ -808,9 +810,9 @@ ${e.text}` },
           const you = !!opts.you, them = you ? 'you' : 'them'
           const jobs = x.ps.map(b => CT.stelliumJob[b.id]?.[you ? 'you' : 'they']).filter(Boolean) as string[]
           const opp = SIGN_NAMES[(SIGN_NAMES.indexOf(x.s as never) + 6) % 12]
-          const rise = risingSign && risingSign !== x.s ? ` People meet ${N} ${risingSign} rising first; the ${x.s} side is what they find once they know ${them}.` : ''
+          const rise = risingSign && risingSign !== x.s ? ` People tend to meet ${N} ${risingSign} rising first, and find the ${x.s} side as they get to know ${them}.` : ''
           return { head: `${x.s}, ${WORD[x.ps.length].toLowerCase()} times over`, sign: x.s,
-            text: `${CT.stelliumSign[x.s]}${jobs.length ? ` In ${N} chart it runs through ${list(jobs)}.` : ''}${rise} The quiet side is usually the opposite sign, ${opp}: ${CT.stelliumOpp[opp]}.`,
+            text: `${CT.stelliumSign[x.s]}${jobs.length ? ` In ${N} chart it touches ${list(jobs)}.` : ''}${rise} What may take more practice is the opposite sign, ${opp}: ${CT.stelliumOpp[opp]}.`,
             more: { href: `/zodiac-signs/${x.s.toLowerCase()}`, label: `All about ${x.s}` } }
         }),
       ],
@@ -943,7 +945,7 @@ ${e.text}` },
     standsOut.push({
       card: 'stellium',
       title: `${WORD[x.ps.length]} planets in ${x.s}${hs.length === 1 ? `, ${ordinal(hs[0])} house` : ''}`,
-      note: `A stellium: ${oxford(x.ps.map(b => BODY_NAME[b.id]))} share the sign`,
+      note: `${oxford(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of attention on one side of life`,
       icons: [signIcon(x.s)],
     })
   }
@@ -1016,19 +1018,19 @@ ${e.text}` },
   if (weak) standsOut.push({
     card: bodySlug(weak.id),
     title: `${BODY_NAME[weak.id]} in ${weak.sign}${houseTag(weak)}`,
-    note: lines.note(strongKey(weak)) ?? `One of its hardest signs, so it works its own way here`,
+    note: lines.note(strongKey(weak)) ?? `A sign where it takes more thought, so it finds its own way`,
     icons: [BODY_ICON[weak.id]],
   })
   else if ((tense = usable.find(x => (x.type === 'square' || x.type === 'opposition') && x.orb < 3))) standsOut.push({
     card: tense.key, title: `${BODY_NAME[tense.a]} ${tense.type} ${BODY_NAME[tense.b]}`,
-    note: tense.loose ? 'The closest pull in the chart, held all day' : 'The closest pull in the chart, near exact',
+    note: tense.loose ? 'Two parts that want different things, all day long' : 'Two parts that want different things, and the pull is strong',
     icons: [BODY_ICON[tense.a], tense.type as IconName, BODY_ICON[tense.b]],
   })
   // 7. The tightest aspect, if there's room and it isn't the tension already shown.
   const tight = usable.find(x => x !== tense && x.orb < 2)
   if (tight && standsOut.length < 6) standsOut.push({
     card: tight.key, title: `${BODY_NAME[tight.a]} ${tight.type} ${BODY_NAME[tight.b]}`,
-    note: tight.loose ? 'Held all day, whatever the birth time; the tightest of these' : 'Close to exact, the tightest aspect in the chart',
+    note: tight.loose ? 'The closest connection of the day, whatever the birth time' : 'The closest connection in the chart, so it tends to be easy to notice',
     icons: [BODY_ICON[tight.a], tight.type as IconName, BODY_ICON[tight.b]],
   })
   standsOut.splice(6)
