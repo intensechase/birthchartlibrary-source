@@ -39,7 +39,7 @@ const cache = (g.__bclReadingCache ??= new Map())
 // SUN_Capricorn / SUN_H5 / SUN_Aries_H1;
 // sign/house = library text (description), youSign/youHouse = you_text. Only *-voice.json files are read (the
 // older files there are applied batches). A production build never runs this: NODE_ENV is 'production' there.
-// BCL_DRAFTS=0 turns it off; withoutDrafts() turns it off for one render (/dev-owner ?drafts=0).
+// OFF unless BCL_DRAFTS=1 (12/23: these drafts are the voice retired 12/22); withoutDrafts() turns it off for one render (/dev-owner ?drafts=0).
 const DRAFT_TYPES: Record<string, { lib: string; you: string; key: (r: Reading) => string }> = {
   planet_sign: { lib: 'sign', you: 'youSign', key: r => `${r.planet}_${r.sign}` },
   planet_house: { lib: 'house', you: 'youHouse', key: r => `${r.planet}_H${r.house}` },
@@ -73,7 +73,7 @@ async function loadDrafts(): Promise<any[]> {
 
 async function withDrafts(type: string, set: ReadingSet): Promise<ReadingSet> {
   const spec = DRAFT_TYPES[type]
-  if (!spec || draftsOff > 0 || process.env.NODE_ENV !== 'development' || process.env.BCL_DRAFTS === '0') return set
+  if (!spec || draftsOff > 0 || process.env.NODE_ENV !== 'development' || process.env.BCL_DRAFTS !== '1') return set
   const files = await loadDrafts()
   if (!files.length) return set
   const lib: Record<string, string> = {}, you: Record<string, string> = {}

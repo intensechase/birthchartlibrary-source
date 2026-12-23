@@ -416,11 +416,11 @@ ${e.text}` },
       const opp = (s: string) => SIGN_NAMES[(SIGN_NAMES.indexOf(s as never) + 6) % 12]
       const ex = EXALT[id]
       const say: Record<Dignity, string> = {
-        rulership: `${b.sign} is ${homes.length > 1 ? 'one of the signs' : 'the sign'} ${the(id)} rules${saidBefore.has('rulership') ? ", so it's at home here too." : '. Astrologers call this being at home, because it can be itself here without much effort. No sign suits it better.'}`,
-        exaltation: saidBefore.has('exaltation') ? `${cap(the(id))} is exalted in ${b.sign}, so it does very well here too.` : `Astrologers say ${the(id)} is exalted in ${b.sign}. It doesn't rule this sign, but it does very well here, like a welcome guest.`,
+        rulership: `${b.sign} is ${homes.length > 1 ? 'one of the signs' : 'the sign'} ${the(id)} rules${saidBefore.has('rulership') ? ", so it's at home here too." : '. Astrologers call this being at home: it can put its feet up and be itself. No sign suits it better.'}`,
+        exaltation: saidBefore.has('exaltation') ? `${cap(the(id))} is exalted in ${b.sign}, so it does very well here too.` : `Astrologers say ${the(id)} is exalted in ${b.sign}. It doesn't rule this sign, but it's treated like the guest of honor here, and it does very well.`,
         detriment: `${b.sign} is the sign opposite ${list(homes.filter(h => opp(h) === b.sign))}, where ${the(id)} is at home. Astrologers call this detriment. What comes easily to it there takes more thought here.`,
         fall: `${b.sign} is the sign opposite ${ex}, where ${the(id)} does so well. Astrologers call this its fall. It can take longer to feel comfortable here.`,
-        peregrine: `Some signs make things easier for a planet, and some make things harder. ${b.sign} doesn't do either for ${the(id)}, so astrologers say it has no major dignity here.`,
+        peregrine: `Some signs help a planet, and some get in its way. ${b.sign} does neither for ${the(id)}, so astrologers say it has no major dignity here.`,
       }
       // Lilly's triplicity: a smaller dignity that depends on day or night (Mars holds water either way).
       const el = ELEMENT_OF[b.sign], [byDay, byNight] = TRIPLICITY[el]
@@ -945,7 +945,7 @@ ${e.text}` },
     standsOut.push({
       card: 'stellium',
       title: `${WORD[x.ps.length]} planets in ${x.s}${hs.length === 1 ? `, ${ordinal(hs[0])} house` : ''}`,
-      note: `${oxford(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of attention on one side of life`,
+      note: `${oxford(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of energy in one part of life`,
       icons: [signIcon(x.s)],
     })
   }
@@ -1023,14 +1023,14 @@ ${e.text}` },
   })
   else if ((tense = usable.find(x => (x.type === 'square' || x.type === 'opposition') && x.orb < 3))) standsOut.push({
     card: tense.key, title: `${BODY_NAME[tense.a]} ${tense.type} ${BODY_NAME[tense.b]}`,
-    note: tense.loose ? 'Two parts that want different things, all day long' : 'Two parts that want different things, and the pull is strong',
+    note: tense.loose ? 'Two sides that want different things, all day long' : 'Two sides that want different things, and neither one is quiet',
     icons: [BODY_ICON[tense.a], tense.type as IconName, BODY_ICON[tense.b]],
   })
   // 7. The tightest aspect, if there's room and it isn't the tension already shown.
   const tight = usable.find(x => x !== tense && x.orb < 2)
   if (tight && standsOut.length < 6) standsOut.push({
     card: tight.key, title: `${BODY_NAME[tight.a]} ${tight.type} ${BODY_NAME[tight.b]}`,
-    note: tight.loose ? 'The closest connection of the day, whatever the birth time' : 'The closest connection in the chart, so it tends to be easy to notice',
+    note: tight.loose ? 'The closest connection of the day, whatever the birth time' : 'The closest connection in the chart, so it shows',
     icons: [BODY_ICON[tight.a], tight.type as IconName, BODY_ICON[tight.b]],
   })
   standsOut.splice(6)
