@@ -5,9 +5,9 @@ import { cookiesDeclined } from '@/lib/cookie-choice'
 // lesson number 12/7, a click, so bots that only load pages don't count; wheel_open = the chart wheel section
 // opened, once per page view, and wheel_more = its More points switch turned on, 12/12; wheel_sheet = the full-size
 // chart sheet opened, wheel_print = its Print button, wheel_card = a reading opened from the wheel, 12/13; wheel_kite = the
-// wheel's Kite switch turned on, 12/13), and nothing else:
+// wheel's Kite switch turned on, 12/13; saturn_return = the Saturn return calculator answered, 12/22), and nothing else:
 // no names, no birth details, no chart ids. Declined cookies = no counting.
-export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'wheel_open' | 'wheel_more' | 'wheel_sheet' | 'wheel_print' | 'wheel_card' | 'wheel_kite'
+export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'wheel_open' | 'wheel_more' | 'wheel_sheet' | 'wheel_print' | 'wheel_card' | 'wheel_kite' | 'saturn_return'
 export type TrackKind = 'self' | 'someone' | 'comparison' | 'none' | 'shared' | 'downloaded' | 'link_copied' | 'top' | 'bottom'
 
 /** `lesson` is the path lesson number (1 to 47): never a page address or anything about a person. */

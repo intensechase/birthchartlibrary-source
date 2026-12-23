@@ -69,6 +69,7 @@ const DOORS: { href: string; title: string; sub: string; disc: VDisc }[] = [
   { href: '/calculators/synastry', title: 'Compare two charts', sub: 'How two people’s planets meet', disc: { color: DISC.NEPTUNE, icon: 'opposition' } },
   { href: '/calculators/chinese-zodiac', title: 'Chinese zodiac', sub: 'Your animal and element, from your birth date', disc: { color: '#FF8A65', text: '龍' } },
   { href: '/love/celebrity-couples', title: 'Famous couples', sub: 'Real couples’ charts, ranked by how they meet', disc: { color: DISC.VENUS, icon: 'venus' } },
+  { href: '/calculators/saturn-return', title: 'Saturn return', sub: 'Your exact dates, from your birth date', disc: { color: DISC.SATURN, icon: 'saturn' } },
   { href: '/calculators/rising-sign', title: 'Rising sign', sub: 'The sign coming up in the east when you were born', disc: { color: DISC.RISING, icon: 'ascendant' } },
   { href: '/calculators/sun-moon-rising', title: 'Sun, Moon and rising', sub: 'Your Big Three, said first', disc: { color: DISC.SUN, icon: 'sun' } },
   // Only /calculators shows this door (audit 12/1: /embed was in the sitemap with no link to it).

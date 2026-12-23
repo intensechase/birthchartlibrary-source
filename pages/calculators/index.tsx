@@ -11,7 +11,7 @@ function ToolsHub() {
       head={
         <Head>
           <title>Free Astrology Calculators | Birth Chart Library</title>
-          <meta name="description" content="Free astrology calculators: your full birth chart with your Sun, Moon and rising signs first, two charts compared, and your Chinese zodiac animal. No account needed." />
+          <meta name="description" content="Free astrology calculators: your full birth chart with your Sun, Moon and rising signs first, two charts compared, your Saturn return dates, and your Chinese zodiac animal. No account needed." />
           <link rel="canonical" href="https://birthchartlibrary.com/calculators" key="canonical" />
         </Head>
       }
@@ -20,7 +20,7 @@ function ToolsHub() {
       submitText="See the chart"
       saveRef="calc-hub"
       focus="big3"
-      after={<ToolDoors title="Other tools" only={['/calculators/synastry', '/calculators/chinese-zodiac', '/love/celebrity-couples', '/embed']} />}
+      after={<ToolDoors title="Other tools" only={['/calculators/synastry', '/calculators/saturn-return', '/calculators/chinese-zodiac', '/love/celebrity-couples', '/embed']} />}
     />
   )
 }

@@ -100,9 +100,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   lines.push('')
   lines.push(`- [Reading Room](${baseUrl}/reading-room): Curated reading list — books and resources for further astrology study.`)
   lines.push(`- [Calculators](${baseUrl}/calculators): Standalone calculators (Rising sign, Sun-Moon-Rising, Chinese zodiac).`)
+  lines.push(`- [Saturn return calculator](${baseUrl}/calculators/saturn-return): Exact first, second and third Saturn return dates from a birth date, and a table by birth year (1935 to 2015).`)
   lines.push(`- [Born today](${baseUrl}/born-today): Celebrities born on today's date.`)
   lines.push(`- [Love & couples](${baseUrl}/love): Astrology compatibility content + celebrity couples.`)
-  lines.push(`- [Embed widgets](${baseUrl}/embed): Embeddable birth-chart widget for publishers.`)
+  lines.push(`- [Embed widgets](${baseUrl}/embed): Embeddable birth chart and Saturn return widgets for publishers.`)
   lines.push(`- [RSS feed](${baseUrl}/feed.xml): Article RSS.`)
 
   const body = lines.join('\n')

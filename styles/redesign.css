@@ -1434,3 +1434,121 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .aw-jump button:hover { border-color: var(--link); }
 .rdp .aw-jump button[aria-pressed="true"] { background: var(--linkhi); border-color: var(--linkhi); color: var(--dark); }
 .rdp .aw-jump button[aria-pressed="true"] small { color: inherit; }
+
+/* Saturn return calculator (components/redesign/SaturnReturn.tsx, 12/22): page and widget */
+.rdp .srout { scroll-margin-top: 72px; }
+.rdp .sr h2 { font-size: clamp(24px, 6vw, 30px); line-height: 1.15; }
+.rdp .sr h3 { margin: 26px 0 6px; font-size: 18px; }
+.rdp .sr p { font-size: 17px; line-height: 1.6; color: var(--ink); }
+.rdp .sr p + p { margin-top: 12px; }
+.rdp .sr .srlead, .rdp .srembed .srlead { margin-top: 8px; }
+.rdp .sr .srsign { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; font-size: 16px; }
+.rdp .sr .srsign > span:last-child { margin-left: 6px; }
+.rdp .sr .srsign b { color: var(--fg); }
+.rdp .sr .tlink, .rdp .lsec a.tlink { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.rdp .srpick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.rdp .srpick button { display: flex; flex-direction: column; align-items: center; min-height: 72px; padding: 8px 4px; border-radius: 14px; border: 1px solid var(--rule); background: var(--night); }
+.rdp .srpick button:hover { border-color: var(--link); }
+.rdp .srpick b { font-size: 16px; font-weight: 600; }
+.rdp .srpick small { font-size: 14px; line-height: 1.35; color: var(--sub); }
+.rdp .srpick button[aria-pressed="true"] { background: var(--linkhi); border-color: var(--linkhi); color: var(--dark); }
+.rdp .srpick button[aria-pressed="true"] small { color: inherit; }
+.rdp .srdates { list-style: none; margin: 0; padding: 0; counter-reset: sr; }
+.rdp .srdates li { counter-increment: sr; display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--rule); }
+.rdp .srdates li::before { content: counter(sr); grid-row: span 2; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--linkhi); color: var(--dark); font-size: 14px; font-weight: 700; }
+.rdp .srdates b { font-size: 18px; font-weight: 650; color: var(--fg); }
+.rdp .srdates small { font-size: 14px; color: var(--sub); }
+.rdp .sr .srnote { margin-top: 10px; font-size: 14px; color: var(--sub); }
+.rdp .srp { margin: 18px 0 0; }
+.rdp .srp svg { display: block; width: 100%; height: auto; }
+.rdp .srp figcaption { margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--sub); }
+.srp-grid { stroke: var(--rule); stroke-width: 1; }
+.srp-home { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.srp-now { stroke: var(--fg); stroke-width: 1.5; }
+.srp-line { fill: none; stroke: var(--link); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.srp-dot { fill: var(--linkhi); stroke: var(--panel); stroke-width: 2; }
+.srp-n { fill: var(--dark); font-size: 11.5px; font-weight: 700; }
+.srp-t { fill: var(--sub); font-size: 12px; }
+.srp-t.strong { fill: var(--fg); font-weight: 600; }
+.rdp .srgo { margin-top: 26px; padding: 16px; border-radius: 16px; background: var(--panel2); }
+.rdp .srgo h3 { margin-top: 0; }
+.rdp .srgo .btn { margin-top: 14px; }
+.rdp .srnow { list-style: none; margin: 12px 0; padding: 0; }
+.rdp .srnow li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 16px; }
+.rdp .srnow b { color: var(--fg); font-weight: 600; } .rdp .srnow span { color: var(--ink); }
+.rdp .srtable { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+.rdp .srtable th, .rdp .srtable td { padding: 9px 8px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); color: var(--ink); }
+.rdp .srtable thead th { font-weight: 600; color: var(--sub); }
+.rdp .srtable tbody th { font-weight: 650; color: var(--fg); scroll-margin-top: 80px; }
+.rdp .srtable tr:target > * { background: var(--panel2); }
+.rdp .tshare { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); }
+.rdp .tshare > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rdp .tshare b { font-size: 16px; font-weight: 600; color: var(--fg); }
+.rdp .tshare .btn { min-height: 44px; }
+.rdp .tshare p, .rdp .tshare pre { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rdp.srembed { min-height: 100vh; padding: 20px; }
+.rdp.srembed h1 { font-size: 24px; line-height: 1.2; }
+.rdp.srembed .sr { padding: 0; margin-top: 12px; border: 0; background: none; }
+.rdp.srembed .mform { margin-top: 16px; }
+.rdp.srembed .srlead { margin-top: 8px; color: var(--ink); }
+.rdp.srembed > .btn { width: 100%; margin-top: 20px; }
+.rdp .srback { display: block; width: 100%; min-height: 44px; margin-top: 6px; color: var(--sub); font-size: 15px; }
+.rdp .srby { margin-top: 14px; text-align: center; font-size: 13px; color: var(--sub); } .rdp .srby a { text-decoration: underline; text-underline-offset: 3px; }
+.rdp.srembed.light {
+  --rd-sky: 255 255 255; --rd-base: 255 255 255; --rd-panel: 255 255 255; --rd-panel2: 244 245 250;
+  --rd-rule: 205 209 224; --rd-dark: 255 255 255;
+  --rd-fg: 18 22 46; --rd-ink: 28 32 58; --rd-sub: 78 85 115; --rd-link: 52 62 160; --rd-linkhi: 52 62 160;
+  color-scheme: light;
+}
+.rdp.srembed.light input { color-scheme: light; }
+.rdp.srembed.light .disc { --dark: rgb(18 22 46); color: rgb(18 22 46); }
+
+/* Saturn return calculator, colors (12/22). --c is the element color of the reader's Saturn sign. */
+.rdp .srw { display: block; width: 100%; max-width: 340px; margin: 0 auto; }
+.srw-big { fill: #EEF0FA; font-family: var(--font-heading), sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.srw-small { fill: #A3AACB; font-size: 14px; }
+.srw-arc { stroke-dasharray: 1; animation: srw-go 1.4s ease-out both; }
+@keyframes srw-go { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .srw-arc { animation: none; } }
+.rdp .srhero { display: grid; gap: 28px; }
+.rdp .srhero > div { min-width: 0; }
+.rdp .srhero .sub { margin-top: 10px; font-size: 16px; font-weight: 400; color: var(--sub); }
+@media (max-width: 899px) { .rdp .srhero > .srw { max-width: 280px; } }
+@media (min-width: 900px) {
+  .rdp .mine.srpage { max-width: 940px; }
+  .rdp .srpage > :not(.srhero) { max-width: 640px; margin-left: auto; margin-right: auto; }
+  .rdp .srhero:has(> .srw) { grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: center; }
+  .rdp .srhero > .srw { max-width: 380px; }
+  .rdp .srhero:not(:has(> .srw)) > div { width: 100%; max-width: 640px; margin: 0 auto; }
+}
+.rdp .sr.sr { --cl: var(--c); border-color: color-mix(in srgb, var(--c) 45%, var(--rule)); }
+.rdp .srwheel { margin-top: 20px; }
+.rdp .srwheel .srw { max-width: 300px; }
+.rdp .sr .srwheel p { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--sub); text-align: center; }
+.rdp .sr .srpick button[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #141833; }
+.rdp .sr .srdates li::before { background: var(--c); color: #141833; }
+.rdp .sr .srp-line { stroke: #C2AE93; }
+.rdp .sr .srp-home { stroke: var(--cl); }
+.rdp .sr .srp-dot { fill: var(--c); } .rdp .sr .srp-n { fill: #141833; }
+.srp-band { fill: var(--c); opacity: .13; }
+.rdp .srtext { margin-top: 26px; padding: 18px; border-radius: 16px; background: color-mix(in srgb, #C2AE93 13%, var(--night)); border: 1px solid color-mix(in srgb, #C2AE93 34%, var(--rule)); }
+.rdp .srtext.tint { margin-top: 12px; background: color-mix(in srgb, var(--c) 13%, var(--night)); border-color: color-mix(in srgb, var(--c) 34%, var(--rule)); }
+.rdp .sr .srtext h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.rdp .ans.sr .disc { font-size: 14px !important; }
+.rdp .lsec.srnowbox { margin-top: 40px; padding: 20px; border-radius: 20px; border: 1px solid var(--rule); background: var(--panel); }
+.rdp .srnowbox h2 { display: flex; align-items: center; gap: 6px; }
+.rdp .srnowbox h2 .disc:nth-child(2) { margin-right: 6px; }
+.rdp .srnowbox .srnow { display: grid; gap: 8px; margin: 14px 0; }
+.rdp .srnowbox .srnow li { flex-direction: column; align-items: flex-start; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--night); }
+.rdp .srnowbox .srnow b { color: var(--c); }
+@media (min-width: 640px) { .rdp .srnowbox .srnow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rdp .srcoins { display: flex; gap: 4px; }
+.rdp .fold .srcoins .disc { box-shadow: none; }
+.rdp .srsg { display: flex; align-items: center; gap: 6px; } .rdp .srsg + .srsg { margin-top: 4px; }
+.rdp.srembed .sr.sr { background: none; }
+.rdp.srembed.light .sr { --cl: color-mix(in srgb, var(--c) 60%, black); }
+.rdp.srembed.light .sr .srp-line { stroke: #7D6A4E; }
+.rdp.srembed.light .srp-band { opacity: .22; }
+.rdp .srcal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 14px; }
+.rdp .srcal .tlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
+.rdp .srtext.house { margin-top: 12px; background: color-mix(in srgb, var(--h) 13%, var(--night)); border-color: color-mix(in srgb, var(--h) 34%, var(--rule)); }

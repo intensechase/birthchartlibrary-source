@@ -22,6 +22,7 @@ export default function PracticeTiming() {
       </Head>
       <LessonPage title="Practice: timing" lead={<p>Back to the chart from <Link href="/learn/read-a-chart">Read a chart with me</Link>. <Link href={H}>Tom Hanks</Link> was born July 9, 1956, with Saturn at 26°31′ Scorpio and the Sun at 17°29′ Cancer. Work these out with a pencil before you open the answers.</p>}
         links={[
+          { href: '/calculators/saturn-return', title: 'Saturn return calculator', sub: 'Now find your own dates' },
           { href: '/blog/saturn-return-explained', title: 'The Saturn return', sub: 'The full cycle' },
           { href: '/blog/progressed-chart-explained', title: 'Progressions', sub: 'A day for a year' },
           { href: '/start#path', title: 'Back to the path', sub: 'You finished the last level' },

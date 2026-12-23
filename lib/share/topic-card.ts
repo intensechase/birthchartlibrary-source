@@ -101,6 +101,8 @@ export function topicCard(key: string, n?: string | null): TopicCard | null {
       return { label: 'Birth Chart Library', title: 'Astrology Glossary', subtitle: num ? `${num} Terms Defined` : 'Every term in plain words', discs: [STAR] }
     case 'birth-chart':
       return { label: 'Birth Chart Library', title: 'Your Birth Chart', subtitle: 'Free, read plainly', discs: [planetDisc('SUN'), planetDisc('MOON'), planetDisc('RISING')] }
+    case 'saturn-return':
+      return { label: 'Free calculator', title: 'Saturn Return Calculator', subtitle: 'Your exact dates, from your birth date', discs: [planetDisc('SATURN')] }
     case 'born-on': {
       // "born-on/march-21": the date and its usual Sun sign; a cusp day shows both signs.
       const d = parseMonthDay(rest)
