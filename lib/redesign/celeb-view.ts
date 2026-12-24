@@ -127,9 +127,9 @@ const possessive = (name: string) => (name.endsWith('s') ? name + '’' : name +
 // The house topics as a phrase: "money, values, and belongings".
 // What a house covers, said plainly after "the house of" in card prose (12/20: was the HOUSE_KEYS label list, which read
 // as a stock list on every card and put "health" and "endings" into readings). HOUSE_KEYS stays as the short label.
-const HOUSE_PHRASE = ['', 'the self and first impressions', 'money and what you value', 'talk, siblings and the neighborhood',
-  'home and roots', 'fun, romance and the things you make', 'daily work and routines', 'partners and one-on-one ties',
-  'shared money and trust', 'travel, belief and big ideas', 'career and reputation', 'friends, groups and hopes',
+const HOUSE_PHRASE = ['', 'the self and first impressions', 'money, belongings, and self-worth', 'talk, siblings, and the neighborhood',
+  'home and roots', 'fun, romance, and making things', 'daily work and routines', 'partners and one-on-one ties',
+  'shared money and trust', 'travel, belief, and big ideas', 'career and reputation', 'friends, groups, and hopes',
   'solitude and what stays private']
 const topics = (h: number) => HOUSE_PHRASE[h]
 // The element articles (blog, refreshed 12/7) behind each element card's "The X signs" section (owner 12/20).
