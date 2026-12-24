@@ -2,6 +2,7 @@
 // docs/redesign/2026-11-20-reading-spec.md; layout approved from the 11/20 model).
 // Written entries come from the database (lib/content/you.ts); the planet text is the site's own sign and
 // house text. Anything without writing shows only its facts, never a template.
+import { useCombined } from '@/lib/content/voice'
 import { either, type CelebView, type VBody, type VDisc } from '@/lib/redesign/celeb-view'
 import { natalOrb } from '@/lib/interpretations/aspects'
 import { BODY_NAME, BODY_ORDER, DISC, ELEMENT_OF, SIGN_NAMES, TEN, bodySlug, ordinal } from '@/lib/redesign/astro'
@@ -145,7 +146,7 @@ export function buildReading(v: CelebView, birth: { date: string; time: string |
     // "you" versions written for the reading win; the shared third person library is the fallback
     const signTextOf = (sign: string) => YOU_IN_SIGN[`${id}_${sign}`] ?? find(`${BODY_NAME[id]} in ${sign}`)
     // A sign + house combo replaces the house text, as on the planet card (owner 12/15: "replace").
-    const houseText = b.house ? (YOU_COMBO[`${id}_${b.sign}_H${b.house}`] ?? YOU_IN_HOUSE[`${id}_H${b.house}`] ?? find(`${BODY_NAME[id]} in the ${ordinal(b.house)} house`)) : ''
+    const houseText = b.house ? ((useCombined(id, b.sign, b.house) ? YOU_COMBO[`${id}_${b.sign}_H${b.house}`] : undefined) ?? YOU_IN_HOUSE[`${id}_H${b.house}`] ?? find(`${BODY_NAME[id]} in the ${ordinal(b.house)} house`)) : ''
     const generational = SLOW.has(id)
     const alts = b.alt && !generational ? bothSigns(b).map(sign => ({ sign, paras: parasOf(signTextOf(sign)) })).filter(a => a.paras.length) : undefined
     const paras = [...(generational || alts ? [] : [signTextOf(b.sign)]), houseText].flatMap(parasOf)

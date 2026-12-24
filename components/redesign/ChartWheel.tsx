@@ -1,9 +1,10 @@
-import { useId, useMemo, useState, useEffect, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, useEffect, type KeyboardEvent } from 'react'
 import Icon from '@/components/Icon'
 import type { IconName } from '@/lib/icons/paths'
 import type { VAspect, VBody } from '@/lib/redesign/celeb-view'
-import { BODY_NAME, BODY_ICON, ELEMENT_OF, SIGN_NAMES, ordinal, bodySlug } from '@/lib/redesign/astro'
+import { BODY_NAME, BODY_ICON, DISC, ELEMENT_OF, SIGN_NAMES, ordinal, bodySlug } from '@/lib/redesign/astro'
 import { useCards } from './cards'
+import { Disc } from './Disc'
 import { wheelAngle, spread, orbLimit, HARD, extraPoints, degMin } from '@/lib/redesign/wheel-layout'
 import { track } from '@/lib/track'
 
@@ -21,9 +22,10 @@ const GAP = 10 // degrees between neighboring planet marks (room for a degree la
 const f = (v: number) => Math.round(v * 10) / 10
 const pt = (a: number, r: number): [number, number] => [f(C + r * Math.cos((a * Math.PI) / 180)), f(C - r * Math.sin((a * Math.PI) / 180))]
 const MORE_KEY = 'bcl-wheel-more'
-const EXTRA_NAME: Record<string, string> = { SOUTH_NODE: 'South Node', FORTUNE: 'Part of Fortune', LILITH: 'Lilith' }
+const EXTRA_NAME: Record<string, string> = { SOUTH_NODE: 'South Node', FORTUNE: 'Part of Fortune', LILITH: 'Lilith', MIDHEAVEN: 'Midheaven' }
 const nameOf = (id: string) => BODY_NAME[id] ?? EXTRA_NAME[id] ?? id
 const oxford = (a: string[]) => (a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and ')) // STYLE 1
+const BIG = 3 // Sun, Moon, and Rising lead the row on the full-size sheet, with their names
 const NO_RETRO = new Set(['NORTH_NODE', 'SOUTH_NODE', 'LILITH', 'FORTUNE'])
 
 function sector(a0: number, a1: number, r0: number, r1: number) {
@@ -55,21 +57,40 @@ export interface ChartWheelProps {
   cusps: number[] // index 1 to 12
   system: string // "Placidus houses", "Whole Sign houses"
   lilith?: number | null
-  /** The chart sheet covers the page's reading cards: it closes itself before one opens. */
-  beforeCard?: () => void
+  /** The full-size sheet: readings open under the wheel instead of in the page's cards (owner 12/24). */
+  inline?: boolean
   /** The reader's own chart with a Kite: a "Kite" button lights its six lines (owner 12/13). */
   kite?: { corners: string[]; tip: string } | null
 }
 
-export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, beforeCard, kite }: ChartWheelProps) {
+export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, lilith, inline, kite }: ChartWheelProps) {
   const [more, setMore] = useState(false)
-  const [focus, setFocus] = useState<string | null>(null)
+  const [focus, setFocus] = useState<string | null>(inline ? 'SUN' : null)
+  const [quiet, setQuiet] = useState(!!inline) // full-size sheet: a reading is open but every line still shows (how it opens, and prints)
   const [kiteOn, setKiteOn] = useState(false) // the Kite shown alone; a tapped planet replaces it
   const [hot, setHot] = useState<string | null>(null) // an aspect button under the pointer or keyboard: its line lights up (owner 12/13)
+  const [openAsp, setOpenAsp] = useState<string | null>(null) // inline: the one aspect whose reading is open
+  const strip = useRef<HTMLDivElement>(null)
+  const title = useRef<HTMLParagraphElement>(null)
   const uid = useId() // the page and the chart sheet can both draw a wheel: ids must not clash
   const cards = useCards()
   // Tap a planet: its lines stay, and a strip under the wheel links to its reading and its aspects' readings (owner 12/13).
-  const read = (key: string) => { track('wheel_card'); beforeCard?.(); cards.open(key) }
+  const read = (key: string) => { track('wheel_card'); cards.open(key) }
+  const toggleAsp = (key: string) => { if (openAsp !== key) track('wheel_card'); setQuiet(false); setOpenAsp(openAsp === key ? null : key) }
+  const smooth = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
+  const toWheel = () => strip.current?.closest('.csheet')?.scrollTo({ top: 0, behavior: smooth() })
+  // A new reading starts at its top: down to it when the wheel fills the screen, back up when the last one was long.
+  // Not on opening, when the reader hasn't chosen anything yet.
+  const seen = useRef(false)
+  useEffect(() => {
+    if (!inline) return
+    if (!seen.current) { if (focus === 'SUN' && quiet && !kiteOn) return; seen.current = true }
+    const el = strip.current, box = el?.closest('.csheet')
+    if (!el || !box) return
+    const top = el.getBoundingClientRect().top, low = window.innerHeight * 0.55
+    if (top > low) box.scrollBy({ top: top - low, behavior: smooth() })
+    else if (top < 0) box.scrollBy({ top: top - 12, behavior: 'auto' })
+  }, [inline, focus, kiteOn]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { try { setMore(localStorage.getItem(MORE_KEY) === '1') } catch { /* private mode */ } }, [])
   const toggleMore = () => {
     const v = !more
@@ -95,14 +116,31 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
   const canRead = (id: string) => cards.has(bodySlug(id))
-  const pick = (id: string) => { if (hasLines(id) || canRead(id)) { setHot(null); setKiteOn(false); setFocus(focus === id ? null : id) } }
+  // The reading order on the full-size sheet: Sun, Moon, Rising, then the rest, with the Midheaven last.
+  const stops = !inline ? [] : ['SUN', 'MOON', 'RISING', ...bodies.map(b => b.id).filter(id => id !== 'SUN' && id !== 'MOON'), 'MIDHEAVEN'].filter(canRead)
+    .map(id => ({ id, name: nameOf(id), title: cards.title(bodySlug(id)) }))
+  const goTo = (id: string, move?: boolean) => {
+    if (focus !== id) track('wheel_card')
+    setHot(null); setOpenAsp(null); setKiteOn(false); setQuiet(false); setFocus(id)
+    if (move) title.current?.focus({ preventScroll: true }) // the Next button stays put under the new text: move on with the reader
+  }
+  const pick = (id: string) => {
+    if (!hasLines(id) && !canRead(id)) return
+    if (inline) { if (focus === id && !quiet && !kiteOn) { setQuiet(true); setOpenAsp(null) } else goTo(id); return }
+    setHot(null); setKiteOn(false); setFocus(focus === id ? null : id)
+  }
   // The Kite's six lines: three trines between the corners, the tip's opposition and its two sextiles.
   const kiteIds = kite ? [...kite.corners, kite.tip] : []
   const inKite = (a: string, b: string) => !!kite && kiteIds.includes(a) && kiteIds.includes(b)
   const showKite = kiteOn && !!kite
-  const toggleKite = () => { const v = !kiteOn; setKiteOn(v); setFocus(null); setHot(null); if (v) track('wheel_kite') }
+  const toggleKite = () => { const v = !kiteOn; setKiteOn(v); if (!inline) setFocus(null); setOpenAsp(null); setHot(null); if (v) track('wheel_kite') }
   const kiteLine = kite ? `${oxford(kite.corners.map(nameOf))} make the Grand Trine; ${nameOf(kite.tip)} is the tip` : ''
   const onKey = (id: string) => (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(id) } }
+
+  // The line to light: the aspect under the pointer, else the open one (a conjunction has no line).
+  const litKey = [hot, openAsp].find(k => k && lines.some(l => l.key === k)) ?? null
+
+  const coin = (id: string, size: number) => (BODY_ICON[id] ? <Disc disc={{ color: DISC[id] ?? '#C3CBFF', icon: BODY_ICON[id] as IconName }} size={size} /> : id === 'MIDHEAVEN' ? <Disc disc={{ color: '#C3CBFF', text: 'MC' }} size={size} /> : null)
 
   const ticks: string[] = []
   for (let d = 0; d < 360; d++) {
@@ -111,7 +149,10 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
     ticks.push(`M${x0} ${y0}L${x1} ${y1}`)
   }
   const angles: [string, number][] = [['AC', asc], ['DC', asc + 180], ['MC', mc], ['IC', mc + 180]]
-  const focusPt = focus ? points.find(p => p.id === focus) ?? null : null
+  const angleOf: Record<string, number> = { RISING: asc, MIDHEAVEN: mc }
+  const focusPt = !focus ? null : focus in angleOf ? { id: focus, lon: angleOf[focus], house: null as number | null } : points.find(p => p.id === focus) ?? null
+  // What the wheel lights up: nothing while every line shows; Rising and the Midheaven light their own axis instead.
+  const beam = focus && !quiet && !(focus in angleOf) ? focus : null
   // Its aspects as the page lists them (conjunctions too, which have no line), closest first.
   const focusAsp = focus ? aspects.filter(x => x.a === focus || x.b === focus).sort((m, n) => m.orb - n.orb) : []
   const desc = [
@@ -122,9 +163,8 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
     }),
   ].join(' ')
 
-  return (
-    <div className="wheel">
-      {/* role group, not img: the planets inside are buttons, and a screen reader skips everything inside an img (a11y check 12/13) */}
+  // role group, not img: the planets inside are buttons, and a screen reader skips everything inside an img (a11y check 12/13)
+  const svg = (
       <svg viewBox={`${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`} role="group" aria-labelledby={`${uid}t`} aria-describedby={`${uid}d`}>
         <title id={`${uid}t`}>{`Chart wheel, ${system}`}</title>
         <desc id={`${uid}d`}>{desc}</desc>
@@ -159,7 +199,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         {angles.map(([label, lon]) => {
           const a = wheelAngle(lon, asc), [x0, y0] = pt(a, R_ASP), [x1, y1] = pt(a, R_OUT + 5), [tx, ty] = pt(a, R_OUT + 13)
           return (
-            <g key={label}>
+            <g key={label} className={(label === 'AC' && focus === 'RISING') || (label === 'MC' && focus === 'MIDHEAVEN') ? 'axis on' : undefined}>
               <path d={`M${x0} ${y0}L${x1} ${y1}`} className="angle" />
               <text x={tx} y={ty} className="alabel" textAnchor="middle" dominantBaseline="central">{label}</text>
             </g>
@@ -168,9 +208,9 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         {/* aspect lines, drawn at the true degrees */}
         <g className="asplines">
           {lines.map(l => {
-            const mine = showKite ? inKite(l.a, l.b) : !!focus && (l.a === focus || l.b === focus)
-            const lit = hot === l.key
-            const opacity = lit ? 1 : hot ? (mine ? 0.25 : 0.06) : mine ? 1 : focus || showKite ? 0.06 : l.strength
+            const mine = showKite ? inKite(l.a, l.b) : !!beam && (l.a === beam || l.b === beam)
+            const lit = litKey === l.key
+            const opacity = lit ? 1 : litKey ? (mine ? 0.25 : 0.06) : mine ? 1 : beam || showKite ? 0.06 : l.strength
             return <line key={l.key} x1={l.p[0]} y1={l.p[1]} x2={l.q[0]} y2={l.q[1]} className={`${l.hard ? 'hard' : 'soft'}${mine ? ' mine' : ''}${lit ? ' hot' : ''}`} style={{ opacity }} />
           })}
         </g>
@@ -180,7 +220,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           const [g0, g1] = pt(p.shown, R_GLYPH), [d0, d1] = pt(p.shown, R_DEG)
           const [t0, t1] = pt(p.a, R_IN), [t2, t3] = pt(p.a, R_IN - 6), [c0, c1] = pt(p.shown, R_GLYPH + 10)
           const live = hasLines(p.id) || canRead(p.id)
-          const dim = showKite ? !kiteIds.includes(p.id) : focus && focus !== p.id && !lines.some(l => (l.a === focus && l.b === p.id) || (l.b === focus && l.a === p.id))
+          const dim = showKite ? !kiteIds.includes(p.id) : beam && beam !== p.id && !lines.some(l => (l.a === beam && l.b === p.id) || (l.b === beam && l.a === p.id))
           return (
             <g key={p.id} className={`pl${focus === p.id ? ' on' : ''}${dim ? ' dim' : ''}${p.id in EXTRA_NAME ? ' extra' : ''}`}
               {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show its aspects and reading`, onClick: () => pick(p.id), onKeyDown: onKey(p.id) } : {})}>
@@ -193,11 +233,111 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
         })}
         <text x={8} y={S - 8} className="corner">{system}</text>
         <text x={S - 8} y={S - 8} className="corner" textAnchor="end">birthchartlibrary.com</text>
-      </svg>
+    </svg>
+  )
+
+  const signAt = (lon: number) => SIGN_NAMES[Math.floor((((lon % 360) + 360) % 360) / 30)]
+  const note = (
+    <p className="wheelnote">
+      AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider.{inline ? null : <span className="tapnote"> Tap a planet to see its aspects and read about it.</span>}
+    </p>
+  )
+  const toggles = (
+    <>
+      <button type="button" className="toggle" aria-pressed={more} onClick={toggleMore}>
+        More points <span className="knob" aria-hidden="true" />
+      </button>
+      {kite ? (
+        <button type="button" className="toggle" aria-pressed={showKite} onClick={toggleKite}>
+          Kite <span className="knob" aria-hidden="true" />
+        </button>
+      ) : null}
+    </>
+  )
+  // Paper copy of what's highlighted (owner 12/13). Hidden on screen and from screen readers, which already have it.
+  const paper = showKite ? <p className="wprint" aria-hidden="true">Showing the Kite: {kiteLine}.</p>
+    : focusPt && !quiet ? (
+      <p className="wprint" aria-hidden="true">
+        Showing {nameOf(focusPt.id)} in {signAt(focusPt.lon)}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}{focusAsp.length ? `, and its aspects: ${focusAsp.map(x => `${nameOf(x.a)} ${x.type} ${nameOf(x.b)}`).join(', ')}.` : '.'}
+      </p>
+    ) : null
+
+  // THE FULL-SIZE SHEET (owner 12/24): the chart read in order. It opens on the Sun, each reading leads to the next, the
+  // wheel stays beside the reading on a computer, and on a phone the planet's name stays at the top with a way back up.
+  if (inline) {
+    const at = stops.findIndex(s => s.id === focus)
+    const next = at >= 0 ? stops[at + 1] : undefined, prev = at > 0 ? stops[at - 1] : undefined
+    const slug = focus ? bodySlug(focus) : ''
+    const notes = focus ? cards.reading(slug, 'notes') : null
+    return (
+      <div className={`wheel wread2${quiet ? ' quiet' : ''}`}>
+        <div className="wpic">{svg}<div className="wfoot">{paper}{note}{toggles}</div></div>
+        {showKite ? (
+          <div className="wpick wfull" ref={strip}>
+            <p><b>Your Kite</b>: {kiteLine}</p>
+            {cards.has('kite') ? <div className="wread">{cards.reading('kite')}</div> : null}
+            <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setKiteOn(false)}>Show all lines</button></p>
+          </div>
+        ) : focusPt ? (
+          <div className="wpick wfull" ref={strip}>
+            <nav className="wstops" aria-label="Choose what to read">
+              {stops.map((s, i) => (
+                <button key={s.id} type="button" className={i < BIG ? 'big' : undefined} title={i < BIG ? undefined : s.name} aria-label={s.title} aria-current={s.id === focus ? 'true' : undefined} onClick={() => goTo(s.id)}>
+                  {coin(s.id, 30)}{i < BIG ? s.name : null}
+                </button>
+              ))}
+            </nav>
+            <div className={`whead el-${ELEMENT_OF[signAt(focusPt.lon)]}`}>
+              {coin(focusPt.id, 44)}
+              <p ref={title} tabIndex={-1} aria-live="polite"><b>{nameOf(focusPt.id)}</b> in {signAt(focusPt.lon)}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}</p>
+              <button type="button" className="tlink wback" onClick={toWheel}>Back to wheel</button>
+            </div>
+            {canRead(focusPt.id) ? <div className="wread">{cards.reading(slug, 'main')}</div> : null}
+            {focusAsp.length ? (
+              <>
+                <h3 className="wasphead">{focusPt.id === 'SUN' || focusPt.id === 'MOON' ? 'The ' : ''}{nameOf(focusPt.id)}&rsquo;s aspects <span>{focusAsp.length > 1 ? 'Closest first. Tap one to read it' : 'Tap it to read it'}</span></h3>
+                <ul aria-label={`${nameOf(focusPt.id)}'s aspects`}>
+                  {focusAsp.map((x, i) => {
+                    const kind = HARD.has(x.type) ? 'hard' : 'soft', open = openAsp === x.key
+                    const label = <><Icon name={x.type as IconName} size={16} />{nameOf(x.a)} {x.type} {nameOf(x.b)}{i === 0 && focusAsp.length > 1 ? <span className="wtop">Strongest</span> : null}</>
+                    return (
+                      <li key={x.key} className={open ? 'open' : undefined}>
+                        {cards.has(x.key)
+                          ? <button type="button" className={`wasp ${kind}`} aria-expanded={open} onClick={() => toggleAsp(x.key)}
+                            onMouseEnter={() => setHot(x.key)} onMouseLeave={() => setHot(null)} onFocus={() => setHot(x.key)} onBlur={() => setHot(null)}>{label}</button>
+                          : <span className="wasp">{label}</span>}
+                        {open ? (
+                          <div className={`wread waspread ${kind}`}>
+                            <p className="wpair" aria-hidden="true">{coin(x.a, 40)}<Icon name={x.type as IconName} size={22} />{coin(x.b, 40)}</p>
+                            {cards.reading(x.key)}
+                          </div>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
+            ) : null}
+            {notes ? <div className="wread wnotes">{notes}</div> : null}
+            <div className="wnext">
+              {next ? <button type="button" className="wgo" onClick={() => goTo(next.id, true)}>Next: {next.title}</button>
+                : at >= 0 ? <button type="button" className="wgo" onClick={() => goTo(stops[0].id, true)}>Back to the start: {stops[0].title}</button> : null}
+              {prev ? <button type="button" className="tlink" onClick={() => goTo(prev.id, true)}>Previous: {prev.title}</button> : null}
+              {quiet ? null : <button type="button" className="tlink" onClick={() => { setQuiet(true); setOpenAsp(null) }}>Show all lines</button>}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    )
+  }
+
+  return (
+    <div className="wheel">
+      {svg}
       {focusPt ? (
         <div className="wpick" aria-live="polite">
           <p>
-            <b>{nameOf(focusPt.id)}</b> in {SIGN_NAMES[Math.floor((((focusPt.lon % 360) + 360) % 360) / 30)]}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}
+            <b>{nameOf(focusPt.id)}</b> in {signAt(focusPt.lon)}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}
             {canRead(focusPt.id) ? <> · <button type="button" className="tlink" onClick={() => read(bodySlug(focusPt.id))}>Read about it</button></> : null}
           </p>
           {focusAsp.length ? (
@@ -222,26 +362,9 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           <p className="wpickfoot"><button type="button" className="tlink" onClick={() => setKiteOn(false)}>Show all lines</button></p>
         </div>
       ) : null}
-      {showKite ? <p className="wprint" aria-hidden="true">Showing the Kite: {kiteLine}.</p> : null}
-      {focusPt ? (
-        // Paper copy of the strip (owner 12/13: print what's highlighted). Hidden on screen and from screen readers,
-        // which already have the strip above.
-        <p className="wprint" aria-hidden="true">
-          Showing {nameOf(focusPt.id)} in {SIGN_NAMES[Math.floor((((focusPt.lon % 360) + 360) % 360) / 30)]}{focusPt.house ? `, ${ordinal(focusPt.house)} house` : ''}{focusAsp.length ? `, and its aspects: ${focusAsp.map(x => `${nameOf(x.a)} ${x.type} ${nameOf(x.b)}`).join(', ')}.` : '.'}
-        </p>
-      ) : showKite ? null : (
-        <p className="wheelnote">
-          AC is the rising sign and MC the Midheaven; DC and IC sit opposite them. Red dashed lines are squares and oppositions; blue lines are trines and sextiles. Fainter lines are wider.<span className="tapnote"> Tap a planet to see its aspects and read about it.</span>
-        </p>
-      )}
-      <button type="button" className="toggle" aria-pressed={more} onClick={toggleMore}>
-        More points <span className="knob" aria-hidden="true" />
-      </button>
-      {kite ? (
-        <button type="button" className="toggle" aria-pressed={showKite} onClick={toggleKite}>
-          Kite <span className="knob" aria-hidden="true" />
-        </button>
-      ) : null}
+      {paper}
+      {focusPt || showKite ? null : note}
+      {toggles}
     </div>
   )
 }

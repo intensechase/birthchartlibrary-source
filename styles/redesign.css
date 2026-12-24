@@ -144,7 +144,7 @@
 .rdp .wheelbox > summary::after { content: ''; flex-shrink: 0; width: 7px; height: 7px; margin-right: 6px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: translateY(-2px) rotate(45deg); }
 .rdp .wheelbox[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .rdp .wheel { text-align: center; }
-.rdp .wheel > svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.rdp .wheel > svg, .rdp .wpic > svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .rdp .wheel .band { fill: currentColor; opacity: .1; }
 .rdp .wheel .rule { fill: none; stroke: var(--rule); stroke-width: .8; }
 .rdp .wheel .tick { stroke: var(--sub); stroke-width: .6; }
@@ -181,6 +181,27 @@
 .rdp .wpick .wasp.hard { border-left: 3px solid #e2685d; }
 .rdp .wpick .wasp.soft { border-left: 3px solid #5b8def; }
 .rdp .wpick .wpickfoot { font-size: 14px; color: var(--sub); }
+.rdp .wpick.wfull { max-width: 680px; margin-top: 16px; padding: 16px 18px; text-align: left; }
+.rdp .wpick .whead { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 2px solid currentColor; } /* the line takes the sign's element color */
+.rdp .wpick .whead p { color: var(--sub); outline: none; }
+.rdp .wpick .whead b { display: block; font-size: 22px; line-height: 1.2; color: var(--ink); }
+.rdp .wpick .wread { margin: 10px 0 14px; font-size: 16px; line-height: 1.6; color: var(--fg); overflow-wrap: anywhere; }
+.rdp .wpick .wread p { margin: 0 0 12px; }
+.rdp .wpick .wread h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; font-weight: 600; color: var(--ink); }
+.rdp .wpick .wread:not(.wnotes) > .wpart:first-child > p:first-child { font-size: 18px; line-height: 1.55; color: var(--ink); }
+.rdp .wpick .wpart + .wpart { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.rdp .wpick .wpart.note { padding: 12px 14px; border: 0; border-radius: 12px; background: var(--panel2); font-size: 14.5px; }
+.rdp .wpick .wpart.note h4 { margin-bottom: 4px; font-size: 14.5px; }
+.rdp .wpick .wpart.note p:last-child { margin: 0; }
+.rdp .wpick .waspread { margin: 8px 0 10px; padding: 14px 16px 4px; border-radius: 12px; background: var(--panel2); border-left: 3px solid #5b8def; }
+.rdp .wpick .waspread.hard { border-left-color: #e2685d; }
+.rdp .wpick .waspread .wpair { display: flex; align-items: center; gap: 10px; color: var(--sub); }
+.rdp .wpick .waspread h4 { font-size: 17px; }
+.rdp .wpick .wasphead { margin: 20px 0 8px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 18px; font-weight: 600; color: var(--ink); }
+.rdp .wpick .wasphead span { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--sub); }
+.rdp .wpick.wfull .wasp { gap: 8px; }
+.rdp .wpick li.open { flex-basis: 100%; }
+.rdp .wpick button.wasp[aria-expanded="true"] { background: var(--ink); color: var(--panel); }
 .rdp .wprint { display: none; } /* paper copy of the tap strip; shown only in print */
 .rdp .wheelfull { text-align: center; font-size: 14px; color: var(--sub); margin: 0 0 8px; }
 .rdp .wheelfull .tlink { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -197,11 +218,12 @@ body.sheet-open { overflow: hidden; }
 .rdp .hsys button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .rdp .hsys button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .rdp .hsys button:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
+@media (max-width: 640px) { .csheet .csbar { flex-wrap: wrap; } .csheet .csacts { flex-shrink: 1; justify-content: flex-start; } } /* Close ran off the edge on phones */
 .csheet .csbtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .csheet .csbtn:hover { border-color: var(--link); }
 .csheet .csbtn:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
 .csheet .csbody { display: grid; gap: 16px 32px; max-width: 1240px; margin: 0 auto; align-items: start; }
-.csheet .wheel > svg { max-width: min(100%, 880px, calc(100vh - 150px)); }
+.csheet .wpic > svg { max-width: min(100%, 880px, calc(100vh - 150px)); }
 .csheet .wheel .wheelnote { max-width: 640px; }
 .csheet .cstable { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .csheet .cstable caption { text-align: left; font-weight: 600; color: var(--ink); padding-bottom: 6px; }
@@ -209,7 +231,36 @@ body.sheet-open { overflow: hidden; }
 .csheet .cstable thead th { font-size: 12px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .04em; }
 .csheet .cstable tbody th { font-weight: 600; color: var(--ink); }
 .csheet .csr { text-decoration: none; color: var(--fire); font-weight: 700; }
-@media (min-width: 900px) { .csheet .csbody { grid-template-columns: minmax(0, 1fr) 320px; } .csheet .cstable { margin-top: 24px; } }
+.csheet .cstable { margin-top: 24px; }
+/* Reading on the full-size wheel (owner 12/24). Phone: wheel, reading, then the key and switches; the planet's name stays at the
+   top. Computer: the wheel stays put on the left while the reading scrolls beside it. Paper keeps the 12/13 layout. */
+@media screen and (max-width: 899px) {
+  .csheet .wread2 { display: flex; flex-direction: column; }
+  .csheet .wread2 .wpic { display: contents; }
+  .csheet .wread2 .wfoot { order: 3; }
+  .csheet .wread2 .wpick { order: 2; width: 100%; }
+  .csheet .wpick .whead { position: sticky; top: -12px; z-index: 2; margin: 0 -17px; padding: 10px 17px; background: var(--panel); }
+}
+@media screen and (min-width: 900px) {
+  .csheet .wread2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); gap: 0 32px; align-items: start; }
+  .csheet .wread2 .wpic { position: sticky; top: 0; }
+  .csheet .wpick .wback { display: none; }
+}
+.rdp .wheel .axis.on .angle { stroke: var(--linkhi); stroke-width: 3; }
+.rdp .wheel .axis.on .alabel { fill: var(--linkhi); }
+.rdp .wpick .wstops { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 2px; margin-bottom: 14px; }
+.rdp .wpick .wstops button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rdp .wpick .wstops button.big { padding: 0 14px 0 6px; border-color: var(--rule); }
+.rdp .wpick .wstops button:hover { border-color: var(--link); }
+.rdp .wpick .wstops button[aria-current="true"] { border-color: var(--ink); background: var(--panel2); }
+.rdp .wpick .wstops button:focus-visible, .rdp .wpick .wgo:focus-visible, .rdp .wpick .tlink:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
+.rdp .wpick .wback { margin-left: auto; flex-shrink: 0; font-size: 14px; color: var(--ink); }
+.rdp .wpick .wtop { padding: 2px 8px; border-radius: 999px; background: var(--ink); color: var(--panel); font-size: 12px; font-weight: 600; }
+.rdp .wpick button.wasp[aria-expanded="true"] .wtop { background: var(--panel); color: var(--ink); }
+.rdp .wpick .wnotes { margin-top: 20px; }
+.rdp .wpick .wnotes .wpart + .wpart { margin-top: 10px; }
+.rdp .wpick .wnext { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 14px; }
+.rdp .wpick .wgo { flex: 1 0 100%; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink); color: var(--panel); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
 /* Links inside sentences carry an underline, not color alone (WCAG 1.4.1, a11y check 12/13). */
 .rdp p a.tlink, .rdp p a:not([class]), .rdp .progress > a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .rdp .wheel .toggle { margin: 4px auto 8px; }
@@ -1402,7 +1453,8 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .csheet .cshead h2 { font-size: 16pt; }
   .csheet .cshead p { font-size: 10pt; }
   .csheet .csbody { grid-template-columns: 6.3in minmax(0, 1fr); gap: 0 .3in; max-width: none; }
-  .csheet .wheel > svg { width: 6.3in; max-width: none; }
+  .csheet .wpic > svg { width: 6.3in; max-width: none; }
+  .rdp .wheel.quiet .pl.on .hit { fill: transparent; }
   .csheet .wheel .wheelnote { font-size: 8pt; margin: 2px 0 0; max-width: none; }
   .csheet .cstable { font-size: 9.5pt; margin-top: 0; }
   .csheet .cstable th, .csheet .cstable td { padding: 3px 6px 3px 0; }

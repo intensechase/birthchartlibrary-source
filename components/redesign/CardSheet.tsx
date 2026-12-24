@@ -7,10 +7,11 @@ import { CardContext, CardLink, type CardApi } from './cards'
 import { Disc, GroupMark } from './Disc'
 import Chip from './Chip'
 import ReadMore from './ReadMore'
+import Paras from './Paras'
 import DignityTable from './DignityTable'
 import ZodiacRing from './ZodiacRing'
 import Icon from '@/components/Icon'
-import { ELEMENT_OF, GROUP_COLOR } from '@/lib/redesign/astro'
+import { ELEMENT_OF, GROUP_COLOR, houseDisc } from '@/lib/redesign/astro'
 import { countEvent } from '@/lib/been-here'
 
 // Middle ground (owner 11/21): every card's title and one line (the facts about
@@ -125,6 +126,41 @@ function CardBody({ card, view, texts }: { card: VCard; view: CelebView; texts?:
   )
 }
 
+// The reading by itself, in full: no chips, folds, people or links out. The full-size chart wheel shows it under the
+// wheel, so the chart can be read without leaving it (owner 12/24).
+// "main" is the sign and the house; "notes" the short facts (strength in the sign, the sky at birth), which the wheel puts
+// last so they don't cut the reading in two. Neither: everything.
+const houseOf = (p: VPart) => Number(/ in the (\d+)(?:st|nd|rd|th) house$/.exec(p.head)?.[1]) || 0
+const isNote = (p: VPart, card: VCard) => !houseOf(p) && p.head !== card.title && (!!p.dig || p.text.split(/\s+/).length < 60)
+function readingParts(card: VCard, which?: 'main' | 'notes'): VPart[] {
+  const specific = card.parts.filter(p => !isGeneral(p))
+  const all = specific.length ? specific : card.parts
+  if (!which) return all
+  const main = all.filter(p => !isNote(p, card))
+  if (!main.length) return which === 'main' ? all : []
+  return which === 'main' ? main : all.filter(p => isNote(p, card))
+}
+function CardReading({ card, view, texts, which }: { card: VCard; view: CelebView; texts?: TextsState; which?: 'main' | 'notes' }) {
+  if (view.lazyTexts) {
+    return texts?.failed
+      ? <p>The reading didn&rsquo;t load. <button type="button" className="tlink" onClick={texts.retry}>Try again</button></p>
+      : <p>Loading the reading&hellip;</p>
+  }
+  return (
+    <>
+      {readingParts(card, which).map((p, i) => {
+        const house = houseOf(p)
+        return (
+          <div className={`wpart${isNote(p, card) ? ' note' : ''}`} key={i}>
+            {p.head === card.title ? null : <h4>{house ? <Disc disc={houseDisc(house)} size={34} /> : null}{p.head}</h4>}
+            <Paras paras={p.text.replace(/\r\n/g, '\n').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean)} />
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 // A closed card keeps only its library links ("Saturn in Aries in other charts") in
 // the server HTML, so crawlers can follow them from every celebrity page (audit
 // 12/1: no bio linked to the 288 /interpretations pages, all 4 clicks deep). The
@@ -167,7 +203,13 @@ export default function CardSheet({ view, children, texts }: { view: CelebView; 
       route(k, false)
     },
     swap: (k: string) => route(k, true),
-  }), [current, route, view.cards])
+    title: (k: string) => view.cards[k]?.title ?? '',
+    reading: (k: string, which?: 'main' | 'notes') => {
+      const card = view.cards[k]
+      if (!card || (which === 'notes' && (view.lazyTexts || !readingParts(card, which).length))) return null
+      return <CardReading card={card} view={view} texts={texts} which={which} />
+    },
+  }), [current, route, view, texts])
 
   const close = useCallback(() => {
     if (depth.current > 0) { const n = depth.current; depth.current = 0; setTrail([]); window.history.go(-n) }

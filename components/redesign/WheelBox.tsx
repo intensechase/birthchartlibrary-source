@@ -6,7 +6,7 @@ import HouseSwitch, { type HouseChoice } from './HouseSwitch'
 
 // The chart wheel sits in a closed section under the sky dome (DR-12, docs/site/2026-12-10-chart-wheel-plan.md). The wheel
 // code is its own chunk, fetched the first time the section opens, so pages that never open it pay nothing for it. Counted once per
-// page view (wheel_open), so closing and reopening is still one reader. "Open full size" shows the chart sheet (owner 12/13):
+// page view (wheel_open), so closing and reopening is still one reader. "Read this chart on the wheel" shows the chart sheet (owner 12/13, 12/24):
 // the big wheel with the positions, one printed page; #chart-wheel in the address opens it straight away, for sending.
 const ChartWheel = dynamic(() => import('./ChartWheel'), { ssr: false, loading: () => <p className="wheelnote">Drawing the wheel&hellip;</p> })
 const ChartSheet = dynamic(() => import('./ChartSheet'), { ssr: false })
@@ -49,7 +49,7 @@ export default function WheelBox({ title, when, place, houses, ...props }: Wheel
       {opened ? <>
         <ChartWheel {...props} />
         {houses ? <HouseSwitch houses={houses} /> : null}
-        <p className="wheelfull"><button type="button" className="tlink" onClick={() => openSheet('tap')}>Open full size</button> <span>to print it or send it</span></p>
+        <p className="wheelfull"><button type="button" className="tlink" onClick={() => openSheet('tap')}>Read this chart on the wheel</button> <span>full size, to read, print, or send</span></p>
       </> : null}
       {sheet ? <ChartSheet {...props} title={title} when={when} place={place} houses={houses} onClose={closeSheet} /> : null}
     </details>

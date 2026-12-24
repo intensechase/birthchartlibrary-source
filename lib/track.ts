@@ -4,7 +4,7 @@ import { cookiesDeclined } from '@/lib/cookie-choice'
 // compare_clicked and chart_made 'comparison' with the funnel review 12/1; lesson_next with the
 // lesson number 12/7, a click, so bots that only load pages don't count; wheel_open = the chart wheel section
 // opened, once per page view, and wheel_more = its More points switch turned on, 12/12; wheel_sheet = the full-size
-// chart sheet opened, wheel_print = its Print button, wheel_card = a reading opened from the wheel, 12/13; wheel_kite = the
+// chart sheet opened, wheel_print = its Print button, wheel_card = a reading opened from the wheel, 12/13 (on the full-size sheet a tapped planet shows its reading, so each tap counts, 12/24); wheel_kite = the
 // wheel's Kite switch turned on, 12/13; saturn_return = the Saturn return calculator answered, 12/22), and nothing else:
 // no names, no birth details, no chart ids. Declined cookies = no counting.
 export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'wheel_open' | 'wheel_more' | 'wheel_sheet' | 'wheel_print' | 'wheel_card' | 'wheel_kite' | 'saturn_return'

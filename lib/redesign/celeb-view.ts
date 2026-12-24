@@ -13,6 +13,7 @@ import { hubTexts } from '@/lib/content/hubs'
 import { cardTexts } from './card-words'
 import type { Entry } from '@/lib/content/you'
 import { youTexts } from '@/lib/content/you'
+import { useCombined } from '@/lib/content/voice'
 import { ASPECTS, ASPECT_ORDER, natalOrb } from '@/lib/interpretations/aspects'
 import { query } from '@/lib/db'
 import { FRONT_PAGE_OK_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
@@ -249,7 +250,9 @@ async function buildOneView(opts: {
   // Sign + house combo (owner 12/15, Sun session III: "replace"): on a planet's own card the combo takes the house
   // text's place, but only once the combo is rewritten in the new voice (both voices are written together, so a
   // you_text on the row is the signal). House cards and panels keep the house text, which sits under any sign.
+  // Only combos listed as rewritten show; the rest wait (owner 12/24, lib/content/voice.ts).
   const getCombo = (id: string, sign: string, house: number) => {
+    if (!useCombined(id, sign, house)) return ''
     const r = combos.get({ planet: id, sign, house })
     return r?.you_text ? (opts.you ? r.you_text : r.description ?? '') : ''
   }

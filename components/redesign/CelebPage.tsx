@@ -272,7 +272,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
           {view.hasTime && view.asc != null ? (
             <div className="sky" ref={skyRef}>
               <SkyDiagram bodies={pBodies} asc={view.asc} mc={view.mc} slug={celeb.slug} city={cityShort} name={celeb.name} stellium={!!view.cards.stellium} />
-              <p className="skynote">Choose a planet to read about it.</p>
+              <p className="skynote">Choose a planet to read about it{view.cusps && view.mc != null ? <>, or <a href="#chart-wheel">read this chart on the wheel</a></> : null}.</p>
               {view.cusps && view.mc != null ? (
                 <WheelBox title={personal ? personal.title : celeb.name} when={when} place={celeb.birth_city} houses={hasWs ? { whole: wholeSign, set: setWholeSign } : undefined} bodies={view.bodies} aspects={view.aspects} asc={view.asc} mc={view.mc} cusps={view.cusps} lilith={view.lilith}
                   system={ws || isWholeSignCusps(view.cusps) ? 'Whole Sign houses' : 'Placidus houses'} kite={pView.kite} />

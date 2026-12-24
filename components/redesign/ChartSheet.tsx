@@ -69,7 +69,7 @@ export default function ChartSheet({ title, when, place, houses, onClose, ...whe
         </div>
       </div>
       <div className="csbody">
-        <div className="cswheel"><ChartWheel {...wheel} beforeCard={onClose} /></div>
+        <div className="cswheel"><ChartWheel {...wheel} inline /></div>
         <table className="cstable">
           <caption>Positions · {wheel.system}</caption>
           <thead><tr><th scope="col">Point</th><th scope="col">Sign</th><th scope="col">Degree</th><th scope="col">House</th></tr></thead>
