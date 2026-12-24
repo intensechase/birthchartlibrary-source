@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, useEffect, type KeyboardEvent } from 'react'
+import { useId, useMemo, useRef, useState, useEffect, type KeyboardEvent, type MouseEvent } from 'react'
 import Icon from '@/components/Icon'
 import type { IconName } from '@/lib/icons/paths'
 import type { VAspect, VBody } from '@/lib/redesign/celeb-view'
@@ -15,10 +15,13 @@ import { track } from '@/lib/track'
 // see only its lines. Only rendered once its section is opened (CelebPage).
 const S = 420, C = 210
 const R_OUT = 190, R_IN = 162, R_SIGN = 176 // zodiac band
-const R_GLYPH = 147, R_DEG = 126 // a planet: glyph, then degree (+ R); sign is the band, exact minutes are in the table
-const R_HOUSE = 113, R_ASP = 97 // house-number ring and the aspect circle inside it (about 45% of the wheel)
+// R_GLYPH, R_DEG: a planet's glyph, then its degree (+ R); sign is the band, exact minutes are in the table.
+// R_HOUSE, R_ASP: the house-number ring and the aspect circle inside it. GAP: degrees between neighboring planet marks.
+const WIDE = { R_GLYPH: 147, R_DEG: 126, R_HOUSE: 113, R_ASP: 97, GAP: 10, GLYPH: 17, SIGN: 15 }
+// The full-size sheet on a phone: bigger symbols and numbers (styles .big), so the inner circle gives up some room (owner 12/24).
+const PHONE = { R_GLYPH: 146, R_DEG: 121, R_HOUSE: 104, R_ASP: 86, GAP: 13, GLYPH: 21, SIGN: 18 }
+const REACH = 26 // a tap this close to a planet counts (about 22px on a phone)
 const PAD = 14 // room round the wheel so the AC / DC labels never touch the edge
-const GAP = 10 // degrees between neighboring planet marks (room for a degree label at R_DEG)
 const f = (v: number) => Math.round(v * 10) / 10
 const pt = (a: number, r: number): [number, number] => [f(C + r * Math.cos((a * Math.PI) / 180)), f(C - r * Math.sin((a * Math.PI) / 180))]
 const MORE_KEY = 'bcl-wheel-more'
@@ -70,6 +73,14 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
   const [kiteOn, setKiteOn] = useState(false) // the Kite shown alone; a tapped planet replaces it
   const [hot, setHot] = useState<string | null>(null) // an aspect button under the pointer or keyboard: its line lights up (owner 12/13)
   const [openAsp, setOpenAsp] = useState<string | null>(null) // inline: the one aspect whose reading is open
+  const [phone, setPhone] = useState(() => !!inline && typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches)
+  useEffect(() => {
+    if (!inline) return
+    const m = window.matchMedia('(max-width: 640px)'), on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [inline])
+  const { R_GLYPH, R_DEG, R_HOUSE, R_ASP, GAP, GLYPH, SIGN } = phone ? PHONE : WIDE
   const strip = useRef<HTMLDivElement>(null)
   const title = useRef<HTMLParagraphElement>(null)
   const uid = useId() // the page and the chart sheet can both draw a wheel: ids must not clash
@@ -105,14 +116,14 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
     const all = [...core, ...extra]
     const shown = spread(all.map(p => wheelAngle(p.lon, asc)), GAP)
     return all.map((p, i) => ({ ...p, a: wheelAngle(p.lon, asc), shown: shown[i] }))
-  }, [bodies, asc, lilith, more])
+  }, [bodies, asc, lilith, more, GAP])
 
   const lines = useMemo(() => aspects.filter(x => x.type !== 'conjunction').map(x => {
     const A = bodies.find(b => b.id === x.a), B = bodies.find(b => b.id === x.b)
     if (!A || !B) return null
     const strength = 1 - 0.6 * Math.min(1, x.orb / orbLimit(x.type, x.a, x.b))
     return { key: x.key, a: x.a, b: x.b, hard: HARD.has(x.type), p: pt(wheelAngle(A.lon, asc), R_ASP), q: pt(wheelAngle(B.lon, asc), R_ASP), strength }
-  }).filter(Boolean) as { key: string; a: string; b: string; hard: boolean; p: [number, number]; q: [number, number]; strength: number }[], [aspects, bodies, asc])
+  }).filter(Boolean) as { key: string; a: string; b: string; hard: boolean; p: [number, number]; q: [number, number]; strength: number }[], [aspects, bodies, asc, R_ASP])
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
   const canRead = (id: string) => cards.has(bodySlug(id))
@@ -128,6 +139,15 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
     if (!hasLines(id) && !canRead(id)) return
     if (inline) { if (focus === id && !quiet && !kiteOn) { setQuiet(true); setOpenAsp(null) } else goTo(id); return }
     setHot(null); setKiteOn(false); setFocus(focus === id ? null : id)
+  }
+  // A tap beside a planet picks the nearest one, so a fingertip doesn't have to land on the symbol (full-size sheet).
+  const near = (e: MouseEvent<SVGSVGElement>) => {
+    const m = e.currentTarget.getScreenCTM()
+    if (!m) return
+    const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
+    const gap = (p: { shown: number }) => Math.min(...[R_GLYPH, R_DEG].map(r => { const [a, b] = pt(p.shown, r); return Math.hypot(a - x, b - y) }))
+    const best = points.map(p => ({ id: p.id, d: gap(p) })).sort((a, b) => a.d - b.d)[0]
+    if (best && best.d <= REACH) pick(best.id)
   }
   // The Kite's six lines: three trines between the corners, the tip's opposition and its two sextiles.
   const kiteIds = kite ? [...kite.corners, kite.tip] : []
@@ -165,7 +185,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   // role group, not img: the planets inside are buttons, and a screen reader skips everything inside an img (a11y check 12/13)
   const svg = (
-      <svg viewBox={`${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`} role="group" aria-labelledby={`${uid}t`} aria-describedby={`${uid}d`}>
+      <svg viewBox={`${-PAD} ${-PAD} ${S + 2 * PAD} ${S + 2 * PAD}`} role="group" aria-labelledby={`${uid}t`} aria-describedby={`${uid}d`} className={phone ? 'big' : undefined} onClick={inline ? near : undefined}>
         <title id={`${uid}t`}>{`Chart wheel, ${system}`}</title>
         <desc id={`${uid}d`}>{desc}</desc>
         {/* zodiac band: a faint element colour per sign, the sign's glyph in the middle */}
@@ -174,7 +194,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           return (
             <g key={s} className={`el-${ELEMENT_OF[s]}`}>
               <path d={sector(a0, a1, R_IN, R_OUT)} className="band" />
-              <Glyph id={s.toUpperCase()} x={x} y={y} size={15} />
+              <Glyph id={s.toUpperCase()} x={x} y={y} size={SIGN} />
             </g>
           )
         })}
@@ -223,10 +243,11 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
           const dim = showKite ? !kiteIds.includes(p.id) : beam && beam !== p.id && !lines.some(l => (l.a === beam && l.b === p.id) || (l.b === beam && l.a === p.id))
           return (
             <g key={p.id} className={`pl${focus === p.id ? ' on' : ''}${dim ? ' dim' : ''}${p.id in EXTRA_NAME ? ' extra' : ''}`}
-              {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show its aspects and reading`, onClick: () => pick(p.id), onKeyDown: onKey(p.id) } : {})}>
+              {...(live ? { role: 'button', tabIndex: 0, 'aria-pressed': focus === p.id, 'aria-label': `${nameOf(p.id)}: show its aspects and reading`, onClick: (e: MouseEvent) => { e.stopPropagation(); pick(p.id) }, onKeyDown: onKey(p.id) } : {})}>
+              <circle cx={g0} cy={g1} r={GLYPH / 2 + 1.5} className="plbg" />
               <path d={`M${t0} ${t1}L${t2} ${t3}${Math.abs(p.shown - p.a) > 0.5 ? `L${c0} ${c1}` : ''}`} className="ptick" />
               {live ? <circle cx={g0} cy={g1} r={11} className="hit" /> : null}
-              <Glyph id={p.id} x={g0} y={g1} size={17} />
+              <Glyph id={p.id} x={g0} y={g1} size={GLYPH} />
               <text x={d0} y={d1} className="pdeg" textAnchor="middle" dominantBaseline="central">{deg}°{p.retro && !NO_RETRO.has(p.id) ? <tspan className="pret">R</tspan> : null}</text>
             </g>
           )

@@ -65,7 +65,7 @@ export default function ChartSheet({ title, when, place, houses, onClose, ...whe
         <div className="csacts">
           {houses ? <HouseSwitch houses={houses} /> : null}
           <button type="button" className="csbtn" onClick={() => { track('wheel_print'); window.print() }}>Print</button>
-          <button type="button" className="csbtn" ref={closeRef} onClick={onClose}>Close</button>
+          <button type="button" className="csbtn csclose" ref={closeRef} onClick={onClose}>Close</button>
         </div>
       </div>
       <div className="csbody">

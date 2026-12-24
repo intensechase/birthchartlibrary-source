@@ -161,6 +161,13 @@
 .rdp .wheel .pl text { fill: var(--ink); }
 .rdp .wheel .pl.extra { color: var(--sub); }
 .rdp .wheel .pl.dim { opacity: .35; }
+/* Dim by color where the browser can, so an axis line doesn't show through a dimmed planet (owner 12/24). */
+@supports (color: color-mix(in srgb, red, blue)) {
+  .rdp .wheel .pl.dim { opacity: 1; color: color-mix(in srgb, var(--ink) 35%, var(--sky)); }
+  .rdp .wheel .pl.dim text { fill: currentColor; }
+  .rdp .wheel .pl.dim .pret { fill: color-mix(in srgb, var(--fire) 40%, var(--sky)); }
+  .rdp .wheel .pl.dim .ptick { stroke: currentColor; }
+}
 .rdp .wheel .pl[role="button"] { cursor: pointer; outline: none; }
 .rdp .wheel .hit { fill: transparent; }
 .rdp .wheel .pl.on .hit { fill: var(--link); opacity: .3; }
@@ -169,6 +176,15 @@
 .rdp .wheel .pl .pret { font-size: 8.5px; font-weight: 700; fill: var(--fire); }
 .rdp .wheel .ptick { fill: none; stroke: var(--sub); stroke-width: .7; }
 .rdp .wheel .corner { fill: var(--sub); font-size: 10px; }
+/* A planet on an axis or a house line: the line stops at the symbol, and the degree gets a dark edge (owner 12/24). */
+.rdp .wheel .plbg { fill: rgb(var(--rd-sky)); }
+.rdp .wheel .pdeg { paint-order: stroke; stroke: rgb(var(--rd-sky)); stroke-width: 3px; stroke-linejoin: round; }
+/* Full-size sheet on a phone: about 11px and up on screen. */
+.rdp .wheel svg.big .pdeg { font-size: 13.5px; }
+.rdp .wheel svg.big .pl .pret { font-size: 12.5px; }
+.rdp .wheel svg.big .hnum { font-size: 12.8px; }
+.rdp .wheel svg.big .alabel { font-size: 13px; }
+.rdp .wheel svg.big .corner { font-size: 12.6px; }
 .rdp .wheelnote { font-size: 13px; color: var(--sub); margin: 8px auto 4px; max-width: 520px; }
 /* Tap a planet on the wheel (owner 12/13): where it is, a link to its reading, its aspects as buttons. */
 .rdp .wpick { max-width: 520px; margin: 8px auto 4px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); font-size: 15px; color: var(--ink); }
@@ -190,8 +206,8 @@
 .rdp .wpick .wread h4 { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 18px; font-weight: 600; color: var(--ink); }
 .rdp .wpick .wread:not(.wnotes) > .wpart:first-child > p:first-child { font-size: 18px; line-height: 1.55; color: var(--ink); }
 .rdp .wpick .wpart + .wpart { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--rule); }
-.rdp .wpick .wpart.note { padding: 12px 14px; border: 0; border-radius: 12px; background: var(--panel2); font-size: 14.5px; }
-.rdp .wpick .wpart.note h4 { margin-bottom: 4px; font-size: 14.5px; }
+.rdp .wpick .wpart.note { padding: 12px 14px; border: 0; border-radius: 12px; background: var(--panel2); font-size: 15.5px; color: rgb(var(--rd-fg) / .88); }
+.rdp .wpick .wpart.note h4 { margin-bottom: 4px; font-size: 15.5px; }
 .rdp .wpick .wpart.note p:last-child { margin: 0; }
 .rdp .wpick .waspread { margin: 8px 0 10px; padding: 14px 16px 4px; border-radius: 12px; background: var(--panel2); border-left: 3px solid #5b8def; }
 .rdp .wpick .waspread.hard { border-left-color: #e2685d; }
@@ -218,7 +234,6 @@ body.sheet-open { overflow: hidden; }
 .rdp .hsys button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .rdp .hsys button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .rdp .hsys button:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
-@media (max-width: 640px) { .csheet .csbar { flex-wrap: wrap; } .csheet .csacts { flex-shrink: 1; justify-content: flex-start; } } /* Close ran off the edge on phones */
 .csheet .csbtn { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .csheet .csbtn:hover { border-color: var(--link); }
 .csheet .csbtn:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
@@ -232,18 +247,33 @@ body.sheet-open { overflow: hidden; }
 .csheet .cstable tbody th { font-weight: 600; color: var(--ink); }
 .csheet .csr { text-decoration: none; color: var(--fire); font-weight: 700; }
 .csheet .cstable { margin-top: 24px; }
+/* Phone: Close in the corner beside the name, the wheel edge to edge (owner 12/24). */
+@media screen and (max-width: 640px) {
+  .csheet .csbar { position: relative; flex-direction: column; gap: 8px; margin-bottom: 0; }
+  .csheet .cshead { padding-right: 92px; }
+  .csheet .cshead p { font-size: 13px; line-height: 1.4; }
+  .csheet .csacts { justify-content: flex-start; }
+  .csheet .csclose { position: absolute; top: 0; right: 0; }
+  .csheet .wpic > svg { width: calc(100% + 32px); max-width: none; margin: -4px -16px -8px; }
+}
 /* Reading on the full-size wheel (owner 12/24). Phone: wheel, reading, then the key and switches; the planet's name stays at the
    top. Computer: the wheel stays put on the left while the reading scrolls beside it. Paper keeps the 12/13 layout. */
-@media screen and (max-width: 899px) {
+@media screen and (max-width: 1099px) {
   .csheet .wread2 { display: flex; flex-direction: column; }
   .csheet .wread2 .wpic { display: contents; }
-  .csheet .wread2 .wfoot { order: 3; }
+  .csheet .wread2 .wfoot { display: contents; }
+  .csheet .wread2 .wheelnote { order: 1; }
+  .csheet .wread2 .toggle { order: 3; align-self: center; }
   .csheet .wread2 .wpick { order: 2; width: 100%; }
   .csheet .wpick .whead { position: sticky; top: -12px; z-index: 2; margin: 0 -17px; padding: 10px 17px; background: var(--panel); }
 }
-@media screen and (min-width: 900px) {
-  .csheet .wread2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); gap: 0 32px; align-items: start; }
-  .csheet .wread2 .wpic { position: sticky; top: 0; }
+@media screen and (min-width: 1100px) {
+  /* One grid for the wheel, the reading, and the positions, so the wheel stays in view to the end (owner 12/24). */
+  .csheet .csbody { grid-template-columns: minmax(0, 1fr) minmax(380px, 480px); grid-template-rows: auto 1fr; gap: 0 32px; }
+  .csheet .cswheel, .csheet .wread2 { display: contents; }
+  .csheet .wread2 .wpic { grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 0; text-align: center; }
+  .csheet .wread2 .wpick { grid-column: 2; grid-row: 1; width: 100%; }
+  .csheet .cstable { grid-column: 2; grid-row: 2; }
   .csheet .wpick .wback { display: none; }
 }
 .rdp .wheel .axis.on .angle { stroke: var(--linkhi); stroke-width: 3; }

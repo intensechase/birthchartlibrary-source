@@ -151,7 +151,7 @@ function CardReading({ card, view, texts, which }: { card: VCard; view: CelebVie
       {readingParts(card, which).map((p, i) => {
         const house = houseOf(p)
         return (
-          <div className={`wpart${isNote(p, card) ? ' note' : ''}`} key={i}>
+          <div className={`wpart${which === 'notes' ? ' note' : ''}`} key={i}>
             {p.head === card.title ? null : <h4>{house ? <Disc disc={houseDisc(house)} size={34} /> : null}{p.head}</h4>}
             <Paras paras={p.text.replace(/\r\n/g, '\n').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean)} />
           </div>
