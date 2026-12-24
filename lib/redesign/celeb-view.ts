@@ -117,9 +117,8 @@ function houseOfLon(lon: number, cusps: number[]): number {
   }
   return 1
 }
-const list = (a: string[]) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] ?? '')
-// STYLE 1 (Oxford comma); list() above predates the rule and is used site-wide, so the Kite uses this one.
-const oxford = (a: string[]) => (a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and '))
+// STYLE 1: the Oxford comma, everywhere a card lists things.
+const list = (a: string[]) => (a.length > 2 ? a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1] : a.join(' and '))
 const the = (id: string) => (id === 'SUN' || id === 'MOON' || id === 'NORTH_NODE' ? 'the ' + BODY_NAME[id] : BODY_NAME[id])
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const art = (w: string) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w // "an opposition", "a trine"
@@ -554,7 +553,7 @@ ${e.text}` },
     if (risingSign === s) facts.push(`${s} is ${N} rising sign.`)
     // Name what the house is about, not just its number (plan 12/15, item B).
     if (starts.length === 1) facts.push(`${s} starts ${N} ${ordinal(starts[0])} house, the house of ${topics(starts[0])}.`)
-    else if (starts.length) facts.push(`${s} starts ${N} ${oxford(starts.map(ordinal))} houses: ${starts.map(h => topics(h)).join('; ')}.`)
+    else if (starts.length) facts.push(`${s} starts ${N} ${list(starts.map(ordinal))} houses: ${starts.map(h => topics(h)).join('; ')}.`)
     cards[s.toLowerCase()] = {
       key: s.toLowerCase(), title: s, line: `${el}, ${MODE_OF[s].toLowerCase()}, ruled by ${the(RULER[s])}` + (modernRuler(s) ? ` (modern: ${BODY_NAME[modernRuler(s)!]})` : ''),
       disc: { color: GROUP_COLOR[el], icon: signIcon(s) },
@@ -583,7 +582,7 @@ ${e.text}` },
     if (tr && byId[tr]) mine += ` Its modern ruler, ${BODY_NAME[tr]}, is in ${byId[tr].sign} in the ${ordinal(byId[tr].house!)} house.`
     // The ruler, when inside, was named just above: list the others as "here too".
     const others = rb && rb.house === h ? inside.filter(b => b.id !== r) : inside
-    if (others.length) mine += ` ${cap(oxford(others.map(b => the(b.id))))} ${others.length === 1 ? 'is' : 'are'} ${others.length < inside.length ? 'here too' : 'in this house'}.`
+    if (others.length) mine += ` ${cap(list(others.map(b => the(b.id))))} ${others.length === 1 ? 'is' : 'are'} ${others.length < inside.length ? 'here too' : 'in this house'}.`
     const icp = interceptedIn(cusps, h)
     if (opts.houseSystem === 'W' && houseOfLon(chart.midheaven, cusps) === h) mine += ` In Whole Sign houses the Midheaven is a point, not the start of the 10th, so it can fall in the 9th, 10th, or 11th; in ${N} chart it falls in this house.`
     if (icp.length) mine += ` ${list(icp)} ${icp.length > 1 ? 'fit' : 'fits'} entirely inside this house without starting any house of ${icp.length > 1 ? 'their' : 'its'} own. Astrologers call ${icp.length > 1 ? 'these signs' : 'that sign'} intercepted; it happens with uneven houses, more often far from the equator.`
@@ -683,15 +682,15 @@ ${e.text}` },
     // The meaning sentence goes last, after every fact (including "Also here").
     let t: string, mean = ''
     const share = (kind: string) => { mean = say(`line.share.${m.toLowerCase()}.${kind}`); return '' }
-    if (!n && max) t = `None of ${N} ten planets were in ${m} signs all day.${maybeText}`
-    else if (!n) t = `None of ${N} ten planets are in ${m} signs.` + share('missing')
+    if (!n && max) t = `None of ${N} ten planets were in ${m.toLowerCase()} signs all day.${maybeText}`
+    else if (!n) t = `None of ${N} ten planets are in ${m.toLowerCase()} signs.` + share('missing')
     else {
       // "the Sun in Aries, and Saturn and Uranus in Sagittarius": a comma when a group has its own "and".
-      const joined = bySign.length === 2 && bySign.some(x => x.includes(' and ')) ? bySign.join(', and ') : oxford(bySign)
-      t = `${WORD[n]} of ${N} ten planets ${n === 1 ? 'is' : 'are'} in ${m} signs: ${joined}.${maybeText}`
+      const joined = bySign.length === 2 && bySign.some(x => x.includes(' and ')) ? bySign.join(', and ') : list(bySign)
+      t = `${WORD[n]} of ${N} ten planets ${n === 1 ? 'is' : 'are'} in ${m.toLowerCase()} signs: ${joined}.${maybeText}`
       if (max > n && st !== 'dominant') t += ''
       else if (g.name === 'Polarity') t += st === 'dominant' ? ` So ${N} chart tilts ${m.toLowerCase()}.` + share('tilt') : n * 2 === ten.length ? ' The two sides are even.' : ` The other side carries more of ${N} chart.` + share('minor')
-      else if (st === 'dominant') t += ` That makes ${m} the strongest ${g.noun} in ${N} chart.` + share('lead')
+      else if (st === 'dominant') t += ` That makes ${m.toLowerCase()} the strongest ${g.noun} in ${N} chart.` + share('lead')
       else if (n === 1) t += share('one')
       else t += share('middle')
     }
@@ -699,15 +698,15 @@ ${e.text}` },
     if (risingSign && g.of(risingSign) === m) also.push(`the rising sign, ${risingSign}`)
     bodies.filter(b => !TEN.includes(b.id) && g.of(b.sign) === m).forEach(b => also.push(`${theName(b.id)} in ${b.sign}`))
     // "the rising sign, Pisces, and Chiron in Gemini": a comma before "and" when an item has its own comma.
-    if (also.length) t += ` Also here: ${also.length === 2 && also.some(x => x.includes(',')) ? also.join(', and ') : oxford(also)}.`
+    if (also.length) t += ` Also here: ${also.length === 2 && also.some(x => x.includes(',')) ? also.join(', and ') : list(also)}.`
     t += mean
     cards[m.toLowerCase()] = {
       key: m.toLowerCase(), title: m, line: max > n ? `${WORD[n]} ${max === n + 1 ? 'or' : 'to'} ${WORD[max].toLowerCase()} of 10 planets` : `${WORD[n]} of 10 planets`, disc: { color: GROUP_COLOR[m], mark: m }, switcher: g.name,
       chips: [...(st ? [{ label: st === 'lacking' ? 'Lacking' : 'Dominant', tone: st } as VChip] : []), ...ps.map(b => ({ label: BODY_NAME[b.id], small: b.sign, icons: [BODY_ICON[b.id]], card: bodySlug(b.id) }))],
       ring: m,
       parts: [
-        { head: `What ${m} is`, text: CT.group[m][0] },
-        { head: `The ${m} signs`, text: CT.group[m][1], ...(ELEMENT_ARTICLE[m] ? { more: { href: `/blog/${ELEMENT_ARTICLE[m]}`, label: `More about the ${m} signs` } } : {}) },
+        { head: `What ${m.toLowerCase()} is`, text: CT.group[m][0] },
+        { head: `The ${m.toLowerCase()} signs`, text: CT.group[m][1], ...(ELEMENT_ARTICLE[m] ? { more: { href: `/blog/${ELEMENT_ARTICLE[m]}`, label: `More about the ${m.toLowerCase()} signs` } } : {}) },
         { head: `In ${N} chart`, text: t },
       ],
     }
@@ -845,7 +844,7 @@ ${e.text}` },
       chips: [...kite.corners, kite.tip].map(id => ({ label: BODY_NAME[id], small: byId[id].sign, icons: [BODY_ICON[id]], card: bodySlug(id) })),
       parts: [
         // Two short lines, the triangle then the tip (owner 12/15: easier on the eyes than one dense paragraph).
-        { head: 'In your chart', text: `The triangle: ${oxford(kite.corners.map(id => `${the(id)} in ${byId[id].sign}`))}${els.length === 1 ? `, all ${els[0].toLowerCase()} signs` : ''}.\n\nThe tip: ${the(kite.tip)} in ${tip.sign}${tip.house ? `, in the ${ordinal(tip.house)} house, the house of ${topics(tip.house)}` : ''}. It sits opposite ${the(o)} and links to ${the(s1)} and ${the(s2)}.${say(`line.kite.${bodySlug(kite.tip)}`)}` },
+        { head: 'In your chart', text: `The triangle: ${list(kite.corners.map(id => `${the(id)} in ${byId[id].sign}`))}${els.length === 1 ? `, all ${els[0].toLowerCase()} signs` : ''}.\n\nThe tip: ${the(kite.tip)} in ${tip.sign}${tip.house ? `, in the ${ordinal(tip.house)} house, the house of ${topics(tip.house)}` : ''}. It sits opposite ${the(o)} and links to ${the(s1)} and ${the(s2)}.${say(`line.kite.${bodySlug(kite.tip)}`)}` },
         ...entryParts(kiteEntry, 'Your Kite'), // not "What ...": CardSheet folds those as general explainers
       ],
     }
@@ -854,12 +853,12 @@ ${e.text}` },
   if (cards.midheaven) tiles.push({ label: 'Midheaven', value: chart.midheavenSign, card: 'midheaven' })
   if (cards.fortune) tiles.push({ label: 'Part of Fortune', value: cards.fortune.title.replace('Part of Fortune in ', ''), card: 'fortune' })
   const retro = ten.filter(b => b.retro)
-  tiles.push({ label: 'Retrograde', value: retro.length ? oxford(retro.map(b => BODY_NAME[b.id])) : 'None', card: 'retrograde' })
+  tiles.push({ label: 'Retrograde', value: retro.length ? list(retro.map(b => BODY_NAME[b.id])) : 'None', card: 'retrograde' })
   cards.retrograde = {
     key: 'retrograde', title: 'Retrograde planets', disc: { color: DISC.RISING, icon: 'mercury' },
     chips: retro.map(b => ({ label: BODY_NAME[b.id], icons: [BODY_ICON[b.id]], card: bodySlug(b.id) })),
     // Set R: one sentence by kind. Personal = Mercury, Venus or Mars among them; outer = only Jupiter to Pluto.
-    parts: [{ head: 'What it is', text: CT.term.retro, more: { href: '/glossary#retrograde', label: 'Retrograde in the glossary' } }, { head: `In ${N} chart`, text: (retro.length ? `${cap(oxford(retro.map(b => the(b.id))))} ${retro.length === 1 ? 'was' : 'were'} retrograde at birth.` : `None of ${N} ten planets were retrograde at birth, so every one of them was moving forward.`) +
+    parts: [{ head: 'What it is', text: CT.term.retro, more: { href: '/glossary#retrograde', label: 'Retrograde in the glossary' } }, { head: `In ${N} chart`, text: (retro.length ? `${cap(list(retro.map(b => the(b.id))))} ${retro.length === 1 ? 'was' : 'were'} retrograde at birth.` : `None of ${N} ten planets were retrograde at birth, so every one of them was moving forward.`) +
       say(`line.retro.${!retro.length ? 'none' : retro.some(b => ['MERCURY', 'VENUS', 'MARS'].includes(b.id)) ? 'personal' : 'outer'}`) }],
   }
 
@@ -945,7 +944,7 @@ ${e.text}` },
     standsOut.push({
       card: 'stellium',
       title: `${WORD[x.ps.length]} planets in ${x.s}${hs.length === 1 ? `, ${ordinal(hs[0])} house` : ''}`,
-      note: `${oxford(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of energy in one part of life`,
+      note: `${list(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of energy in one part of life`,
       icons: [signIcon(x.s)],
     })
   }
@@ -960,7 +959,7 @@ ${e.text}` },
     const byRank = new Map<string, VBody[]>()
     strong.forEach(b => byRank.set(rank(b), [...(byRank.get(rank(b)) ?? []), b]))
     const facts = `${WORD[strong.length]} of ${N} ten planets are in their best signs. ` +
-      [...byRank].map(([r, bs]) => `${cap(r)}: ${oxford(bs.map(b => `${the(b.id)} in ${b.sign}`))}.`).join(' ')
+      [...byRank].map(([r, bs]) => `${cap(r)}: ${list(bs.map(b => `${the(b.id)} in ${b.sign}`))}.`).join(' ')
     const what = lines.get('line.explain.best')
     cards.strengths = {
       key: 'strengths', title: `${WORD[strong.length]} planets in their best signs`, disc: { color: DISC.SUN, text: String(strong.length) },
@@ -975,7 +974,7 @@ ${e.text}` },
     card: 'strengths',
     title: `${WORD[strong.length]} planets in their best signs`,
     // The card lists them, so the row gives the meaning (fallback: the list).
-    note: lines.note(`line.best.${strong.length >= 4 ? 'many' : 'few'}`) ?? cap(oxford(strong.map(b => `${the(b.id)} ${rank(b)} in ${b.sign}`))),
+    note: lines.note(`line.best.${strong.length >= 4 ? 'many' : 'few'}`) ?? cap(list(strong.map(b => `${the(b.id)} ${rank(b)} in ${b.sign}`))),
     icons: strong.slice(0, 3).map(b => BODY_ICON[b.id]),
   })
   else if (strong.length === 1 && !named.has(strong[0].id)) standsOut.push({
@@ -988,8 +987,8 @@ ${e.text}` },
   const elLead = groups[0].members.find(x => x.status === 'dominant'), elLack = groups[0].members.filter(x => x.status === 'lacking')
   if (elLead || elLack.length) {
     const leadN = elLead ? settled.filter(b => ELEMENT_OF[b.sign] === elLead.m).length : 0
-    const title = elLead && elLack.length ? `Mostly ${elLead.m}, no ${oxford(elLack.map(x => x.m))}` : elLead ? `Mostly ${elLead.m}` : `No planets in ${oxford(elLack.map(x => x.m))}`
-    const parts = [...(elLead ? [`${WORD[leadN]} of the ten planets are in ${elLead.m.toLowerCase()} signs`] : []), ...(elLack.length ? [`${elLead ? 'none' : 'None'} in ${oxford(elLack.map(x => x.m.toLowerCase()))}`] : [])]
+    const title = elLead && elLack.length ? `Mostly ${elLead.m.toLowerCase()}, no ${list(elLack.map(x => x.m.toLowerCase()))}` : elLead ? `Mostly ${elLead.m.toLowerCase()}` : `No planets in ${list(elLack.map(x => x.m.toLowerCase()))}`
+    const parts = [...(elLead ? [`${WORD[leadN]} of the ten planets are in ${elLead.m.toLowerCase()} signs`] : []), ...(elLack.length ? [`${elLead ? 'none' : 'None'} in ${list(elLack.map(x => x.m.toLowerCase()))}`] : [])]
     // The note: the lack's written line first (rarer, and the title already names the lead), else the lead's.
     const note = (elLack.length ? lines.note(`line.share.${elLack[0].m.toLowerCase()}.missing`) : null) ?? (elLead ? lines.note(`line.share.${elLead.m.toLowerCase()}.lead`) : null) ?? parts.join(', ')
     // A row that names two or more elements gets a card gathering all four (owner 12/15); one element opens its own card.
@@ -1000,7 +999,7 @@ ${e.text}` },
       ;[...els].sort((p, q) => q.n - p.n).forEach(x => byN.set(x.n, [...(byN.get(x.n) ?? []), x.m]))
       const facts = [...byN].map(([n, ms]) => elLead && ms.length === 1 && ms[0] === elLead.m
         ? `${elLead.m} leads with ${WORD[n].toLowerCase()} of ${N} ten planets.`
-        : `${oxford(ms)} ${n === 0 ? (ms.length === 1 ? 'has none' : 'have none') : ms.length === 1 ? `has ${WORD[n].toLowerCase()}` : `have ${WORD[n].toLowerCase()} each`}.`).join(' ')
+        : `${cap(list(ms.map(m => m.toLowerCase())))} ${n === 0 ? (ms.length === 1 ? 'has none' : 'have none') : ms.length === 1 ? `has ${WORD[n].toLowerCase()}` : `have ${WORD[n].toLowerCase()} each`}.`).join(' ')
       const what = lines.get('line.explain.balance')
       cards.balance = {
         key: 'balance', title, disc: { color: GROUP_COLOR[(elLead ?? elLack[0]).m], mark: (elLead ?? elLack[0]).m },
