@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type React
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import type { CelebView, VCard, VPart } from '@/lib/redesign/celeb-view'
-import { BODY_ORDER, bodySlug } from '@/lib/redesign/astro'
+import { READING_ORDER, bodySlug, nextCard } from '@/lib/redesign/astro'
 import { CardContext, CardLink, type CardApi } from './cards'
 import { Disc, GroupMark } from './Disc'
 import Chip from './Chip'
@@ -28,7 +28,7 @@ const GROUP_MEMBERS: Record<string, string[]> = {
 
 function Switcher({ card, view }: { card: VCard; view: CelebView }) {
   let keys: string[] = []
-  if (card.switcher === 'planets') keys = BODY_ORDER.map(bodySlug).filter(k => view.cards[k]).concat(view.cards.rising ? ['rising'] : [])
+  if (card.switcher === 'planets') keys = READING_ORDER.filter(id => id !== 'MIDHEAVEN').map(bodySlug).filter(k => view.cards[k])
   else if (card.switcher === 'numbers') keys = view.numbers.map(n => n.key)
   else if (card.switcher) keys = GROUP_MEMBERS[card.switcher]
   if (keys.length < 2) return null
@@ -78,7 +78,21 @@ function PartBody({ p, card }: { p: VPart; card: VCard }) {
 // a one-line wait, or a retry when the request failed.
 export interface TextsState { failed: boolean; retry: () => void }
 
-function CardBody({ card, view, texts }: { card: VCard; view: CelebView; texts?: TextsState }) {
+// The end of a reading leads to the next one (site review #3, owner 12/26). Only on the open card, so the links aren't
+// repeated in the page's HTML. It swaps, like the row on top: Back still closes the card.
+function NextCard({ card, view }: { card: VCard; view: CelebView }) {
+  const key = nextCard(card.key, k => !!view.cards[k])
+  if (!key) return null
+  const next = view.cards[key]
+  return (
+    <CardLink card={key} swap className="nextcard">
+      <Disc disc={next.disc} size={34} iconSize={20} />
+      <span>Next: {next.title}</span>
+    </CardLink>
+  )
+}
+
+function CardBody({ card, view, texts, open }: { card: VCard; view: CelebView; texts?: TextsState; open: boolean }) {
   const specific = card.parts.filter(p => !isGeneral(p))
   const general = specific.length ? card.parts.filter(isGeneral) : []
   const shown = specific.length ? specific : card.parts
@@ -115,6 +129,7 @@ function CardBody({ card, view, texts }: { card: VCard; view: CelebView; texts?:
           </div>
         </Fragment>
       ))}
+      {open && !view.lazyTexts ? <NextCard card={card} view={view} /> : null}
       {peopleBlock}
       {view.lazyTexts ? null : general.map((p, i) => (
         <details className="part gen" key={`g${i}`}>
@@ -312,7 +327,7 @@ export default function CardSheet({ view, children, texts }: { view: CelebView; 
               </div>
             </div>
             {/* Every card's reading is in the server HTML again, hidden until opened (owner 12/21, Google test check 1). */}
-            <CardBody card={card} view={view} texts={texts} />
+            <CardBody card={card} view={view} texts={texts} open={card.key === current} />
           </div>
         ))}
       </div>

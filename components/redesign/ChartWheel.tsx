@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState, useEffect, type KeyboardEvent, type M
 import Icon from '@/components/Icon'
 import type { IconName } from '@/lib/icons/paths'
 import type { VAspect, VBody } from '@/lib/redesign/celeb-view'
-import { BODY_NAME, BODY_ICON, DISC, ELEMENT_OF, SIGN_NAMES, ordinal, bodySlug } from '@/lib/redesign/astro'
+import { BODY_NAME, BODY_ICON, DISC, ELEMENT_OF, SIGN_NAMES, ordinal, bodySlug, READING_ORDER } from '@/lib/redesign/astro'
 import { useCards } from './cards'
 import { Disc } from './Disc'
 import { wheelAngle, spread, orbLimit, HARD, extraPoints, degMin } from '@/lib/redesign/wheel-layout'
@@ -127,8 +127,7 @@ export default function ChartWheel({ bodies, aspects, asc, mc, cusps, system, li
 
   const hasLines = (id: string) => lines.some(l => l.a === id || l.b === id)
   const canRead = (id: string) => cards.has(bodySlug(id))
-  // The reading order on the full-size sheet: Sun, Moon, Rising, then the rest, with the Midheaven last.
-  const stops = !inline ? [] : ['SUN', 'MOON', 'RISING', ...bodies.map(b => b.id).filter(id => id !== 'SUN' && id !== 'MOON'), 'MIDHEAVEN'].filter(canRead)
+  const stops = !inline ? [] : READING_ORDER.filter(canRead)
     .map(id => ({ id, name: nameOf(id), title: cards.title(bodySlug(id)) }))
   const goTo = (id: string, move?: boolean) => {
     if (focus !== id) track('wheel_card')

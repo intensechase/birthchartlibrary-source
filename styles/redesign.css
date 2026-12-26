@@ -496,6 +496,12 @@ body.sheet-open { overflow: hidden; }
 .rdp .part .go::after { content: '→'; margin-left: 6px; }
 .rdp .part .go:hover { color: var(--linkhi); }
 .rdp .sbody { margin-top: 18px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; }
+/* The next reading, at the end of this one. */
+.rdp .sbody .nextcard { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); color: var(--ink); font-size: 16px; font-weight: 600; }
+.rdp .sbody .nextcard .disc { flex: none; }
+.rdp .sbody .nextcard::after { content: '→'; margin-left: auto; color: var(--sub); }
+.rdp .sbody .nextcard:hover { border-color: var(--link); }
+.rdp .sbody .nextcard:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
 .rdp .switch { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 -2px; }
 .rdp .switch a { flex-shrink: 0; border-radius: 50%; padding: 3px; border: 2px solid transparent; }
 .rdp .switch a .disc { width: 34px; height: 34px; opacity: .55; }

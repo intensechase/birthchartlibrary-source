@@ -76,6 +76,16 @@ export const BODY_ICON: Record<string, IconName> = {
 // Card keys in links (?card=moon, ?card=north-node)
 export const bodySlug = (id: string) => id.toLowerCase().replace('_', '-')
 
+// The order a chart is read in: Sun, Moon, Rising, then the rest, with the Midheaven last. The full-size wheel and the
+// cards' Next button share it (owner 12/26), so the two never disagree.
+export const READING_ORDER: readonly string[] = ['SUN', 'MOON', 'RISING', ...BODY_ORDER.slice(2), 'MIDHEAVEN']
+/** The card to read after this one: the planets, then the houses. null = not in the order (an aspect, a sign), or the last. */
+export function nextCard(key: string, has: (key: string) => boolean): string | null {
+  const keys = [...READING_ORDER.map(bodySlug), ...Array.from({ length: 12 }, (_, i) => `house-${i + 1}`)].filter(has)
+  const at = keys.indexOf(key)
+  return at < 0 ? null : keys[at + 1] ?? null
+}
+
 export function signIcon(sign: string): IconName {
   return sign.toLowerCase() as IconName
 }
