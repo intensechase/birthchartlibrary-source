@@ -35,7 +35,7 @@ export default function BlogCTA({ slug, rd }: Props) {
       ? { href: '/account', title: 'See how this applies to you', sub: 'Open your chart and find it in your own placements.' }
       : state === 'no-chart'
         ? { href: '/birth-chart', title: 'Make your birth chart', sub: 'Free, and read in plain words.' }
-        : { href: `/signup?ref=blog-${slug}`, title: 'Your free birth chart', sub: 'See what the planets were doing when you were born.' }
+        : { href: `/birth-chart?ref=blog-${slug}`, title: 'Your free birth chart', sub: 'See what the planets were doing when you were born.' }
     return <div className="nexts cta"><Link className="nx" href={c.href}><b>{c.title}</b><small>{c.sub}</small></Link></div>
   }
 
@@ -64,7 +64,7 @@ export default function BlogCTA({ slug, rd }: Props) {
     <div className="mt-12 p-6 bg-slate-50 border border-slate-200 rounded-xl text-center">
       <p className="font-display text-xl tracking-wide mb-2">Ready to see your chart?</p>
       <p className="text-slate-500 text-sm mb-4">Generate your free birth chart and discover what the planets reveal about you.</p>
-      <Link href={`/signup?ref=blog-${slug}`} className="btn-primary">Create your free chart</Link>
+      <Link href={`/birth-chart?ref=blog-${slug}`} className="btn-primary">Create your free chart</Link>
     </div>
   )
 }

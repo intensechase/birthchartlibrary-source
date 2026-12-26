@@ -54,7 +54,7 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
               <li><Link href="/celebrity-birth-charts/rated-birth-times" className="underline hover:text-slate-800 transition-colors">Browse celebrity charts by birth time rating</Link>, or browse all {libraryCount} charts in the library</li>
               <li><Link href="/calculators/synastry" className="underline hover:text-slate-800 transition-colors">Compare two charts</Link> with the synastry calculator</li>
               <li><Link href="/astrology-interpretations" className="underline hover:text-slate-800 transition-colors">Look up what a placement means</Link>, from Sun in Aries to Pluto in the 12th house</li>
-              <li>Create a free account to save charts and read every placement in your own</li>
+              <li>Create a free account to save charts, share them, and compare any two</li>
             </ul>
           </section>
 

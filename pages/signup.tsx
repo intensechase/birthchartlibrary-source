@@ -118,7 +118,7 @@ export default function SignupPage() {
     <>
       <Head>
         <title>Sign Up | Birth Chart Library</title>
-        <meta name="description" content="Create a free Birth Chart Library account to save your birth chart and read every placement in it." />
+        <meta name="description" content="Create a free Birth Chart Library account to save your birth chart, share it, and compare it with anyone's." />
         <meta name="robots" content="noindex" />
       </Head>
       <AuthShell

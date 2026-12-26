@@ -2,13 +2,14 @@ import { useEffect, useRef } from 'react'
 import type { ReadingTeaser as Teaser } from '@/lib/reading/teaser'
 import { track } from '@/lib/track'
 import Paras from './Paras'
+import { titleOf } from './MinePage'
 
 // The opening of the full reading, under a chart made without an account (owner,
-// 11/23): At a glance and the first thing that stands out. The rest is not in
-// the page at all; the server never sends it.
+// 11/23): the first thing that stands out. Every other text is on this page too, in
+// the cards, so the end points down the page and not to sign-up (owner 12/26).
 const parasOf = (t: string) => t.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
 
-export default function ReadingTeaser({ t, subject, onSave, saveText }: { t: Teaser; subject: string | null; onSave: () => void; saveText: string }) {
+export default function ReadingTeaser({ t, subject }: { t: Teaser; subject: string | null }) {
   const box = useRef<HTMLElement>(null)
   useEffect(() => {
     const el = box.current
@@ -17,18 +18,12 @@ export default function ReadingTeaser({ t, subject, onSave, saveText }: { t: Tea
     io.observe(el)
     return () => io.disconnect()
   }, [])
-  const rest = [
-    t.more.feats ? `${t.more.feats} more ${t.more.feats === 1 ? 'thing' : 'things'} that ${t.more.feats === 1 ? 'stands' : 'stand'} out` : null,
-    'every planet',
-    t.more.houses ? 'all twelve houses' : null,
-    'the patterns they make',
-  ].filter((x): x is string => !!x)
   // Sits right after "What stands out" (design review #18, 12/10). The old "At a glance" block repeated the
   // Big Three word for word from the top of the page, so it is gone; the reading opens with what is new.
   const hasReading = !!t.pair || !!t.first?.entry
   return (
     <section className="rdg teaser" id="reading" ref={box}>
-      {hasReading ? <h2>{subject ? 'The full reading starts here' : 'Your full reading starts here'}</h2> : null}
+      {hasReading ? <h2>Start here</h2> : null}
       {hasReading && subject ? <p className="lede">Every entry is written as if speaking to {subject}, so read “you” as {subject}.</p> : null}
       {t.pair ? (
         <div className="pairx">
@@ -47,8 +42,8 @@ export default function ReadingTeaser({ t, subject, onSave, saveText }: { t: Tea
         </>
       ) : null}
       <div className="mbar">
-        <div><b>The rest comes with a free account</b><span>{`${rest.slice(0, -1).join(', ')} and ${rest[rest.length - 1]}`.replace(/^./, c => c.toUpperCase())}, in plain words.</span></div>
-        <button type="button" className="btn" onClick={onSave}>{saveText}</button>
+        <div><b>The rest of {titleOf(subject).whose} reading is on this page</b><span>Tap any {t.more.houses ? 'planet, house, or aspect' : 'planet or aspect'} to read it. No account needed.</span></div>
+        <a className="btn" href="#planets">Go to {subject ? 'the' : 'your'} planets</a>
       </div>
     </section>
   )

@@ -199,7 +199,7 @@ export default function ChartTool({ head, title, sub, submitText, submitTextOthe
           top={focus ? <AnswerStrip view={held.chart.view} focus={focus} whose={held.isForSelf ? 'Your' : `${subject}’s`} /> : null}
           line={<KeptLine until={held.until ?? null} isForSelf={held.isForSelf} account={account} inTab={!!readTab() && !held.until} onSave={save} onRemove={remove} />}
           /* Right after "What stands out", not after the whole chart (design review #18, 12/10). */
-          mid={held.teaser && !account ? <ReadingTeaser t={held.teaser} subject={subject} onSave={save} saveText="Save free and read on" /> : null}
+          mid={held.teaser && !account ? <ReadingTeaser t={held.teaser} subject={subject} /> : null}
           foot={(
             <>
               <div className="mbar next">

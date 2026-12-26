@@ -41,12 +41,12 @@ export default function MinePage({ chart, top, line, mid, foot, plain, heading, 
 // Made without an account: how long it lasts here, and how to keep it.
 export function KeptLine({ until, isForSelf, account, inTab, onSave, onRemove }: { until: number | null; isForSelf: boolean; account: boolean; inTab: boolean; onSave: () => void; onRemove: () => void }) {
   const day = until ? new Date(until).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : null
-  const keep = account ? 'Save it to your account to keep it.' : 'Save it free to keep it.'
+  const keep = account ? 'Save it to your account to keep it.' : isForSelf ? 'Save it free to keep it longer, share it, or open it on another device.' : 'Save it free to keep it.'
   return (
     <div className="mbar">
       <div>
         <b>{day ? `Kept on this device until ${day}.` : inTab ? 'Here until you close this tab.' : 'This chart is not saved yet.'}</b>
-        <span>{keep}{isForSelf && !account ? ' The full reading comes with it.' : ''}</span>
+        <span>{keep}</span>
       </div>
       <div className="acts">
         <button type="button" className="btn" onClick={onSave}>Save this chart</button>
