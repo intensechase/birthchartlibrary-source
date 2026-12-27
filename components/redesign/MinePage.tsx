@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { CelebView } from '@/lib/redesign/celeb-view'
+import { track } from '@/lib/track'
 import CelebPage from './CelebPage'
 
 // A visitor's chart in the celebrity layout (stage 'mine'). What sits under the
@@ -35,6 +36,16 @@ export default function MinePage({ chart, top, line, mid, foot, plain, heading, 
         cardTexts={cardTexts}
       />
     </main>
+  )
+}
+
+// To the comparison tool. Top = under the Big Three (owner 12/27: it was only at the very end, after the whole reading).
+// Without a chartId (a guest), the tool finds the chart kept on this device.
+export function CompareLink({ chartId, own, place }: { chartId?: string; own?: boolean; place: 'mine-top' | 'mine-bottom' }) {
+  return (
+    <Link className={place === 'mine-top' ? 'btn ghost' : 'btn'} href={`/calculators/synastry${chartId ? `?chart=${chartId}` : ''}`} onClick={() => track('compare_clicked', place)}>
+      {own ? 'Compare with a friend or celebrity' : 'Compare charts'}
+    </Link>
   )
 }
 
@@ -77,6 +88,7 @@ export function OwnerLine({ chartId, own, subject, privacy }: { chartId: string;
     <>
       <div className="mbtns">
         <a className="btn" href="#stands-out">{readLabel(own, subject)}</a>
+        <CompareLink chartId={chartId} own={own} place="mine-top" />
         <Link className="tlink" href={`/birth-chart/${chartId}/edit`}>Edit birth details</Link>
       </div>
       <OwnerPrivacy chartId={chartId} own={own} {...privacy} />
@@ -138,7 +150,7 @@ function OwnerPrivacy({ chartId, own, isPublic: start, timed, shareText, ogUrl, 
 export function OwnerFoot({ chartId, own }: { chartId: string; own?: boolean }) {
   return (
     <div className="mbar next">
-      <Link className="btn" href={`/calculators/synastry?chart=${chartId}`}>{own ? 'Compare with someone' : 'Compare charts'}</Link>
+      <CompareLink chartId={chartId} own={own} place="mine-bottom" />
       <Link className="btn ghost" href="/birth-chart?for=someone">Make another chart</Link>
       <Link className="tlink" href="/account">All your charts</Link>
     </div>

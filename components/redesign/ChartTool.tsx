@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import MineForm, { type MineFormValues } from '@/components/redesign/MineForm'
-import MinePage, { KeptLine } from '@/components/redesign/MinePage'
+import MinePage, { CompareLink, KeptLine } from '@/components/redesign/MinePage'
 import ReadingTeaser from '@/components/redesign/ReadingTeaser'
 import { PENDING_KEY, holdInTab, isSignedIn, keepOwn, readKept, readTab, removeKept, sayOwnChart, type HeldChart, type PendingChart } from '@/lib/kept-chart'
 import { safeSessionSet } from '@/lib/safe-storage'
@@ -197,13 +197,13 @@ export default function ChartTool({ head, title, sub, submitText, submitTextOthe
         <Head><title>Birth chart | Birth Chart Library</title><meta name="robots" content="noindex" /></Head>
         <MinePage chart={held.chart} plain={!!focus}
           top={focus ? <AnswerStrip view={held.chart.view} focus={focus} whose={held.isForSelf ? 'Your' : `${subject}’s`} /> : null}
-          line={<KeptLine until={held.until ?? null} isForSelf={held.isForSelf} account={account} inTab={!!readTab() && !held.until} onSave={save} onRemove={remove} />}
+          line={<><KeptLine until={held.until ?? null} isForSelf={held.isForSelf} account={account} inTab={!!readTab() && !held.until} onSave={save} onRemove={remove} /><div className="mbtns"><CompareLink own={held.isForSelf} place="mine-top" /></div></>}
           /* Right after "What stands out", not after the whole chart (design review #18, 12/10). */
           mid={held.teaser && !account ? <ReadingTeaser t={held.teaser} subject={subject} /> : null}
           foot={(
             <>
               <div className="mbar next">
-                <Link className="btn" href="/calculators/synastry">{held.isForSelf ? 'Compare with someone' : 'Compare two charts'}</Link>
+                <CompareLink own={held.isForSelf} place="mine-bottom" />
                 <Link className="btn ghost" href="/birth-chart?for=someone">Make another chart</Link>
               </div>
             </>

@@ -61,7 +61,7 @@
     "SUN_Virgo",
     "URANUS_Sagittarius",
     "VENUS_Cancer",
-    "VENUS_Taurus"
+    "VENUS_Taurus", "VENUS_Aries", "VENUS_Gemini", "VENUS_Leo", "VENUS_Virgo", "VENUS_Libra", "VENUS_Scorpio", "VENUS_Sagittarius", "VENUS_Capricorn", "VENUS_Aquarius", "VENUS_Pisces"
   ],
   "house": [
     "CHIRON_H1",
