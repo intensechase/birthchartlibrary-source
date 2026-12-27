@@ -116,5 +116,43 @@
     "VENUS_Cancer_H9",
     "VENUS_Taurus_H2",
     "VENUS_Taurus_H3"
+  ],
+  "aspect": [
+    "JUPITER_sextile_URANUS",
+    "JUPITER_square_SATURN",
+    "JUPITER_trine_PLUTO",
+    "MARS_conjunction_NEPTUNE",
+    "MARS_opposition_JUPITER",
+    "MARS_sextile_JUPITER",
+    "MARS_sextile_PLUTO",
+    "MARS_trine_URANUS",
+    "MERCURY_conjunction_MARS",
+    "MERCURY_opposition_JUPITER",
+    "MERCURY_square_NEPTUNE",
+    "MERCURY_square_SATURN",
+    "MERCURY_square_URANUS",
+    "MERCURY_trine_URANUS",
+    "MOON_opposition_MARS",
+    "MOON_opposition_NEPTUNE",
+    "MOON_square_MERCURY",
+    "MOON_square_PLUTO",
+    "MOON_trine_JUPITER",
+    "MOON_trine_PLUTO",
+    "MOON_trine_SATURN",
+    "NEPTUNE_sextile_PLUTO",
+    "SUN_conjunction_MARS",
+    "SUN_conjunction_MERCURY",
+    "SUN_square_SATURN",
+    "SUN_trine_NEPTUNE",
+    "SUN_trine_URANUS",
+    "VENUS_sextile_JUPITER",
+    "VENUS_trine_MARS",
+    "VENUS_trine_SATURN"
+  ],
+  "angle": [
+    "ASC_Libra",
+    "ASC_Pisces",
+    "MC_Cancer",
+    "MC_Sagittarius"
   ]
 }

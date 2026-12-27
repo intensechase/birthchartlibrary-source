@@ -133,7 +133,10 @@ export default function HouseDetailPage({ house, num, houseName, title, descript
               { id: 'planets', label: 'Planets' },
             ]} />
 
-            <Prose id="about" title={`About the ${ord} house`} text={hub.description} />
+            <Prose id="about" title={`About the ${ord} house`} text={hub.description}>
+              {/* Pilot on one house (site review #5, 12/26). */}
+              {num === 8 ? <p className="askline">Is anything in your 8th house? <Link href="/birth-chart?ref=house-8-top">Look at your own chart</Link>. You&rsquo;ll need your birth time.</p> : null}
+            </Prose>
             <RealCharts path={`/astrology-houses/${num}`} />
             <Prose id="depth" title="In depth" text={hub.inDepth} />
             <Prose id="axis" title={`The ${ord} and ${ordinal(opp)} house axis`} text={hub.oppositeAxis} />

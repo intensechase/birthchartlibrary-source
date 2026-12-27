@@ -67,7 +67,7 @@ function PartHead({ p }: { p: VPart }) {
 function PartBody({ p, card }: { p: VPart; card: VCard }) {
   return (
     <>
-      <ReadMore text={p.text} lead={40} />
+      <ReadMore text={p.text} lead={p.whole ? Infinity : 40} />
       {p.dig && card.dignity ? <DignityTable cells={card.dignity.cells} /> : null}
       {p.more ? <Link className="go" href={p.more.href}>{p.more.label}</Link> : null}
     </>

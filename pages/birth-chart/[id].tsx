@@ -152,8 +152,8 @@ export default function ChartDetailPage({ noData, chartData, label, birthDate, b
 
   const shareText = [sunSign && `${sunSign} Sun`, moonSign && `${moonSign} Moon`, risingSign && `${risingSign} Rising`].filter(Boolean).join(', ')
   const privacy = { isPublic, timed: !!birthTime, shareText, ogUrl: buildOgUrl, fileBase: (label || 'birth-chart').toLowerCase().replace(/\s+/g, '-') }
-  const line = isOwner ? <OwnerLine chartId={chartId} own={!subjectName} subject={subjectName} privacy={privacy} /> : undefined
-  const foot = isOwner ? <OwnerFoot chartId={chartId} own={!subjectName} /> : <SharedBar />
+  const line = isOwner ? <OwnerLine chartId={chartId} own={!subjectName} subject={subjectName} privacy={privacy} /> : <SharedBar place="top" />
+  const foot = isOwner ? <OwnerFoot chartId={chartId} own={!subjectName} /> : <SharedBar place="end" />
   const heading = isOwner ? undefined : subjectName ? titleOf(subjectName) : { title: 'A shared birth chart', whose: 'this person’s' }
   return (
     <>

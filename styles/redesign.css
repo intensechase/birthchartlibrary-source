@@ -568,6 +568,17 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp-cookie .ghost { min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--sub); }
 .rdp-cookie .ghost:hover { color: var(--fg); }
 .rdp-cookie .btn { min-height: 44px; }
+.rdp-cookie .short { display: none; }
+/* One row on phones, so it doesn't cover the chart button (site review #7, 12/26). */
+@media (max-width: 600px) {
+  .rdp-cookie .in { flex-wrap: nowrap; gap: 8px; padding: 8px 8px 8px 14px; }
+  .rdp-cookie p { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.35; }
+  .rdp-cookie .long { display: none; }
+  .rdp-cookie .short { display: inline; }
+  .rdp-cookie .btns { gap: 0; }
+  .rdp-cookie .ghost { padding: 0 12px; }
+  .rdp-cookie .btn { padding: 0 16px; }
+}
 
 /* Home page (Issue 17, model docs/redesign/models/home-model.html). Phone: one column in
    the order a visitor wants (find someone, chart of the day, today, more people, you,
@@ -1059,6 +1070,8 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .lsec { padding-top: 32px; scroll-margin-top: 72px; }
 .rdp .lsec h2 { font-size: 24px; font-weight: 650; margin-bottom: 10px; }
 .rdp .lsec .lede { color: var(--sub); }
+.rdp .lsec .askline { margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: var(--panel2); }
+.rdp .lsec .askline a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .rdp .lrn .bandhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .rdp .lrn .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; color: var(--link); }
 .rdp .reals { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 22px; }

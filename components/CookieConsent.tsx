@@ -28,7 +28,7 @@ export default function CookieConsent() {
   return (
     <div className="rdp rdp-cookie" role="region" aria-label="Cookie choice">
       <div className="in">
-        <p>We use cookies for analytics and for the ads that keep this site free. <a href="/privacy">Privacy policy</a></p>
+        <p><span className="long">We use cookies for analytics and for the ads that keep this site free.</span><span className="short">Cookies for analytics and ads.</span> <a href="/privacy">Privacy policy</a></p>
         <div className="btns">
           <button onClick={decline} className="ghost">Decline</button>
           <button onClick={accept} className="btn">Accept</button>

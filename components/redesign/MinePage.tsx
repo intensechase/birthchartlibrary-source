@@ -56,12 +56,12 @@ export function KeptLine({ until, isForSelf, account, inTab, onSave, onRemove }:
   )
 }
 
-// A shared link, opened by someone else.
-export function SharedBar() {
+// A shared link, opened by someone else: under the Big Three (site review #6, 12/26) and again at the end.
+export function SharedBar({ place }: { place: 'top' | 'end' }) {
   return (
     <div className="mbar">
       <div><b>A chart someone shared with you.</b><span>Yours is free, read the same way.</span></div>
-      <Link className="btn" href="/birth-chart?ref=shared-chart">Make my chart</Link>
+      <Link className="btn" href={place === 'top' ? '/birth-chart?ref=shared-chart-top' : '/birth-chart?ref=shared-chart'}>Make my chart</Link>
     </div>
   )
 }

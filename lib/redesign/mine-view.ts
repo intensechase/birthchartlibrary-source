@@ -33,6 +33,7 @@ export async function buildMineView(m: MineInput): Promise<CelebView> {
     tierSource: null,
     frontPageSkip: true, // no ads on a personal chart
     you: !m.subjectName,
+    wholeReadings: true,
   })
   // The reader's own Big Three use the full reading's opening lines, written to
   // "you". Someone else's chart keeps the third person card text (signLine).

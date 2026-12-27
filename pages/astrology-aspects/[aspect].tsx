@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import Head from 'next/head'
+import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import { ASPECTS, ASPECT_ORDER } from '@/lib/interpretations/aspects'
 import { aspectTexts, type AspectText } from '@/lib/content/aspects'
@@ -21,6 +23,12 @@ interface AspectPageProps {
   prevName: string | null
   nextSlug: string | null
   nextName: string | null
+}
+
+// The reader's own chart, right after the answer (site review #5, 12/26). A pilot on two pages, each in its own words.
+const ASK: Record<string, ReactNode> = {
+  sextile: <p className="askline">Do you have a sextile? <Link href="/birth-chart?ref=sextile-top">Make your free chart and see</Link></p>,
+  conjunction: <p className="askline">Which of your planets sit together? <Link href="/birth-chart?ref=conjunction-top">Find the conjunctions in your chart</Link></p>,
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -107,7 +115,7 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
           { label: 'Known for', value: info.keywords.slice(2, 4).join(', ') },
         ]} />
 
-        <Prose title={`What a ${info.name.toLowerCase()} means`} text={info.description} />
+        <Prose title={`What a ${info.name.toLowerCase()} means`} text={info.description}>{ASK[slug]}</Prose>
         <AspectWheel key={slug} start={slug} known={known} data={wheel} />
         <RealCharts path={`/astrology-aspects/${slug}`} />
         <Prose title="In your chart" text={info.inYourChart} />

@@ -13,7 +13,7 @@ import { hubTexts } from '@/lib/content/hubs'
 import { cardTexts } from './card-words'
 import type { Entry } from '@/lib/content/you'
 import { youTexts } from '@/lib/content/you'
-import { useCombined } from '@/lib/content/voice'
+import { useCombined, isRewritten } from '@/lib/content/voice'
 import { ASPECTS, ASPECT_ORDER, natalOrb } from '@/lib/interpretations/aspects'
 import { query } from '@/lib/db'
 import { FRONT_PAGE_OK_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
@@ -37,7 +37,8 @@ import { shortName, friendName } from '@/lib/short-name'
 // alt: with no birth time, the other sign this body held on the birth day (it changed sign that day).
 export interface VBody { id: string; sign: string; deg: number; lon: number; house: number | null; retro: boolean; dignity: Dignity | null; dignity2?: Dignity | null; alt?: { sign: string; when: 'earlier' | 'later' }; noDeg?: true }
 export interface VLink { href: string; label: string }
-export interface VPart { head: string; icon?: IconName; sign?: string; text: string; more?: VLink; dig?: boolean }
+// whole: shown in full, without Read more (personal charts, texts rewritten in the current voice; site review #4, 12/26).
+export interface VPart { head: string; icon?: IconName; sign?: string; text: string; more?: VLink; dig?: boolean; whole?: true }
 export interface VChip { label: string; small?: string; icons?: IconName[]; card?: string; href?: string; tone?: 'dominant' | 'lacking' | 'plain'; compact?: true }
 export interface VDisc { color: string; icon?: IconName; mark?: string; text?: string; house?: number }
 export interface VCard {
@@ -223,6 +224,8 @@ async function buildOneView(opts: {
   you?: boolean
   // 'W' = the chart's houses are Whole Sign (built by buildCelebView for the switch).
   houseSystem?: 'P' | 'W'
+  // Personal charts: texts in the current voice are shown whole. House cards keep the fold: they repeat the planets' texts.
+  wholeReadings?: boolean
   // The meaning sentences behind the code-built lines (lib/redesign/lines.ts). Made once per chart.
   lines?: Lines
 }): Promise<CelebView> {
@@ -259,6 +262,7 @@ async function buildOneView(opts: {
   // The reader's own chart also gets the reading page's entries (lib/reading/entries.ts, 'you' voice):
   // aspects, the sign on each house, Sun with rising. Each becomes the reading (12/8: the reading page folds into
   // the chart page). "In short" / "Watch for" were retired 12/9 and their columns dropped 12/11 (migration 0023).
+  const whole = (key: string): { whole?: true } => (opts.wholeReadings && isRewritten(key) ? { whole: true } : {})
   const youEntry = (key: string): Entry | null => (opts.you ? ENTRIES[key] ?? null : null)
   const entryParts = (e: Entry, head: string, icon?: IconName, sign?: string): VPart[] => e.plain
     // Plain voice (12/9): the text alone, like the placement cards; no hook, "In short" or "Watch for".
@@ -410,7 +414,7 @@ ${e.text}` },
     const couldBe = !b.alt ? [b.sign] : b.alt.when === 'earlier' ? [b.alt.sign, b.sign] : [b.sign, b.alt.sign]
     for (const s of couldBe) {
       const inSign = getPlanetInSign(id, s)
-      if (inSign) parts.push({ head: `${BODY_NAME[id]} in ${s}`, sign: s, text: inSign, more: { href: `/interpretations/${slugP}-in-${s.toLowerCase()}`, label: `${BODY_NAME[id]} in ${s} in other charts` } })
+      if (inSign) parts.push({ head: `${BODY_NAME[id]} in ${s}`, sign: s, text: inSign, ...whole(`${id}_${s}`), more: { href: `/interpretations/${slugP}-in-${s.toLowerCase()}`, label: `${BODY_NAME[id]} in ${s} in other charts` } })
     }
     let dignity: VCard['dignity']
     if (b.dignity) {
@@ -462,8 +466,9 @@ ${e.text}` },
       if (sky) parts.push({ head: opts.you ? 'The sky when you were born' : `The sky when ${name} was born`, icon: 'sun', text: sky })
     }
     if (b.house && !onAngleSameHouse) {
-      const inHouse = getCombo(id, b.sign, b.house) || getPlanetInHouse(id, b.house)
-      if (inHouse) parts.push({ head: `${BODY_NAME[id]} in the ${ordinal(b.house)} house`, icon: BODY_ICON[id], text: inHouse, more: { href: `/interpretations/${slugP}-in-house-${b.house}`, label: `${BODY_NAME[id]} in the ${ordinal(b.house)} house in other charts` } })
+      const combo = getCombo(id, b.sign, b.house)
+      const inHouse = combo || getPlanetInHouse(id, b.house)
+      if (inHouse) parts.push({ head: `${BODY_NAME[id]} in the ${ordinal(b.house)} house`, icon: BODY_ICON[id], text: inHouse, ...whole(combo ? `${id}_${b.sign}_H${b.house}` : `${id}_H${b.house}`), more: { href: `/interpretations/${slugP}-in-house-${b.house}`, label: `${BODY_NAME[id]} in the ${ordinal(b.house)} house in other charts` } })
     }
     const people = peopleOf[id] ?? []
     cards[slugP] = {
@@ -489,7 +494,7 @@ ${e.text}` },
       chips: byId[r] ? [{ small: 'Chart ruler', label: `${BODY_NAME[r]} ${ordinal(byId[r].house!)}`, icons: [BODY_ICON[r]], card: bodySlug(r) }] : [],
       parts: [
         { head: 'What the rising sign is', icon: 'ascendant', text: lead(ANGLE_GENERAL.ASC), more: { href: '/rising-signs', label: 'All twelve rising signs' } },
-        ...(angleIn('ASC', risingSign) ? [{ head: `${risingSign} rising`, sign: risingSign, text: (opts.you && YOU_RISING[risingSign]) || angleIn('ASC', risingSign), more: { href: `/rising-signs/${risingSign.toLowerCase()}`, label: `All about ${risingSign} rising` } }] : []),
+        ...(angleIn('ASC', risingSign) ? [{ head: `${risingSign} rising`, sign: risingSign, text: (opts.you && YOU_RISING[risingSign]) || angleIn('ASC', risingSign), ...whole(`ASC_${risingSign}`), more: { href: `/rising-signs/${risingSign.toLowerCase()}`, label: `All about ${risingSign} rising` } }] : []),
         // Owner's own chart: how the Sun sign and the rising sign read together (reading page entry).
         ...(byId.SUN && !byId.SUN.alt && youEntry(`SUN_ASC:${byId.SUN.sign}|${risingSign}`) ? entryParts(youEntry(`SUN_ASC:${byId.SUN.sign}|${risingSign}`)!, `${byId.SUN.sign} Sun with ${risingSign} rising`, 'sun') : []),
       ],
@@ -501,7 +506,7 @@ ${e.text}` },
       disc: { color: DISC.RISING, icon: 'midheaven' }, chips: [],
       parts: [
         { head: 'What the Midheaven is', icon: 'midheaven', text: lead(ANGLE_GENERAL.MC), more: { href: '/learn/angles', label: 'The four angles of a chart' } }, // review #13, 12/10
-        ...(angleIn('MC', mcSign) ? [{ head: `Midheaven in ${mcSign}`, sign: mcSign, text: (opts.you && YOU_MC[mcSign]) || angleIn('MC', mcSign) }] : []),
+        ...(angleIn('MC', mcSign) ? [{ head: `Midheaven in ${mcSign}`, sign: mcSign, text: (opts.you && YOU_MC[mcSign]) || angleIn('MC', mcSign), ...whole(`MC_${mcSign}`) }] : []),
       ],
     }
     cards['chart-ruler'] = {
@@ -650,8 +655,8 @@ ${e.text}` },
       parts: [
         { head: `What ${art(x.type)} is`, icon: x.type as IconName, text: lead(aspectTx.byType[x.type].description, seen ? 1 : 70), more: { href: `/astrology-aspects/${x.type}`, label: `All about the ${x.type}` } },
         ...(youEntry(`${x.a}|${x.type}|${x.b}`)
-          ? entryParts(youEntry(`${x.a}|${x.type}|${x.b}`)!, `${an} and ${bn}`, BODY_ICON[x.a])
-          : [{ head: `${an} and ${bn}`, icon: BODY_ICON[x.a], text: pairText }]),
+          ? entryParts(youEntry(`${x.a}|${x.type}|${x.b}`)!, `${an} and ${bn}`, BODY_ICON[x.a]).map(p => ({ ...p, ...whole(`${x.a}_${x.type}_${x.b}`) }))
+          : [{ head: `${an} and ${bn}`, icon: BODY_ICON[x.a], text: pairText, ...whole(`${x.a}_${x.type}_${x.b}`) }]),
       ],
     }
   }
