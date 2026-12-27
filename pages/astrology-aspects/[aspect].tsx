@@ -31,6 +31,22 @@ const ASK: Record<string, ReactNode> = {
   conjunction: <p className="askline">Which of your planets sit together? <Link href="/birth-chart?ref=conjunction-top">Find the conjunctions in your chart</Link></p>,
 }
 
+// The same aspect between two people's charts (searched for, and not covered by the texts above it). Page copy, not a reading.
+const BETWEEN: Record<string, { text: string; link: string }> = {
+  sextile: {
+    text: `Between two charts, a sextile means one person's planet is about 60 degrees from the other person's. It's an easy friendliness. When one person's Venus is sextile the other's Mars, there's interest, and nobody feels chased.\n\nIt's rarely what sweeps anyone off their feet. It's more likely the reason they're still talking when the restaurant wants to close.`,
+    link: 'Look for sextiles between two charts',
+  },
+  conjunction: {
+    text: `Between two charts, a conjunction means one person's planet sits in the same spot as the other person's, and both people tend to notice. With the Moon of one on the Sun of the other, they may be comfortable together before they've worked out why. Saturn on Venus is more serious. There's loyalty in it, and sometimes a feeling of having to measure up.\n\nA conjunction is one of the strongest links two charts can have. As in a single chart, the planets decide whether it's an easy one.`,
+    link: 'Find the conjunctions between two charts',
+  },
+  trine: {
+    text: `Between two charts, a trine is the part nobody has to discuss. With Moon trine Moon, two people get upset in ways the other one understands, and that saves a lot of explaining. An old favorite for couples is the Sun of one person in trine with the Moon of the other.\n\nIt can be so easy that they forget to mention it's going well.`,
+    link: 'See the trines between two charts',
+  },
+}
+
 export const getStaticPaths: GetStaticPaths = async () => {
   return {
     paths: ASPECT_ORDER.map(slug => ({ params: { aspect: slug } })),
@@ -79,11 +95,11 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
   const aspectFaqs = [
     {
       question: `What does a ${info.name.toLowerCase()} mean in astrology?`,
-      answer: descParagraphs[0]?.trim().slice(0, 450) ?? description,
+      answer: descParagraphs[0]?.trim() ?? description,
     },
     {
       question: `Is a ${info.name.toLowerCase()} good or bad in a birth chart?`,
-      answer: `A ${info.name.toLowerCase()} is considered ${info.nature}. ${info.inYourChart.slice(0, 380).trim()}`,
+      answer: `A ${info.name.toLowerCase()} is considered ${info.nature}. ${info.inYourChart.split('\n\n')[0].trim()}`,
     },
   ]
 
@@ -120,6 +136,11 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
         <RealCharts path={`/astrology-aspects/${slug}`} />
         <Prose title="In your chart" text={info.inYourChart} />
         <Prose title="Working with it" text={info.workingWithIt} />
+        {BETWEEN[slug] ? (
+          <Prose title="Between two people" text={BETWEEN[slug].text}>
+            <p className="askline"><Link href={`/calculators/synastry?ref=${slug}-between`}>{BETWEEN[slug].link}</Link></p>
+          </Prose>
+        ) : null}
 
         <section className="lsec">
           <h2>Planet pairs</h2>

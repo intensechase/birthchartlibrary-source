@@ -21,6 +21,19 @@ export const REAL_CHARTS: Record<string, RealChartSet> = {
         text: 'Mars moves. Uranus changes direction and tells nobody. On a stage that was a dozen voices in a few minutes, with the audience running to keep up.' },
     ],
   },
+  // Jobs: the class and the ten years are from his 2005 Stanford address. Fonda and Ball: from their bios here.
+  '/astrology-aspects/sextile': {
+    lede: 'Three people born with two planets a sixth of the sky apart.',
+    button: 'See the sextiles in your chart',
+    people: [
+      { slug: 'steve-jobs', name: 'Steve Jobs', sign: 'Pisces', what: 'Venus in Capricorn, Saturn in Scorpio, within 0.1° of exact',
+        text: 'Venus likes a beautiful thing. Saturn wants it done properly. He had already dropped out of college when he took a class in calligraphy, with no use for it in mind. About ten years later it went into the lettering on the first Mac.' },
+      { slug: 'jane-fonda', name: 'Jane Fonda', sign: 'Sagittarius', what: 'Sun in Sagittarius, Mars in Aquarius, 0.6° from exact',
+        text: 'The Sun is who a person is, and Mars is effort. She was already a movie star when she put the two together on a workout tape. In 2005, 60 Minutes was still calling her the workout queen.' },
+      { slug: 'lucille-ball', name: 'Lucille Ball', sign: 'Leo', what: 'Moon in Capricorn, Jupiter in Scorpio, 0.9° from exact',
+        text: 'Jupiter sees a chance, and a Capricorn Moon asks who will own it. She and Desi Arnaz took lower salaries so the show would be theirs. In 1962 she bought out his shares and ran the studio.' },
+    ],
+  },
   '/astrology-aspects/trine': {
     lede: 'Three people born with two planets a third of the sky apart.',
     button: 'See the trines in your chart',
