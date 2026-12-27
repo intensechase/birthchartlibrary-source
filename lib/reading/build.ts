@@ -24,7 +24,7 @@ export interface Reading {
   birthLine: string; place: string; hasTime: boolean
   sect: string | null // day or night chart sentence; null without a birth time
   big: { key: string; label: string; sub: string; disc: VDisc; hook: string | null; either?: { sign: string; hook: string }[] }[]
-  pair: { title: string; entry: Entry } | null
+  sun: { title: string; entry: Entry } | null // the Sun sign text; null when the Sun changed sign that day and there is no time
   feats: RAspect[]
   kite: { corners: string[]; tip: string; element: string; tipHouse: number | null; entry: Entry; lon: Record<string, number> } | null
   planets: RPlanet[]
@@ -132,9 +132,9 @@ export function buildReading(v: CelebView, birth: { date: string; time: string |
     const both = body?.alt ? bothSigns(body).flatMap(sign => { const hook = hookOf(b.card, sign); return hook ? [{ sign, hook }] : [] }) : undefined
     return { key: b.card, label: b.label, sub: subs[b.card] ?? '', disc: b.disc, hook: hookOf(b.card, b.sign), ...(both ? { either: both } : {}) }
   })
-  const sun = by.SUN?.sign, rising = v.risingSign
-  const pairEntry = sun && rising ? ENTRIES[`SUN_ASC:${sun}|${rising}`] : undefined
-  const pair = pairEntry ? { title: `${sun} Sun with ${rising} rising`, entry: pairEntry } : null
+  const sunSign = by.SUN && !by.SUN.alt ? by.SUN.sign : null
+  const sunText = sunSign ? YOU_IN_SIGN[`SUN_${sunSign}`] : undefined
+  const sun: Reading['sun'] = sunText ? { title: `Sun in ${sunSign}`, entry: { plain: true, hook: '', text: sunText } } : null
 
   // planets: sign and house text from the chart's own cards, aspects tightest first
   const planets: RPlanet[] = []
@@ -181,7 +181,7 @@ export function buildReading(v: CelebView, birth: { date: string; time: string |
     time = `, ${((hh + 11) % 12) + 1}:${String(mm).padStart(2, '0')} ${hh < 12 ? 'a.m.' : 'p.m.'}`
   }
   return {
-    birthLine: fmt + time, place: birth.city, hasTime, big, pair, feats, kite, planets, houses, groups: v.groups, changed: v.signChanges,
+    birthLine: fmt + time, place: birth.city, hasTime, big, sun, feats, kite, planets, houses, groups: v.groups, changed: v.signChanges,
     summary: v.bigThree.map(b => b.label).join(', '),
     sect: v.sect,
   }

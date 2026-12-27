@@ -12,7 +12,7 @@ describe('which house text a planet card shows (12/24)', () => {
   it('knows which texts are shown whole', () => {
     expect(isRewritten('SUN_Leo')).toBe(true)
     expect(isRewritten('SUN_trine_NEPTUNE')).toBe(true)
-    expect(isRewritten('SUN_Taurus')).toBe(false)
+    expect(isRewritten('SUN_NotASign')).toBe(false)
   })
 
   it('every listed text exists with both versions', () => {
