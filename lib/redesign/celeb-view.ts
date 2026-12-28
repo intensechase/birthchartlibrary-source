@@ -19,7 +19,7 @@ import { query } from '@/lib/db'
 import { FRONT_PAGE_OK_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { formatBirthTime } from '@/lib/format-birth'
 import { sunSkyLine } from '@/lib/reading/sun-sky'
-import { RATING_SENTENCE } from '@/lib/birth-time-source'
+import { RATING_SENTENCE, VERIFIED_RATINGS } from '@/lib/birth-time-source'
 import type { IconName } from '@/lib/icons/paths'
 import { aspectAllDay, daySpans, degreeAllDay, roughSpans, signAt, type Span } from '@/lib/day-span'
 import {
@@ -32,6 +32,7 @@ import {
 import { dignityTag } from './dignity-tag'
 import { chartLines, type Lines } from './lines'
 import { shortName, friendName } from '@/lib/short-name'
+import { angleAspects, onAngle, type AngleAspect } from './angle-aspects'
 
 // ---------- view types (plain JSON, passed as props) ----------
 // alt: with no birth time, the other sign this body held on the birth day (it changed sign that day).
@@ -331,6 +332,32 @@ ${e.text}` },
     return { label: `${cap(x.type)} ${BODY_NAME[o]}`, small: x.loose ? undefined : `${x.orb.toFixed(1)}°`, icons: [x.type as IconName, BODY_ICON[o]], card: x.key }
   })
 
+  // ---- aspects to the rising point and the Midheaven (owner 12/28; lib/redesign/angle-aspects.ts) ----
+  // Personal charts, and celebrities whose birth time has a real source: a few minutes' error changes which ones appear.
+  const goodTime = hasTime && (slug === 'your-chart' || (VERIFIED_RATINGS as readonly string[]).includes(opts.tierSource?.rating ?? ''))
+  const angleText = (id: string, type: string, ang: 'ASC' | 'MC') => (opts.you ? youEntry(`${id}|${type}|${ang}`)?.text : aspectTx.pairText(type, id, ang)) ?? ''
+  const angleOf = (ang: 'ASC' | 'MC', lon: number) => ({
+    on: hasTime ? onAngle(ten, lon) : [],
+    near: goodTime ? angleAspects(ten, lon, (id, type) => !!angleText(id, type, ang)) : [],
+  })
+  const angles = { ASC: angleOf('ASC', chart.ascendant), MC: angleOf('MC', chart.midheaven) }
+  const ANGLE_CARD = { ASC: { card: 'rising', label: 'rising sign', icon: 'ascendant' as IconName }, MC: { card: 'midheaven', label: 'Midheaven', icon: 'midheaven' as IconName } }
+  // On a planet's card: a link to the reading. On the angle's card: a link back to each planet.
+  const planetAngleChips = (id: string): VChip[] => (['ASC', 'MC'] as const).flatMap(ang => angles[ang].near.filter(x => x.id === id)
+    .map(x => ({ label: `${cap(x.type)} ${ANGLE_CARD[ang].label}`, small: `${x.orb.toFixed(1)}°`, icons: [x.type as IconName, ANGLE_CARD[ang].icon], card: ANGLE_CARD[ang].card })))
+  const angleChips = (ang: 'ASC' | 'MC'): VChip[] => [...angles[ang].on, ...angles[ang].near]
+    .map((x: AngleAspect) => ({ label: `${cap(x.type)} ${BODY_NAME[x.id]}`, small: `${x.orb.toFixed(1)}°`, icons: [x.type as IconName, BODY_ICON[x.id]], card: bodySlug(x.id) }))
+  const angleParts = (ang: 'ASC' | 'MC'): VPart[] => {
+    const { near } = angles[ang]
+    if (!near.length) return []
+    // Someone else's chart gets the plain name of the aspect: "what Elvis is known for" over a general text read as a fact about him.
+    const headOf = (x: AngleAspect) => (opts.you ? `${BODY_NAME[x.id]} and ${ang === 'ASC' ? 'how you come across' : 'what you’re known for'}` : `${BODY_NAME[x.id]} ${x.type} the ${ANGLE_CARD[ang].label}`)
+    return [
+      ...near.map(x => ({ head: headOf(x), icon: BODY_ICON[x.id], text: angleText(x.id, x.type, ang), ...whole(`${x.id}_${x.type}_${ang}`) })),
+      { head: 'About the birth time', text: `${near.length > 1 ? 'These last readings depend' : 'This last reading depends'} on an exact birth time. If the time is off by 15 minutes or so, a different one may fit.` },
+    ]
+  }
+
   // ---- people who share a placement (3 each, written profiles only) ----
   async function sharing(col: 'sun_sign' | 'moon_sign' | 'rising_sign', sign: string | null) {
     if (!sign) return []
@@ -374,7 +401,7 @@ ${e.text}` },
       if (RULER[hs] === id) chips.push({ small: 'Rules', label: `${ordinal(h)} house`, card: `house-${h}` })
       else if (modernRuler(hs) === id) chips.push({ small: 'Modern ruler', label: `${ordinal(h)} house`, card: `house-${h}` })
     }
-    chips.push(...aspectChips(id))
+    chips.push(...aspectChips(id), ...planetAngleChips(id))
 
     const parts: VPart[] = []
     let onAngleSameHouse = false
@@ -493,22 +520,24 @@ ${e.text}` },
     cards.rising = {
       key: 'rising', title: `${risingSign} rising`, line: `Ascendant ${Math.floor(chart.ascendant % 30)}° ${risingSign}`,
       disc: { color: DISC.RISING, icon: 'ascendant' }, switcher: 'planets',
-      chips: byId[r] ? [{ small: 'Chart ruler', label: `${BODY_NAME[r]} ${ordinal(byId[r].house!)}`, icons: [BODY_ICON[r]], card: bodySlug(r) }] : [],
+      chips: [...(byId[r] ? [{ small: 'Chart ruler', label: `${BODY_NAME[r]} ${ordinal(byId[r].house!)}`, icons: [BODY_ICON[r]], card: bodySlug(r) }] : []), ...angleChips('ASC')],
       parts: [
         { head: 'What the rising sign is', icon: 'ascendant', text: lead(ANGLE_GENERAL.ASC), more: { href: '/rising-signs', label: 'All twelve rising signs' } },
         ...(angleIn('ASC', risingSign) ? [{ head: `${risingSign} rising`, sign: risingSign, text: (opts.you && YOU_RISING[risingSign]) || angleIn('ASC', risingSign), ...whole(`ASC_${risingSign}`), more: { href: `/rising-signs/${risingSign.toLowerCase()}`, label: `All about ${risingSign} rising` } }] : []),
         // Owner's own chart: how the Sun sign and the rising sign read together (reading page entry).
         ...(byId.SUN && !byId.SUN.alt && youEntry(`SUN_ASC:${byId.SUN.sign}|${risingSign}`) ? entryParts(youEntry(`SUN_ASC:${byId.SUN.sign}|${risingSign}`)!, `${byId.SUN.sign} Sun with ${risingSign} rising`, 'sun') : []),
+        ...angleParts('ASC'),
       ],
       people: risingPeople.length ? { title: `Also ${risingSign} rising`, list: risingPeople } : undefined,
     }
     const mcSign = chart.midheavenSign
     cards.midheaven = {
       key: 'midheaven', title: `Midheaven in ${mcSign}`, line: 'The top of the chart: career and public life',
-      disc: { color: DISC.RISING, icon: 'midheaven' }, chips: [],
+      disc: { color: DISC.RISING, icon: 'midheaven' }, chips: angleChips('MC'),
       parts: [
         { head: 'What the Midheaven is', icon: 'midheaven', text: lead(ANGLE_GENERAL.MC), more: { href: '/learn/angles', label: 'The four angles of a chart' } }, // review #13, 12/10
         ...(angleIn('MC', mcSign) ? [{ head: `Midheaven in ${mcSign}`, sign: mcSign, text: (opts.you && YOU_MC[mcSign]) || angleIn('MC', mcSign), ...whole(`MC_${mcSign}`) }] : []),
+        ...angleParts('MC'),
       ],
     }
     cards['chart-ruler'] = {
