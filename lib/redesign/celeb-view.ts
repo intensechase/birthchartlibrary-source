@@ -379,23 +379,25 @@ ${e.text}` },
     const parts: VPart[] = []
     let onAngleSameHouse = false
     if (CT.body[id] || P?.description) parts.push({ head: `What ${theName(id)} is`, icon: BODY_ICON[id], text: CT.body[id] ?? lead(P?.description ?? ''), more: { href: `/astrology-planets/${id.toLowerCase()}`, label: `All about ${theName(id)}` } })
-    // On an angle (within 5° of the Midheaven or Ascendant), own chart only, where a text exists
+    // On an angle (within 5° of the Midheaven or Ascendant), where a text exists. Other people's charts show the Ascendant only
+    // (owner 12/28) and keep the house text below it; add the Midheaven when its library texts are rewritten (set ang2).
     // (owner 12/9): the most personal fact about an outer planet, so it leads the readings. When the
     // planet counts in the house before the angle, say so, since that house text reads differently.
-    if (opts.you && hasTime) for (const [ang, lon, label, angHouse] of [['MC', chart.midheaven, 'Midheaven', 10], ['ASC', chart.ascendant, 'Ascendant', 1]] as const) {
+    if (hasTime) for (const [ang, lon, label, angHouse] of [['MC', chart.midheaven, 'Midheaven', 10], ['ASC', chart.ascendant, 'Ascendant', 1]] as const) {
       // A hand-written card text first, else the plain reading entry for that conjunction (12/9 Step 5).
       const conj = youEntry(`${id}|conjunction|${ang}`)
-      const text = YOU_ON_ANGLE[`${id}_${ang}`] ?? (conj?.plain ? conj.text : undefined)
+      const text = opts.you ? YOU_ON_ANGLE[`${id}_${ang}`] ?? (conj?.plain ? conj.text : undefined)
+        : ang === 'ASC' ? aspectTx.pairText('conjunction', id, ang) : undefined
       if (!text || lon == null) continue
       let d = Math.abs(b.lon - lon); if (d > 180) d = 360 - d
       if (d > 5) continue
       // Only when the angle is that house's cusp (Placidus; not the Whole Sign fallback above ~66°).
       const isCusp = cusps ? Math.abs(((cusps[angHouse] - lon + 540) % 360) - 180) < 0.5 : false
       const before = isCusp && b.house && b.house !== angHouse
-        ?` By house it counts in your ${ordinal(b.house)}, just short of where the ${ordinal(angHouse)} begins, but this close to the ${label} most astrologers read it as on it.`
+        ? `\n\nBy house, it counts in ${opts.you ? 'your' : 'the'} ${ordinal(b.house)}, just short of where the ${ordinal(angHouse)} begins, but this close to the ${label} most astrologers read it as on it.`
         : ''
       parts.push({ head: `${BODY_NAME[id]} on the ${label}`, icon: BODY_ICON[id], text: text + before })
-      if (b.house === angHouse) onAngleSameHouse = true // review 3 (Kelly): the house text would say it again
+      if (opts.you && b.house === angHouse) onAngleSameHouse = true // review 3 (Kelly): the house text would say it again
     }
     // The Moon moves about half a degree an hour: within 1° of a sign edge, a birth time off by an hour
     // or two changes the sign. Say so plainly (review 3, Kelly's Moon at 0° Leo).
