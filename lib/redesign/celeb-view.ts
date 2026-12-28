@@ -939,11 +939,14 @@ ${e.text}` },
   // 3. One shape: the Kite first (its tip folded in when strong), else the biggest stellium.
   if (kite && cards.kite) {
     const tip = byId[kite.tip], els = [...new Set(kite.corners.map(id => ELEMENT_OF[byId[id].sign]))]
+    const gift = lines.note(`line.kite.gift.${els.length === 1 ? els[0].toLowerCase() : 'mixed'}`), push = lines.note(`line.kite.tip.${bodySlug(kite.tip)}`)
     standsOut.push({
       card: 'kite',
       title: `A Kite, with ${the(kite.tip)} at the tip${best(tip) ? `, ${rank(tip)} in ${tip.sign}` : ''}`,
       // One disc like every other row (owner 12/15): the kite shape in the triangle's element color.
-      note: lines.note(`line.kite.${bodySlug(kite.tip)}`) ?? `Three ${els.length === 1 ? `${els[0].toLowerCase()} ` : ''}planets in a triangle, with ${the(kite.tip)} pulling it into action`,
+      // Two halves (12/28): the gift comes from the triangle's element, the push from the tip planet. A single line per
+      // tip gave every Mars Kite a water gift ("understanding people").
+      note: gift && push ? `${gift}, ${push}` : `Three ${els.length === 1 ? `${els[0].toLowerCase()} ` : ''}planets in a triangle, with ${the(kite.tip)} pulling it into action`,
       icons: ['kite'],
     })
   } else if (cards.stellium && stel.length) {
@@ -952,7 +955,8 @@ ${e.text}` },
     standsOut.push({
       card: 'stellium',
       title: `${WORD[x.ps.length]} planets in ${x.s}${hs.length === 1 ? `, ${ordinal(hs[0])} house` : ''}`,
-      note: `${list(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of energy in one part of life`,
+      // The card lists the planets, so the row says what that much of one sign is like (fallback: the list).
+      note: lines.note(`line.stellium.${x.s.toLowerCase()}`) ?? `${list(x.ps.map(b => BODY_NAME[b.id]))} together: a lot of energy in one part of life`,
       icons: [signIcon(x.s)],
     })
   }
@@ -1022,6 +1026,8 @@ ${e.text}` },
   const usable = [...aspects].filter(x => !(SLOW3.has(x.a) && SLOW3.has(x.b)) && (!x.loose || !hasTime)).sort((p, q) => p.orb - q.orb)
   const weak = settled.find(b => TEN.includes(b.id) && (b.dignity === 'detriment' || b.dignity === 'fall'))
   let tense: VAspect | undefined
+  // The pair's own line, "line.aspect.sun.trine.uranus" (12/28). a and b are always in planet order, so one key per pair.
+  const pairNote = (x: VAspect) => lines.note(`line.aspect.${bodySlug(x.a)}.${x.type}.${bodySlug(x.b)}`)
   if (weak) standsOut.push({
     card: bodySlug(weak.id),
     title: `${BODY_NAME[weak.id]} in ${weak.sign}${houseTag(weak)}`,
@@ -1030,14 +1036,14 @@ ${e.text}` },
   })
   else if ((tense = usable.find(x => (x.type === 'square' || x.type === 'opposition') && x.orb < 3))) standsOut.push({
     card: tense.key, title: `${BODY_NAME[tense.a]} ${tense.type} ${BODY_NAME[tense.b]}`,
-    note: tense.loose ? 'Two sides that want different things, all day long' : 'Two sides that want different things, and neither one is quiet',
+    note: pairNote(tense) ?? (tense.loose ? 'Two sides that want different things, all day long' : 'Two sides that want different things, and neither one is quiet'),
     icons: [BODY_ICON[tense.a], tense.type as IconName, BODY_ICON[tense.b]],
   })
   // 7. The tightest aspect, if there's room and it isn't the tension already shown.
   const tight = usable.find(x => x !== tense && x.orb < 2)
   if (tight && standsOut.length < 6) standsOut.push({
     card: tight.key, title: `${BODY_NAME[tight.a]} ${tight.type} ${BODY_NAME[tight.b]}`,
-    note: tight.loose ? 'The closest connection of the day, whatever the birth time' : 'The closest connection in the chart, so it shows',
+    note: pairNote(tight) ?? (tight.loose ? 'The closest connection of the day, whatever the birth time' : 'The closest connection in the chart, so it shows'),
     icons: [BODY_ICON[tight.a], tight.type as IconName, BODY_ICON[tight.b]],
   })
   standsOut.splice(6)

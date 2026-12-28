@@ -5,7 +5,8 @@
 //
 // Keys, each body { you, they }: line.ruler.<house>.<house>, line.share.<member>.<lead|middle|one|missing|tilt>,
 // line.strong.<planet>.<sign>, line.weak.<planet>.<sign>, line.angle.<planet>.<asc|mc>, line.phase.<phase>,
-// line.retro.<personal|outer|none>. "they" may hold {name} and {name's}.
+// line.retro.<personal|outer|none>, line.stellium.<sign>, line.aspect.<planet>.<type>.<planet>, line.kite.gift.<element|mixed> +
+// line.kite.tip.<planet> (joined into one note). "they" may hold {name} and {name's}.
 //
 // No sentence yet = the fact line stands alone (it is written to read fine that way).
 // In `next dev` a local drafts file replaces the database: C:\Projects\_private\bcl-drafts\lines.json,
