@@ -1493,6 +1493,10 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .wprint { display: block !important; font-size: 10pt; color: #000; max-width: 6.3in; margin: 6pt auto 0; }
   .rdp .tapnote, .rdp .wheelfull, .rdp .hsys, .rdp .wpick, .rdp .wheelbox > summary::after { display: none !important; }
   .rdp .wheel .band, .rdp .wheel line { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  /* The chart prints, the readings don't (owner 12/28): wheel and positions with degrees stay; cards, the opening
+     reading, the big three's lines, and What stands out's notes are for the screen. */
+  .rdp .sheet, .rdp .scrim, .rdp .teaser, .rdp .big3 em, .rdp #stands-out .lede, .rdp #stands-out .hkeys { display: none !important; }
+  .rdp #planets::before { content: 'The reading for each placement is at birthchartlibrary.com'; display: block; font-size: 10pt; margin-bottom: 8pt; }
   /* The chart sheet prints alone, on one landscape page. */
   body.sheet-open > *:not(.csheet) { display: none !important; }
   body.sheet-open { overflow: visible; }
