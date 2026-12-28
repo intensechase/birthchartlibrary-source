@@ -45,6 +45,14 @@ const BETWEEN: Record<string, { text: string; link: string }> = {
     text: `Between two charts, a trine is the part nobody has to discuss. With Moon trine Moon, two people get upset in ways the other one understands, and that saves a lot of explaining. An old favorite for couples is the Sun of one person in trine with the Moon of the other.\n\nIt can be so easy that they forget to mention it's going well.`,
     link: 'See the trines between two charts',
   },
+  square: {
+    text: `Between two charts, a square means one person's planet is about 90 degrees from the other person's. It's where they get on each other's nerves, and often where the sparks are, too. With one person's Venus square the other's Mars, the attraction and the arguing can be hard to tell apart.\n\nA square or two doesn't mean that they're wrong for each other. It means there's something the two of them will keep having to work out. They're not likely to be bored.`,
+    link: 'Look for squares between two charts',
+  },
+  opposition: {
+    text: `Between two charts, an opposition means one person's planet is straight across from the other person's. It often feels like a pull, because each has something the other is short of. Venus opposite Mars is an old sign of strong attraction.\n\nWhat drew them together can also be what they argue about later. One of them loves how calm the other is, right up until there's a plane to catch.`,
+    link: 'Find the oppositions between two charts',
+  },
 }
 
 export const getStaticPaths: GetStaticPaths = async () => {
