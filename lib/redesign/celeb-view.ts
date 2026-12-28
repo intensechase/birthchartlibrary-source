@@ -379,15 +379,15 @@ ${e.text}` },
     const parts: VPart[] = []
     let onAngleSameHouse = false
     if (CT.body[id] || P?.description) parts.push({ head: `What ${theName(id)} is`, icon: BODY_ICON[id], text: CT.body[id] ?? lead(P?.description ?? ''), more: { href: `/astrology-planets/${id.toLowerCase()}`, label: `All about ${theName(id)}` } })
-    // On an angle (within 5° of the Midheaven or Ascendant), where a text exists. Other people's charts show the Ascendant only
-    // (owner 12/28) and keep the house text below it; add the Midheaven when its library texts are rewritten (set ang2).
+    // On an angle (within 5° of the Midheaven or Ascendant), where a text exists. Other people's charts show both
+    // (owner 12/28; Midheaven added with set ang2) and keep the house text below it.
     // (owner 12/9): the most personal fact about an outer planet, so it leads the readings. When the
     // planet counts in the house before the angle, say so, since that house text reads differently.
     if (hasTime) for (const [ang, lon, label, angHouse] of [['MC', chart.midheaven, 'Midheaven', 10], ['ASC', chart.ascendant, 'Ascendant', 1]] as const) {
       // A hand-written card text first, else the plain reading entry for that conjunction (12/9 Step 5).
       const conj = youEntry(`${id}|conjunction|${ang}`)
       const text = opts.you ? YOU_ON_ANGLE[`${id}_${ang}`] ?? (conj?.plain ? conj.text : undefined)
-        : ang === 'ASC' ? aspectTx.pairText('conjunction', id, ang) : undefined
+        : aspectTx.pairText('conjunction', id, ang)
       if (!text || lon == null) continue
       let d = Math.abs(b.lon - lon); if (d > 180) d = 360 - d
       if (d > 5) continue
