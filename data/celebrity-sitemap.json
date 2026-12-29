@@ -1,5 +1,5 @@
 {
- "note": "Celebrity sitemap allowlist: bios at the 11/19 standard (docs/2026-11-19-rewrite-brief.md). Add a batch after it is live: node scripts/bio-v2/sitemap-add.cjs <batch>",
+ "note": "Celebrity sitemap allowlist: bios at the 11/19 standard (docs/guide/1-steps.md). Add a batch after it is live: node scripts/bio-v2/sitemap-add.cjs <batch>",
  "slugs": [
   "aaliyah",
   "aaron-donald",
@@ -13,6 +13,7 @@
   "albert-einstein",
   "alicia-keys",
   "alison-brie",
+  "amal-clooney",
   "amy-adams",
   "amy-winehouse",
   "andrew-garfield",
@@ -213,6 +214,7 @@
   "kirsten-dunst",
   "kobe-bryant",
   "kourtney-kardashian",
+  "kris-humphries",
   "kristen-stewart",
   "kurt-cobain",
   "kylie-minogue",

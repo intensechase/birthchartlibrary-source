@@ -31,6 +31,7 @@
 .rdp .wrap { max-width: 640px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)) 48px; }
 .rdp .tlink { color: var(--link); }
 .rdp .tlink:hover { color: var(--linkhi); text-decoration: underline; }
+.rdp .bio .tlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 /* Card texts loading on demand (lib/redesign/card-texts.ts, 12/11) */
 .rdp .sbody .wait { color: var(--sub); }
 .rdp .sbody button.retry { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; min-height: 44px; }

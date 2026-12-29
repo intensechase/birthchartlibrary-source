@@ -483,6 +483,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             {paras.slice(start, start + 3).map((p, i) => <p key={i + start}>{p}</p>)}
             {paras.length - start > 4 ? <AdSlot label="Ad 3: inside the profile" off={view.noAds} /> : null}
             {paras.slice(start + 3).map((p, i) => <p key={i + start + 3}>{p}</p>)}
+            {/* One line where the story ends (owner 12/29); counted apart from the two boxes. */}
+            <p><Link href={`/calculators/synastry?celebrity=${celeb.slug}`} className="tlink" onClick={() => track('compare_clicked', 'bio')}>Compare your chart with {celeb.name}’s</Link></p>
           </div>
         </section>
 
