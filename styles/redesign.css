@@ -1763,6 +1763,17 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .dstile { padding: 16px 14px; } .rdp .dstile b { font-size: 21px; }
   .rdp .dssay { min-height: 26px; }
 }
+.rdp .bsky .dspic > svg text { font-family: inherit; }
+/* "What is a birth chart?" (components/redesign/BirthSky.tsx, owner 12/29): the sky becomes the chart, in four steps. */
+.rdp .bsky .tap .bsp { cursor: pointer; } .rdp .bsp:focus { outline: none; } .rdp .bsp:focus-visible .hit { stroke: var(--linkhi); stroke-width: 2; }
+.rdp .bsnav { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+.rdp .bsdots { display: flex; margin-left: -7px; } .rdp .bsdots button { width: 44px; height: 44px; }
+.rdp .bsdots i { display: grid; place-items: center; width: 30px; height: 30px; margin: auto; border-radius: 50%; background: var(--panel2); color: var(--linkhi); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 15px; font-style: normal; font-weight: 700; }
+.rdp .bsdots [aria-current] i { background: var(--link); color: var(--sky); }
+.rdp .bscap { min-height: 142px; margin-top: 8px; }
+.rdp .bscap > div > b { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+.rdp .bscap p { margin-top: 4px; font-size: 17px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+.rdp .bsky .dstiles { margin: 14px 0; }
 /* Pictures inside an article lesson (lib/blog/lesson-decor.ts, owner 12/29): discs on headings and lists, tiles above the example. */
 .rdp .hcoin { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; }
 .rdp .hcoin svg { width: 22px; height: 22px; }
@@ -1771,5 +1782,26 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art ul.coins li { position: relative; min-height: 28px; margin-bottom: 10px; padding-left: 40px; }
 .rdp .art ul.coins .hcoin { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; }
 .rdp .art ul.coins .hcoin svg { width: 17px; height: 17px; }
+.rdp .art p.layer .hcoin { width: 28px; height: 28px; margin: -2px 8px 0 0; vertical-align: middle; } .rdp .art p.layer .hcoin svg { width: 17px; height: 17px; } .rdp .art p.layer .hcoin b { font-size: 14px; line-height: 1; color: #12162E; }
 .rdp .art .exrow { max-width: 648px; margin: 24px 0 14px; }
 .rdp .lhero .lead .meta { font-size: 15px; color: var(--sub); }
+/* The rising signs lesson (/rising-signs, components/redesign/EastSky.tsx, owner 12/29): facing east, run by the list of twelve. */
+.rdp .escap { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
+.rdp .escap .ascap { margin: 0; } .rdp .escap .ascap b { color: var(--k); } .rdp .escap .btn { flex: none; margin: 0; }
+.rdp .aslist.eslist h2 { font-size: 24px; color: var(--fg); }
+.rdp .eslist ol { margin: 10px 0 0; padding: 0; list-style: none; }
+.rdp .eslist .asrow { scroll-margin: 340px 0 16px; } .rdp .eslist .asrow:first-child { margin-top: 0; }
+.rdp .eslist .asrow button { min-height: 54px; padding: 9px 14px; }
+.rdp .eslist .asmore { padding: 0 14px 6px 62px; } .rdp .eslist .asmore small { margin-top: 4px; }
+.rdp .estrip { max-width: 648px; margin: 16px 0 20px; }
+.rdp .estrip > div { display: flex; gap: 2px; }
+.rdp .estrip span { display: grid; place-items: center; flex-basis: 0; min-width: 0; height: 52px; border-radius: 4px; background: color-mix(in srgb, var(--k) 24%, var(--sky)); color: var(--k); }
+.rdp .estrip span:first-child { border-radius: 14px 4px 4px 14px; } .rdp .estrip span:last-child { border-radius: 4px 14px 14px 4px; }
+.rdp .estrip figcaption { margin-top: 8px; font-size: 14px; line-height: 1.45; color: var(--sub); }
+.rdp .es3 { max-width: 648px; margin: 14px 0 16px; } .rdp .es3 .disc { margin-bottom: 8px; }
+.rdp .esrule { display: grid; gap: 8px; max-width: 648px; margin: 14px 0 16px; }
+.rdp .lsec .esrule p { display: flex; align-items: center; gap: 10px; max-width: none; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--panel); font-size: 16px; line-height: 1.3; }
+.rdp .esrule b { font-weight: 600; color: var(--fg); }
+@media (min-width: 900px) {
+  .rdp .esky .espic { position: sticky; top: 24px; grid-row: 1 / span 2; } .rdp .eslist .asrow { scroll-margin: 24px 0; }
+}

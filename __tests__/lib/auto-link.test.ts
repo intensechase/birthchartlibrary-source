@@ -26,3 +26,11 @@ test('lesson discs and tiles are added without changing the article\u2019s words
   expect(decorate(SLUG, p)).toMatch(/^<div class="dstiles exrow">.*<\/div><p>Take someone/)
   expect(decorate('another-article', html)).toBe(html)
 })
+
+test('the birth chart lesson: tiles and discs added, every word of the article kept', () => {
+  const html = '<p>The date gives the signs of the Sun.</p><p>The planets are the actors. A</p><p>The signs are the styles. B</p><p>The houses are the settings. C</p><p>Put the three layers together and D</p>'
+  const out = decorate('what-is-a-birth-chart', html)
+  expect(out.match(/dstiles exrow/g)).toHaveLength(2)
+  expect(out.match(/class="layer"/g)).toHaveLength(3)
+  expect(words(out.replace(/<div class="dstiles[\s\S]*?<\/div><\/div>/g, '').replace('<b>10</b>', ''))).toBe(words(html))
+})

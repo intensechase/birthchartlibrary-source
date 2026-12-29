@@ -15,6 +15,7 @@ import { longDate } from '@/lib/reviewed'
 
 // Lessons with a moving picture, between the title and the text. Each is its own download, so other articles don't carry it.
 const PICTURES: Record<string, ReturnType<typeof dynamic>> = {
+  'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
 }
 

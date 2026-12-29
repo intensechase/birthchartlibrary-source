@@ -23,7 +23,28 @@ function bigThree(html: string): string {
     .replace(/<p>(?=Take someone born with the Sun in Scorpio, the Moon in Cancer, and Libra rising)/, tiles({ Sun: 'Scorpio', Moon: 'Cancer', Rising: 'Libra' }) + '<p>')
 }
 
-const DECOR: Record<string, (html: string) => string> = { 'the-big-three-astrology-sun-moon-rising': bigThree }
+// "What is a birth chart?": Frida Kahlo's date, time, and place (the picture's own example), a disc and a bold first
+// sentence on each of the three layers, and tiles above the Venus example.
+const row = (cells: [string, string, string][]) => `<div class="dstiles exrow">${cells.map(([role, name, k]) =>
+  `<div class="dstile" style="--k:${k}"><small class="role">${role}</small><b>${name}</b></div>`).join('')}</div>`
+const disc = (color: string, inside: string) => `<span class="hcoin" style="background:${color}" aria-hidden="true">${inside}</span>`
+const icon = (id: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="#12162E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons.svg?v=2#${id}"></use></svg>`
+const LAYER: Record<string, string> = {
+  planets: disc(DISC.SUN, icon('sun')), signs: disc(GROUP_COLOR.Fire, icon('leo')), houses: disc('#9AA8FF', '<b>10</b>'),
+}
+const LILAC = '#C3CBFF'
+
+function birthChart(html: string): string {
+  return html
+    .replace(/<p>(?=The date gives the signs)/, row([['Frida\u2019s date', 'July 6, 1907', LILAC], ['Frida\u2019s time', '8:30 a.m.', LILAC], ['Frida\u2019s place', 'Coyoac\u00e1n, Mexico', LILAC]]) + '<p>')
+    .replace(/<p>(The (planets|signs|houses) are the (?:actors|styles|settings)\.)/g, (_m, line: string, k: string) => `<p class="layer">${LAYER[k]}<strong>${line}</strong>`)
+    .replace(/<p>(?=Put the three layers together)/, row([['Planet', 'Venus', DISC.VENUS], ['Sign', 'Taurus', GROUP_COLOR.Earth], ['House', '10th', '#9AA8FF']]) + '<p>')
+}
+
+const DECOR: Record<string, (html: string) => string> = {
+  'the-big-three-astrology-sun-moon-rising': bigThree,
+  'what-is-a-birth-chart': birthChart,
+}
 
 /** Run last, after the automatic links, so the tiles' sign names are never turned into links. */
 export const decorate = (slug: string, html: string) => (DECOR[slug] ? DECOR[slug](html) : html)

@@ -1,12 +1,14 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import type { CSSProperties, ReactNode } from 'react'
 import type { GetStaticProps } from 'next'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
 import { SIGNS } from '@/lib/interpretations'
 import { SIGN_LIST } from '@/lib/constants'
 import { Disc } from '@/components/redesign/Disc'
+import EastSky, { RiseStrip } from '@/components/redesign/EastSky'
 import { LearnHero, NextLinks, LessonNav } from '@/components/redesign/Learn'
-import { GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
+import { DISC, ELEMENT_OF, GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
 import { RISING_GUIDE_SLUG, guideSections, guideSignLines, risingPost } from '@/lib/rising-signs'
 import { ogTopic } from '@/lib/share/og-url'
 
@@ -27,8 +29,31 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
 const TITLE = 'Rising Signs: What Your Ascendant Means, Sign by Sign'
 const DESC = 'The rising sign is the sign coming up in the east when you were born: the first impression, the chart ruler, and why the birth time matters. All twelve, each with famous charts.'
 
+const signDisc = (s: string) => <Disc disc={{ color: GROUP_COLOR[ELEMENT_OF[s]], icon: signIcon(s) }} size={40} iconSize={24} />
+const BIG_THREE = [
+  { id: 'SUN', icon: 'sun', name: 'Sun', means: 'who you\u2019re becoming' },
+  { id: 'MOON', icon: 'moon', name: 'Moon', means: 'what you need' },
+  { id: 'RISING', icon: 'ascendant', name: 'Rising', means: 'how you start' },
+] as const
+
+// Small still pictures, each right above the paragraph that has these words in it. If the words are changed in the
+// database, the picture is simply left off.
+const PICTURES: { at: string; node: ReactNode }[] = [
+  { at: 'The real span varies', node: <RiseStrip /> },
+  { at: 'The Sun sign describes the core', node: (
+    <div className="dstiles es3">{BIG_THREE.map(b => (
+      <div key={b.id} className="dstile" style={{ ['--k' as string]: DISC[b.id] } as CSSProperties}><Disc disc={{ color: DISC[b.id], icon: b.icon }} size={36} iconSize={22} /><b>{b.name}</b><small>{b.means}</small></div>
+    ))}</div>
+  ) },
+  { at: 'gets a title of its own', node: (
+    <div className="esrule">
+      <p>{signDisc('Scorpio')}<span>Scorpio rising is ruled by</span><Disc disc={{ color: DISC.MARS, icon: 'mars' }} size={40} iconSize={24} /><b>Mars</b></p>
+      <p>{signDisc('Leo')}<span>Leo rising is ruled by</span><Disc disc={{ color: DISC.SUN, icon: 'sun' }} size={40} iconSize={24} /><b>the Sun</b></p>
+    </div>
+  ) },
+]
+
 export default function RisingSignsHub({ sections, lines }: Props) {
-  const [intro, ...rest] = sections
   return (
     <>
       <Head>
@@ -43,32 +68,25 @@ export default function RisingSignsHub({ sections, lines }: Props) {
           { name: 'Rising Signs', url: 'https://birthchartlibrary.com/rising-signs' },
         ])) }} />
       </Head>
-      <main className="rdp"><div className="lrn">
-        <LearnHero kicker="Learn" title="Rising signs" crumbs={[{ label: 'Signs', href: '/zodiac-signs' }, { label: 'Rising signs' }]}>
-          <p>The sign that was coming up in the east when you were born. It is the first impression, it starts the houses, and it changes about every two hours.</p>
+      <main className="rdp"><div className="lrn aspage">
+        <LearnHero title="Rising signs" crumbs={[{ label: 'Signs', href: '/zodiac-signs' }, { label: 'Rising signs' }]}>
+          <p>Your rising sign is the one that was coming up in the east when you were born. Face east and wait: all twelve come up, one after another, in about a day.</p>
         </LearnHero>
 
-        {intro ? <section className="lsec"><h2>{intro.head}</h2><div dangerouslySetInnerHTML={{ __html: intro.html }} /></section> : null}
+        <EastSky rows={SIGN_LIST.map(name => ({ name, ruler: SIGNS[name]?.ruledBy.split(' (')[0] ?? '', line: lines[name] ?? '' }))} />
 
-        <section className="lsec" id="signs">
-          <h2>The twelve rising signs</h2>
-          <p className="lede">One line each. Open a sign for the full read and famous charts with that rising sign.</p>
-          <ol className="hlist">
-            {SIGN_LIST.map(name => (
-              <li key={name}>
-                <Link href={`/rising-signs/${name.toLowerCase()}`} className="hhead">
-                  <Disc disc={{ color: GROUP_COLOR[SIGNS[name]?.element ?? 'Fire'], icon: signIcon(name) }} size={44} iconSize={24} />
-                  <span><b>{name} rising</b><small>chart ruler {SIGNS[name]?.ruledBy.split(' (')[0]}</small></span>
-                </Link>
-                {lines[name] ? <p>{lines[name]}</p> : null}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {rest.map(s => (
-          <section className="lsec" key={s.head}><h2>{s.head}</h2><div dangerouslySetInnerHTML={{ __html: s.html }} /></section>
-        ))}
+        {sections.map(s => {
+          const art = PICTURES.find(p => s.html.includes(p.at))
+          const cut = art ? s.html.lastIndexOf('<p>', s.html.indexOf(art.at)) : -1
+          return (
+            <section className="lsec" key={s.head}>
+              <h2>{s.head}</h2>
+              {art && cut > 0 ? <div dangerouslySetInnerHTML={{ __html: s.html.slice(0, cut) }} /> : null}
+              {art && cut >= 0 ? art.node : null}
+              <div dangerouslySetInnerHTML={{ __html: s.html.slice(Math.max(0, cut)) }} />
+            </section>
+          )
+        })}
 
         <NextLinks links={[
           { href: '/calculators/rising-sign', title: 'Find your rising sign', sub: 'Birth date, time and place. Free, no account.' },
