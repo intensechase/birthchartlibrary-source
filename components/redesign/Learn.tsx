@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { Fragment, useEffect, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { VDisc } from '@/lib/redesign/celeb-view'
 import type { HomePerson } from '@/lib/redesign/home-view'
@@ -61,12 +61,13 @@ export function Facts({ items }: { items: { label: string; value: ReactNode; hre
   )
 }
 
-// A titled block of reading text. Paragraphs split on blank lines.
-export function Prose({ id, title, text, children }: { id?: string; title?: string; text?: string; children?: ReactNode }) {
+// A titled block of reading text. Paragraphs split on blank lines. `mark` puts a small picture above the paragraph that
+// has those words in it; if the words are changed in the database, the picture is simply left off.
+export function Prose({ id, title, text, mark, children }: { id?: string; title?: string; text?: string; mark?: { at: string; node: ReactNode }; children?: ReactNode }) {
   return (
     <section className="lsec" id={id}>
       {title ? <h2>{title}</h2> : null}
-      {text ? text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map((t, i) => <p key={i}>{t}</p>) : null}
+      {text ? text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map((t, i) => <Fragment key={i}>{mark && t.includes(mark.at) ? mark.node : null}<p>{t}</p></Fragment>) : null}
       {children}
     </section>
   )
@@ -132,11 +133,11 @@ export function NextLinks({ id, title = 'Where to go next', lede, links }: { id?
 }
 
 // A folding card, the same look and chevron as the house and aspect cards on /reading.
-export function Fold({ title, sub, disc, open, children }: { title: string; sub?: string; disc?: VDisc; open?: boolean; children: ReactNode }) {
+export function Fold({ title, sub, disc, open, children }: { title: string; sub?: string; disc?: VDisc | VDisc[]; open?: boolean; children: ReactNode }) {
   return (
     <details className="fold" open={open}>
       <summary>
-        {disc ? <Disc disc={disc} size={32} /> : null}
+        {Array.isArray(disc) ? <span className="fdiscs">{disc.map((d, i) => <Disc key={i} disc={d} size={32} />)}</span> : disc ? <Disc disc={disc} size={32} /> : null}
         <span className="ft"><b>{title}</b>{sub ? <small>{sub}</small> : null}</span>
         <svg className="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </summary>

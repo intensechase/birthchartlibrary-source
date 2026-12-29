@@ -1518,31 +1518,39 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 }
 @page chartsheet { size: letter landscape; margin: .4in; }
 
-/* Aspect wheel (components/redesign/AspectWheel.tsx, 12/22) */
-.rdp .aw-pick { display: flex; gap: 12px; margin: 4px 0 12px; }
-.rdp .aw-pick label { flex: 1; max-width: 200px; }
-.rdp .aw-pick span { display: block; font-size: 14px; color: var(--sub); margin-bottom: 4px; }
-.rdp .aw-pick select { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font: inherit; font-size: 16px; }
-.rdp .aw-body { display: grid; gap: 16px; }
-@media (min-width: 680px) { .rdp .aw-body { grid-template-columns: 360px minmax(0, 1fr); gap: 28px; align-items: center; min-height: 380px; } }
-.rdp .aw-svg { display: block; width: 100%; max-width: 380px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
-.rdp .aw-deg { fill: var(--fg); font-size: 24px; font-weight: 650; }
+/* Aspect wheel (components/redesign/AspectWheel.tsx, 12/22; the shape and its place at the top of the page, 12/29). Colors: .k-easy, .k-hard, .k-blend below. */
+.rdp .awheel { display: grid; gap: 16px; margin-top: 12px; }
+.rdp .awheel.k-none { --k: var(--sub); }
+.rdp .aw-svg { display: block; width: 100%; max-width: 400px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.rdp .aw-deg { fill: var(--fg); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 26px; font-weight: 700; }
+.rdp .aw-ray { fill: none; stroke: var(--k); stroke-width: 4; stroke-linecap: round; }
+.rdp .awheel.k-hard .aw-ray { stroke-dasharray: 7 8; }
+.rdp .aw-shape polygon { fill: var(--k); fill-opacity: .13; }
+.rdp .aw-shape polyline { fill: none; stroke: var(--k); stroke-width: 1.5; stroke-opacity: .5; }
+.rdp .aw-shape circle { fill: var(--k); }
+.rdp .aw-glow { fill: none; stroke: var(--k); stroke-width: 62; stroke-linecap: round; }
 .rdp .aw-knob { cursor: grab; touch-action: none; outline: none; }
 .rdp .aw-knob:active { cursor: grabbing; }
 .rdp .aw-ring { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .rdp .aw-knob:focus-visible .aw-ring { stroke: var(--linkhi); stroke-width: 3; stroke-dasharray: none; }
-.rdp .lsec .aw-name { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; color: var(--fg); }
-@media (max-width: 679px) { .rdp .aw-read { min-height: 300px; } }
-.rdp .lsec .aw-people h3 { font-size: 15px; color: var(--sub); margin: 14px 0 4px; }
+.rdp .aw-side p { max-width: 36em; font-size: 17px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+.rdp .aw-side .aw-orb { margin-top: 6px; font-size: 15px; color: var(--sub); }
+.rdp .aw-read { min-height: 136px; }
+.rdp .aw-pick { display: flex; gap: 12px; margin-top: 14px; }
+.rdp .aw-pick label { flex: 1; max-width: 200px; }
+.rdp .aw-pick span { display: block; font-size: 14px; color: var(--sub); margin-bottom: 4px; }
+.rdp .aw-pick select { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font: inherit; font-size: 16px; }
+.rdp .aw-people { min-height: 186px; margin-top: 16px; }
+.rdp .aw-people h2 { font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--sub); margin-bottom: 4px; }
 .rdp .aw-people ul { list-style: none; margin: 0; padding: 0; }
 .rdp .aw-people a { display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--fg); font-weight: 600; }
 .rdp .aw-people a:hover { color: var(--linkhi); }
-.rdp .aw-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.rdp .aw-jump button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
-.rdp .aw-jump button small { color: var(--sub); }
-.rdp .aw-jump button:hover { border-color: var(--link); }
-.rdp .aw-jump button[aria-pressed="true"] { background: var(--linkhi); border-color: var(--linkhi); color: var(--dark); }
-.rdp .aw-jump button[aria-pressed="true"] small { color: inherit; }
+.rdp .awheel .btn { margin-top: 12px; }
+@media (min-width: 900px) {
+  .rdp .awheel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; align-items: center; margin-top: 24px; }
+  .rdp .aw-svg { max-width: 500px; }
+  .rdp .aw-read { min-height: 112px; }
+}
 
 /* Saturn return calculator (components/redesign/SaturnReturn.tsx, 12/22): page and widget */
 .rdp .srout { scroll-margin-top: 72px; }
@@ -1710,6 +1718,16 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 /* Tighter gaps between sections, on trial here first (44 px; the other lessons are at 68). */
 .rdp .aspage .lsec { margin-top: 44px; padding-top: 0; }
 @media (max-width: 899px) { .rdp .asky .asreal { margin-top: 28px; } }
+/* One aspect's page: the two planets of a worked example, joined by the aspect's own line, and discs on the pair list. */
+.rdp .pairline { display: flex; align-items: center; margin: 20px 0 10px; }
+.rdp .pairline i { width: 44px; border-top: 3px solid var(--k); }
+.rdp .pairline.k-hard i { border-top-style: dashed; }
+.rdp .pairline.k-blend .disc + i { width: 0; } .rdp .pairline.k-blend i + .disc { margin-left: -8px; box-shadow: 0 0 0 3px var(--sky); }
+.rdp .pairline b { margin-left: 12px; font-weight: 600; color: var(--fg); }
+.rdp .signpairs { display: grid; grid-template-columns: repeat(6, 36px); justify-content: space-between; max-width: 400px; margin: 20px 0 12px; }
+.rdp .signpairs span { display: grid; justify-items: center; } .rdp .signpairs i { height: 16px; border-left: 3px dashed #e2685d; }
+.rdp .fold .fdiscs { display: flex; flex: none; } .rdp .fold .fdiscs .disc + .disc { margin-left: -8px; box-shadow: 0 0 0 3px var(--panel); }
+@media (min-width: 900px) { .rdp .pairfolds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; } }
 /* The Big Three lesson's picture (components/redesign/DaySky.tsx, owner 12/29): drag through one day. */
 .rdp .dsky { display: grid; gap: 10px; margin-top: 12px; }
 .rdp .dslead { max-width: 36em; font-size: 17px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }

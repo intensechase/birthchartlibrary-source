@@ -3,25 +3,11 @@ import Link from 'next/link'
 import Icon from '@/components/Icon'
 import { ASPECTS } from '@/lib/interpretations/aspects'
 import { DISC } from '@/lib/redesign/astro'
+import { ASPECT_GROUPS as GROUPS, groupOf as kindOf } from '@/lib/aspect-lines'
 
 // The five aspects as one picture and its list (owner 12/29: mockups A and B combined). The Sun stays on the left
 // horizon of the sky dome; the Moon slides to the angle of the chosen row. Colors follow the chart wheel:
 // blue = easy, red and dashed = hard. Every row's text and link are in the HTML, hidden until chosen.
-type Kind = 'easy' | 'hard' | 'blend'
-const GROUPS: { kind: Kind; title: string; sub: string; rows: { slug: string; short: string; text: string }[] }[] = [
-  { kind: 'easy', title: 'Easy', sub: 'they cooperate', rows: [
-    { slug: 'sextile', short: 'A helping hand, if you take it', text: 'Two planets that get along when you give them a reason to. The help is there, but you have to use it.' },
-    { slug: 'trine', short: 'Comes naturally', text: 'Two planets that work together without being asked. It can be so easy that you forget it\u2019s a strength.' },
-  ] },
-  { kind: 'hard', title: 'Hard', sub: 'they pull against each other', rows: [
-    { slug: 'square', short: 'Friction that gets things moving', text: 'Two planets that want different things at the same time. They get in each other\u2019s way, and sorting it out is often how things get done.' },
-    { slug: 'opposition', short: 'A tug of war', text: 'Two planets facing each other across the chart. You lean toward one, then the other, and learn to make room for both.' },
-  ] },
-  { kind: 'blend', title: 'Goes either way', sub: 'it depends on the two', rows: [
-    { slug: 'conjunction', short: 'Side by side, acting as one', text: 'Two planets in the same spot act as one. Whether that feels easy depends on which two they are.' },
-  ] },
-]
-const kindOf = (slug: string) => GROUPS.find(g => g.rows.some(r => r.slug === slug))!
 const CX = 180, CY = 166, R = 140
 const f = (n: number) => Math.round(n * 10) / 10
 const at = (deg: number, r = R): [number, number] => [f(CX - r * Math.cos(deg * Math.PI / 180)), f(CY - r * Math.sin(deg * Math.PI / 180))]

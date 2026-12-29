@@ -1,25 +1,23 @@
-import type { ReactNode } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
-import { ASPECTS, ASPECT_ORDER, NATURE_WORD, natureAspect } from '@/lib/interpretations/aspects'
+import { ASPECTS, ASPECT_ORDER, natureAspect } from '@/lib/interpretations/aspects'
 import { aspectTexts, type AspectText } from '@/lib/content/aspects'
 import { breadcrumbSchema, faqSchema, jsonLd } from '@/lib/schema'
-import { DISC } from '@/lib/redesign/astro'
+import { DISC, ELEMENT_OF, GROUP_COLOR, SIGN_NAMES } from '@/lib/redesign/astro'
 import type { IconName } from '@/lib/icons/paths'
-import { Facts, Fold, LearnHero, NextLinks, PrevNext, Prose, RealCharts } from '@/components/redesign/Learn'
+import { Fold, LearnHero, NextLinks, PrevNext, Prose, RealCharts } from '@/components/redesign/Learn'
 import AspectWheel from '@/components/redesign/AspectWheel'
 import { wheelPeople } from '@/lib/content/aspect-people'
+import { groupOf, lineOf } from '@/lib/aspect-lines'
+import { Disc } from '@/components/redesign/Disc'
 import type { WheelPeople } from '@/lib/aspect-wheel'
 import { ogTopic } from '@/lib/share/og-url'
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 interface AspectPageProps {
   slug: string
   // The page's reading texts, from the database (phase 2 step 4, family 3); fixed facts stay in ASPECTS.
   text: AspectText
-  known: Record<string, string>   // the wheel's one line per aspect
   wheel: WheelPeople
   prevSlug: string | null
   prevName: string | null
@@ -27,10 +25,26 @@ interface AspectPageProps {
   nextName: string | null
 }
 
-// The reader's own chart, right after the answer (site review #5, 12/26). A pilot on two pages, each in its own words.
-const ASK: Record<string, ReactNode> = {
-  sextile: <p className="askline">Do you have a sextile? <Link href="/birth-chart?ref=sextile-top">Make your free chart and see</Link></p>,
-  conjunction: <p className="askline">Which of your planets sit together? <Link href="/birth-chart?ref=conjunction-top">Find the conjunctions in your chart</Link></p>,
+// The pair each worked example is about, drawn above it: the words that find the paragraph, then the two planets.
+type Example = { at: string; pair: [string, string] }
+const EXAMPLES: Record<string, { means?: Example; chart?: Example; work?: Example }> = {
+  conjunction: { means: { at: 'Mercury beside Mars', pair: ['Mercury', 'Mars'] }, chart: { at: 'Venus with Jupiter', pair: ['Venus', 'Jupiter'] } },
+  sextile: { chart: { at: 'Mercury with Mars', pair: ['Mercury', 'Mars'] } },
+  square: { chart: { at: 'Mercury wants to say it', pair: ['Mercury', 'Saturn'] }, work: { at: 'Take the Moon and Mars', pair: ['Moon', 'Mars'] } },
+  trine: { chart: { at: 'Moon trine Venus', pair: ['Moon', 'Venus'] } },
+  opposition: { chart: { at: 'Moon opposite Uranus', pair: ['Moon', 'Uranus'] }, work: { at: 'Take Venus and Saturn', pair: ['Venus', 'Saturn'] } },
+}
+const discOf = (planet: string) => ({ color: DISC[planet.toUpperCase()], icon: planet.toLowerCase() as IconName })
+const markOf = (slug: string, e?: Example) => e && {
+  at: e.at,
+  node: <div className={`pairline k-${groupOf(slug).kind}`} aria-hidden="true"><Disc disc={discOf(e.pair[0])} size={40} /><i /><Disc disc={discOf(e.pair[1])} size={40} /><b>{e.pair[0]} and {e.pair[1]}</b></div>,
+}
+
+// The opposition's paragraph on opposite signs, with the six pairs above it in the order the text takes them.
+const signDisc = (s: string) => ({ color: GROUP_COLOR[ELEMENT_OF[s]], icon: s.toLowerCase() as IconName })
+const OPPOSITE_SIGNS = {
+  at: 'For Aries and Libra',
+  node: <div className="signpairs" aria-hidden="true">{SIGN_NAMES.slice(0, 6).map((s, i) => <span key={s}><Disc disc={signDisc(s)} size={36} /><i /><Disc disc={signDisc(SIGN_NAMES[i + 6])} size={36} /></span>)}</div>,
 }
 
 // The same aspect between two people's charts (searched for, and not covered by the texts above it). Page copy, not a reading.
@@ -78,7 +92,6 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
     props: {
       slug,
       text: byType[slug],
-      known: Object.fromEntries(ASPECT_ORDER.map(s => [s, `${cap(natureAspect(ASPECTS[s].nature))}, known for ${byType[s].keywords.slice(0, 2).join(' and ').toLowerCase()}.`])),
       wheel: await wheelPeople(),
       prevSlug: prev ?? null,
       prevName: prev ? ASPECTS[prev].name : null,
@@ -89,7 +102,7 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
   }
 }
 
-export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
+export default function AspectDetailPage({ slug, text, wheel, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
   const facts = ASPECTS[slug]
   if (!facts) return null
   const info = { ...facts, ...text }
@@ -104,12 +117,12 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
   const descParagraphs = info.description.split('\n\n').filter(p => p.trim())
   const aspectFaqs = [
     {
-      question: `What does a ${info.name.toLowerCase()} mean in astrology?`,
+      question: `What does ${an} ${info.name.toLowerCase()} mean in astrology?`,
       answer: descParagraphs[0]?.trim() ?? description,
     },
     {
-      question: `Is a ${info.name.toLowerCase()} good or bad in a birth chart?`,
-      answer: `A ${info.name.toLowerCase()} is considered ${natureAspect(info.nature)}. ${info.inYourChart.split('\n\n')[0].trim()}`,
+      question: `Is ${an} ${info.name.toLowerCase()} good or bad in a birth chart?`,
+      answer: `${an === 'an' ? 'An' : 'A'} ${info.name.toLowerCase()} is considered ${natureAspect(info.nature)}. ${info.inYourChart.split('\n\n')[0].trim()}`,
     },
   ]
 
@@ -129,23 +142,17 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
         { name: info.name, url: `https://birthchartlibrary.com/astrology-aspects/${slug}` },
       ])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(aspectFaqs)) }} />
-      <main className="rdp"><div className="lrn">
+      <main className="rdp"><div className="lrn aspage">
         <LearnHero crumbs={[{ label: 'Aspects', href: '/astrology-aspects' }, { label: info.name }]} disc={{ color: DISC.RISING, icon: slug as IconName }} kicker="Astrology aspect" title={info.name}>
-          <p>Two planets {info.degree}&deg; apart. {cap(natureAspect(info.nature))}, known for {info.keywords.slice(0, 2).join(' and ').toLowerCase()}.</p>
+          <p>{lineOf(slug)}</p>
         </LearnHero>
 
-        <Facts items={[
-          { label: 'Angle', value: `${info.degree}\u00b0` },
-          { label: 'Orb', value: slug === 'sextile' ? `Up to ${info.orb}\u00b0` : `Up to ${info.orb}\u00b0 (10\u00b0 with the Sun or Moon)` },
-          { label: 'Nature', value: cap(NATURE_WORD[info.nature]) },
-          { label: 'Known for', value: info.keywords.slice(2, 4).join(', ') },
-        ]} />
+        <AspectWheel key={slug} start={slug} data={wheel} />
 
-        <Prose title={`What a ${info.name.toLowerCase()} means`} text={info.description}>{ASK[slug]}</Prose>
-        <AspectWheel key={slug} start={slug} known={known} data={wheel} />
+        <Prose title={`What ${an} ${info.name.toLowerCase()} means`} text={info.description} mark={slug === 'opposition' ? OPPOSITE_SIGNS : markOf(slug, EXAMPLES[slug]?.means)} />
         <RealCharts path={`/astrology-aspects/${slug}`} />
-        <Prose title="In your chart" text={info.inYourChart} />
-        <Prose title="Working with it" text={info.workingWithIt} />
+        <Prose title="In your chart" text={info.inYourChart} mark={markOf(slug, EXAMPLES[slug]?.chart)} />
+        <Prose title="Working with it" text={info.workingWithIt} mark={markOf(slug, EXAMPLES[slug]?.work)} />
         {BETWEEN[slug] ? (
           <Prose title="Between two people" text={BETWEEN[slug].text}>
             <p className="askline"><Link href={`/calculators/synastry?ref=${slug}-between`}>{BETWEEN[slug].link}</Link></p>
@@ -155,11 +162,11 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
         <section className="lsec">
           <h2>Planet pairs</h2>
           <p className="lede">How the {info.name.toLowerCase()} plays out between particular planets. Open one to read it.</p>
-          {info.pairs.map(pair => (
-            <Fold key={pair.planets} title={pair.planets.replace('\u2013', ' and ')}>
+          <div className="pairfolds">{info.pairs.map(pair => (
+            <Fold key={pair.planets} disc={pair.planets.split('\u2013').map(discOf)} title={pair.planets.replace('\u2013', ' and ')}>
               {pair.interpretation.split(/\n\s*\n/).map((t, i) => <p key={i}>{t.trim()}</p>)}
             </Fold>
-          ))}
+          ))}</div>
         </section>
 
         <NextLinks links={[
