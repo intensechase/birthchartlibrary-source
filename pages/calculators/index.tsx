@@ -20,7 +20,7 @@ function ToolsHub() {
       submitText="See the chart"
       saveRef="calc-hub"
       focus="big3"
-      after={<ToolDoors title="Other tools" only={['/calculators/synastry', '/calculators/saturn-return', '/calculators/chinese-zodiac', '/love/celebrity-couples', '/embed']} />}
+      after={<ToolDoors title="Other tools" only={['/calculators/synastry', '/calculators/saturn-return', '/calculators/chinese-zodiac', '/celebrity-match', '/love/celebrity-couples', '/embed']} />}
     />
   )
 }

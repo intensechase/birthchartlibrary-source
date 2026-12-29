@@ -12,6 +12,10 @@ export interface AspectInfo {
   // rows (aspect_type / aspect_pair): lib/content/aspects.ts. Code copies deleted in phase 2 step 6a.
 }
 
+// The words readers see for an aspect's nature (owner 12/29: easy and hard, not harmonious and challenging).
+export const NATURE_WORD: Record<AspectInfo['nature'], string> = { harmonious: 'easy', challenging: 'hard', neutral: 'neutral' }
+export const natureAspect = (n: AspectInfo['nature']) => `${n === 'harmonious' ? 'an' : 'a'} ${NATURE_WORD[n]} aspect`
+
 export const ASPECT_ORDER = ['conjunction', 'sextile', 'square', 'trine', 'opposition'] as const
 
 // Natal orbs (owner decision 11/20): fixed modern orbs per aspect type, but the

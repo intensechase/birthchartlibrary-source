@@ -6,7 +6,7 @@
 import { PLANETS } from '@/lib/interpretations/planets'
 import { HOUSES } from '@/lib/interpretations/houses'
 import { SIGNS } from '@/lib/interpretations/signs'
-import { ASPECTS } from '@/lib/interpretations/aspects'
+import { ASPECTS, natureAspect } from '@/lib/interpretations/aspects'
 import { BODY_ICON, DISC, GROUP_COLOR } from '@/lib/redesign/astro'
 import { ANIMALS, getChineseZodiac } from '@/lib/chinese-zodiac'
 import type { IconName } from '@/lib/icons/paths'
@@ -60,7 +60,7 @@ export function topicCard(key: string, n?: string | null): TopicCard | null {
     case 'aspect': {
       if (!Object.hasOwn(ASPECTS, rest)) return null
       const a = ASPECTS[rest]
-      return { label: 'Astrology Aspect', title: a.name, subtitle: `${a.degree}° apart: a ${a.nature} aspect`, discs: [{ color: '#C3CBFF', icon: rest as IconName }] }
+      return { label: 'Astrology Aspect', title: a.name, subtitle: `${a.degree}° apart: ${natureAspect(a.nature)}`, discs: [{ color: '#C3CBFF', icon: rest as IconName }] }
     }
     case 'interp': {
       const house = rest.match(/^(.+?)-in-house-(\d+)$/)

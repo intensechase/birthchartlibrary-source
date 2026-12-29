@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
-import { ASPECTS, ASPECT_ORDER } from '@/lib/interpretations/aspects'
+import { ASPECTS, ASPECT_ORDER, NATURE_WORD, natureAspect } from '@/lib/interpretations/aspects'
 import { aspectTexts, type AspectText } from '@/lib/content/aspects'
 import { breadcrumbSchema, faqSchema, jsonLd } from '@/lib/schema'
 import { DISC } from '@/lib/redesign/astro'
@@ -12,6 +12,8 @@ import AspectWheel from '@/components/redesign/AspectWheel'
 import { wheelPeople } from '@/lib/content/aspect-people'
 import type { WheelPeople } from '@/lib/aspect-wheel'
 import { ogTopic } from '@/lib/share/og-url'
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 interface AspectPageProps {
   slug: string
@@ -76,7 +78,7 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
     props: {
       slug,
       text: byType[slug],
-      known: Object.fromEntries(ASPECT_ORDER.map(s => [s, `A ${ASPECTS[s].nature} aspect, known for ${byType[s].keywords.slice(0, 2).join(' and ').toLowerCase()}.`])),
+      known: Object.fromEntries(ASPECT_ORDER.map(s => [s, `${cap(natureAspect(ASPECTS[s].nature))}, known for ${byType[s].keywords.slice(0, 2).join(' and ').toLowerCase()}.`])),
       wheel: await wheelPeople(),
       prevSlug: prev ?? null,
       prevName: prev ? ASPECTS[prev].name : null,
@@ -97,7 +99,7 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
   const an = /^[AEIOU]/.test(info.name) ? 'an' : 'a'
   const title = `What Is ${an} ${info.name} in Astrology? Meaning in Your Birth Chart | Birth Chart Library`
   const angle = info.degree === 0 ? `at the same degree, within ${info.orb}°` : `${info.degree}° apart, within ${info.orb}°`
-  const description = `${an[0].toUpperCase() + an.slice(1)} ${info.name.toLowerCase()} is two planets ${angle}: a ${info.nature} aspect, known for ${info.keywords.slice(0, 2).join(' and ')}. What it means in your chart, pair by pair.`
+  const description = `${an[0].toUpperCase() + an.slice(1)} ${info.name.toLowerCase()} is two planets ${angle}: ${natureAspect(info.nature)}, known for ${info.keywords.slice(0, 2).join(' and ')}. What it means in your chart, pair by pair.`
 
   const descParagraphs = info.description.split('\n\n').filter(p => p.trim())
   const aspectFaqs = [
@@ -107,7 +109,7 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
     },
     {
       question: `Is a ${info.name.toLowerCase()} good or bad in a birth chart?`,
-      answer: `A ${info.name.toLowerCase()} is considered ${info.nature}. ${info.inYourChart.split('\n\n')[0].trim()}`,
+      answer: `A ${info.name.toLowerCase()} is considered ${natureAspect(info.nature)}. ${info.inYourChart.split('\n\n')[0].trim()}`,
     },
   ]
 
@@ -116,10 +118,10 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
       <Head>
         <title>{title}</title>
         <meta name="description" content={description} />
-        {/* Share image (design review #22, 12/10). */}
+        {/* Share image (design review #22, 12/10). v: raise it when the picture changes, so apps fetch the new one. */}
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
-        <meta property="og:image" key="og:image" content={ogTopic(`aspect/${slug}`)} />
+        <meta property="og:image" key="og:image" content={`${ogTopic(`aspect/${slug}`)}&v=2`} />
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
         { name: 'Home', url: 'https://birthchartlibrary.com' },
@@ -129,13 +131,13 @@ export default function AspectDetailPage({ slug, text, known, wheel, prevSlug, p
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(aspectFaqs)) }} />
       <main className="rdp"><div className="lrn">
         <LearnHero crumbs={[{ label: 'Aspects', href: '/astrology-aspects' }, { label: info.name }]} disc={{ color: DISC.RISING, icon: slug as IconName }} kicker="Astrology aspect" title={info.name}>
-          <p>Two planets {info.degree}&deg; apart. A {info.nature} aspect, known for {info.keywords.slice(0, 2).join(' and ').toLowerCase()}.</p>
+          <p>Two planets {info.degree}&deg; apart. {cap(natureAspect(info.nature))}, known for {info.keywords.slice(0, 2).join(' and ').toLowerCase()}.</p>
         </LearnHero>
 
         <Facts items={[
           { label: 'Angle', value: `${info.degree}\u00b0` },
           { label: 'Orb', value: slug === 'sextile' ? `Up to ${info.orb}\u00b0` : `Up to ${info.orb}\u00b0 (10\u00b0 with the Sun or Moon)` },
-          { label: 'Nature', value: info.nature.charAt(0).toUpperCase() + info.nature.slice(1) },
+          { label: 'Nature', value: cap(NATURE_WORD[info.nature]) },
           { label: 'Known for', value: info.keywords.slice(2, 4).join(', ') },
         ]} />
 

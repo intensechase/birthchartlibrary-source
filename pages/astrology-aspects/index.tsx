@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import Head from 'next/head'
 import { ASPECTS } from '@/lib/interpretations/aspects'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
@@ -22,16 +21,12 @@ export default function AstrologyAspectsPage() {
         { name: 'Aspects', url: 'https://birthchartlibrary.com/astrology-aspects' },
       ])) }} />
       <main className="rdp"><div className="lrn aspage">
-        <LearnHero kicker="Learn" title="The aspects">
+        <LearnHero title="The aspects">
           <p>An aspect is the angle between two planets. The angle tells you how they get along. Choose one to see it.</p>
         </LearnHero>
 
         <AspectSky />
 
-        <section className="lsec">
-          <h2>One you can see in a real chart</h2>
-          <p>In <Link className="tlink" href="/celebrity-birth-charts/frida-kahlo">Frida Kahlo’s chart</Link>, the Sun is in Cancer and Mars is straight across from it in Capricorn, almost exactly 180° apart. That’s an opposition, and a very close one.</p>
-        </section>
         <Prose title="How to read them" text={HOW} />
         <Prose title="How close is close enough?" text={ORB_GUIDE} />
 

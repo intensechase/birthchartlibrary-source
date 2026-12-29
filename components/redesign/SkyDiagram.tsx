@@ -8,9 +8,11 @@ import { useCards, CardLink } from './cards'
 // same as the home page). Positions come from stored chart data by rule, never by
 // hand. Planets above the horizon are houses 7 to 12; the ones below the horizon
 // are listed under the dome as chips that open their cards.
-// Three or more planets in one sign above the horizon become one "N in Sign" mark.
+// Three or more planets in one sign above the horizon become one "N in Sign" mark. The North Node and
+// Chiron are not planets: they are never counted, and stand on their own (owner 12/29).
 const W = 360, CX = 180, CY = 184, R = 168, D = 13, CH = 6.9
 const WORDS = ['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight']
+const POINTS = new Set(['NORTH_NODE', 'CHIRON'])
 const ORDER = ['SUN', 'MOON', 'MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN', 'URANUS', 'NEPTUNE', 'PLUTO', 'NORTH_NODE', 'CHIRON']
 const f = (v: number) => Math.round(v * 10) / 10
 const iconId = (id: string) => (id === 'NORTH_NODE' ? 'north-node' : id.toLowerCase())
@@ -58,11 +60,14 @@ export default function SkyDiagram({ bodies, asc, mc, slug, uid, city, name, ste
   const bySign = new Map<string, VBody[]>()
   for (const b of up) bySign.set(b.sign, [...(bySign.get(b.sign) ?? []), b])
   const items: Item[] = []
-  for (const [sign, g] of bySign) {
+  const alone = (l: VBody[]) => l.forEach(b => items.push({ a: ang(b.lon, asc), g: [b], label: BODY_NAME[b.id], card: bodySlug(b.id) }))
+  for (const [sign, all] of bySign) {
+    const g = all.filter(b => !POINTS.has(b.id))
     if (g.length >= 3) {
       g.sort((x, y) => x.lon - y.lon)
       items.push({ a: ang(g.reduce((t, b) => t + b.lon, 0) / g.length, asc), g, label: `${WORDS[g.length] ?? g.length} in ${sign}`, card: stellium ? 'stellium' : bodySlug(g[0].id) })
-    } else g.forEach(b => items.push({ a: ang(b.lon, asc), g: [b], label: BODY_NAME[b.id], card: bodySlug(b.id) }))
+      alone(all.filter(b => POINTS.has(b.id)))
+    } else alone(all)
   }
   items.sort((x, y) => y.g.length - x.g.length || ORDER.indexOf(x.g[0].id) - ORDER.indexOf(y.g[0].id))
 
@@ -138,7 +143,7 @@ export default function SkyDiagram({ bodies, asc, mc, slug, uid, city, name, ste
   const st = stars(slug)
   return (
     <>
-      <svg role="group" aria-labelledby={`skyt-${uid ?? slug}`} viewBox={`0 0 ${W} 200`} fontFamily="inherit">
+      <svg role="group" aria-labelledby={`skyt-${uid ?? slug}`} viewBox={`0 0 ${W} 206`} fontFamily="inherit">
         <title id={`skyt-${uid ?? slug}`}>{desc}</title>
         <defs>
           <linearGradient id={`lit-${uid ?? slug}`} x1="0" y1="0" x2="0" y2="1">

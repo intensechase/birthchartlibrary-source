@@ -42,8 +42,8 @@ interface Reading {
 
 // mine: the signed-in reader saved this comparison; their own chart's side then reads "You".
 export default function SynastryReadingPage({ reading, mine = false }: { reading: Reading; mine?: boolean }) {
-  const harmonious = reading.aspects.filter(a => a.isHarmonic)
-  const tense = reading.aspects.filter(a => !a.isHarmonic)
+  const easy = reading.aspects.filter(a => a.isHarmonic)
+  const hard = reading.aspects.filter(a => !a.isHarmonic)
   const nameA = reading.personA.name || 'Person A'
   const nameB = reading.personB.name || 'Person B'
 
@@ -55,10 +55,10 @@ export default function SynastryReadingPage({ reading, mine = false }: { reading
     <Head>
       {/* Plain on purpose: Analytics records page titles, and names are private. */}
       <title>Saved comparison | Birth Chart Library</title>
-      <meta name="description" content={`Synastry compatibility reading between ${nameA} and ${nameB}. ${matchLabel}, ${harmonious.length} harmonious aspects, ${tense.length} growth edges.`} />
+      <meta name="description" content={`Synastry compatibility reading between ${nameA} and ${nameB}. ${matchLabel}, easy aspects: ${easy.length}, hard aspects: ${hard.length}.`} />
       <meta name="robots" content="noindex" />
       <meta property="og:title" content={title} />
-      <meta property="og:description" content={`${matchLabel} · ${harmonious.length} harmonious · ${tense.length} tense · ${reading.relationshipType}`} />
+      <meta property="og:description" content={`${matchLabel} · ${easy.length} easy · ${hard.length} hard · ${reading.relationshipType}`} />
     </Head>
   )
 

@@ -29,7 +29,7 @@ const at = (deg: number, r = R): [number, number] => [f(CX - r * Math.cos(deg * 
 const rest = (slug: string) => ASPECTS[slug].degree || 14
 const STARS = Array.from({ length: 44 }, (_, i) => { const [x, y] = at((i * 47 + 11) % 180, 22 + (i * 61) % 112); return [x, y, i % 5 ? 0.7 : 1.1, 0.25 + (i % 4) * 0.12] })
 
-function Body({ p, color, icon }: { p: [number, number]; color: string; icon: 'sun' | 'moon' }) {
+function Body({ p, color, icon }: { p: [number, number]; color: string; icon: 'sun' | 'moon' | 'mars' }) {
   return (
     <g transform={`translate(${p[0]} ${p[1]})`} color="rgb(var(--rd-dark))">
       <circle r={22} fill={color} opacity={0.16} />
@@ -42,14 +42,18 @@ function Body({ p, color, icon }: { p: [number, number]; color: string; icon: 's
 export default function AspectSky() {
   const [sel, setSel] = useState('square')
   const [deg, setDeg] = useState(rest('square'))
+  const [frida, setFrida] = useState(false)   // the real example: her Mars takes the Moon's place
   const now = useRef(deg)
   const raf = useRef(0)
   useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
-  function pick(slug: string) {
+  function pick(slug: string, real = false) {
     setSel(slug)
+    setFrida(real)
     cancelAnimationFrame(raf.current)
-    const from = now.current, to = rest(slug)
+    const to = rest(slug)
+    // Already there: her Mars starts a quarter of the way round, so there is still something to see.
+    const from = real && Math.abs(now.current - to) < 30 ? 90 : now.current
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { now.current = to; setDeg(to); return }
     const t0 = performance.now()
     const step = (t: number) => {
@@ -65,7 +69,7 @@ export default function AspectSky() {
   return (
     <div className="asky">
       <div className={`aspic k-${g.kind}`}>
-        <svg viewBox="0 0 360 192" role="img" aria-label={`The Sun and the Moon ${a.degree} degrees apart: ${a.name.toLowerCase()}`} fontFamily="inherit">
+        <svg viewBox="0 0 360 192" role="img" aria-label={`${frida ? 'Frida Kahlo\u2019s Sun and Mars' : 'The Sun and the Moon'} ${a.degree} degrees apart: ${a.name.toLowerCase()}`} fontFamily="inherit">
           <defs><radialGradient id="asky-dome" cx="50%" cy="100%" r="100%"><stop offset="0" stopColor="#262E62" /><stop offset="1" stopColor="#1A2048" /></radialGradient></defs>
           <path d={`M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}Z`} fill="url(#asky-dome)" />
           <g fill="#C3CBFF">{STARS.map((s, i) => <circle key={i} cx={s[0]} cy={s[1]} r={s[2]} opacity={s[3]} />)}</g>
@@ -83,9 +87,9 @@ export default function AspectSky() {
             )
           })}
           <Body p={sun} color={DISC.SUN} icon="sun" />
-          <Body p={moon} color={DISC.MOON} icon="moon" />
+          <Body p={moon} color={frida ? DISC.MARS : DISC.MOON} icon={frida ? 'mars' : 'moon'} />
         </svg>
-        <p className="ascap" aria-live="polite"><b>{a.name}</b> <span>{a.degree}°, {g.title.toLowerCase()}</span></p>
+        <p className="ascap" aria-live="polite"><b>{a.name}</b> <span>{frida ? 'Frida\u2019s Sun and Mars' : `${a.degree}\u00b0, ${g.title.toLowerCase()}`}</span></p>
       </div>
       <div className="aslist">
         {GROUPS.map(x => (
@@ -109,6 +113,11 @@ export default function AspectSky() {
           </section>
         ))}
       </div>
+      <section className="asreal">
+        <h2>One you can see in a real chart</h2>
+        <p>In <Link className="tlink" href="/celebrity-birth-charts/frida-kahlo">Frida Kahlo’s chart</Link>, the Sun is in Cancer and Mars is straight across from it in Capricorn, almost exactly 180° apart. That’s an opposition, and a very close one.</p>
+        <button type="button" className="btn" onClick={() => pick('opposition', true)}>See it in Frida’s chart</button>
+      </section>
     </div>
   )
 }

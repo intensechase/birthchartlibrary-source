@@ -80,6 +80,7 @@
 .rdp .who { display: flex; align-items: center; gap: 12px; }
 .rdp .who img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: top; flex-shrink: 0; box-shadow: 0 0 0 2px var(--rule); }
 .rdp .eyebrow { font-size: 15px; color: var(--link); }
+.rdp .hero .who:has(img) + h1 { margin-top: 14px; }
 .rdp .hero h1 { font-size: clamp(28px, 8vw, 44px); font-weight: 750; letter-spacing: -0.03em; line-height: 1.08; margin-top: 4px; }
 .rdp .when { margin-top: 10px; font-size: 15px; color: var(--sub); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .rdp .when .tier { margin-top: 8px; }
@@ -613,6 +614,8 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .hm .more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; }
 .rdp .hm .more:hover { color: var(--linkhi); }
 .rdp .hm .lede.ink { color: var(--ink); }
+.rdp .hm .card h2 + .lede, .rdp .hm .band > h2 + .lede { margin-top: 10px; }
+.rdp .hm .bandhead + .lede { margin-top: -3px; } /* its link is taller than the heading: still 10 px to the eye */
 .rdp .hm .btn { border: 0; cursor: pointer; }
 .rdp .hm .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--rule); }
 .rdp .hm .btn.ghost:hover { border-color: var(--link); color: var(--fg); }
@@ -1273,7 +1276,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
   .rdp .synpair .amp { grid-column: 2; grid-row: 1 / span 6; }
 }
 .rdp .synhead { display: flex; align-items: center; gap: 16px; }
-.rdp .synhead h2 { margin-bottom: 2px; }
+.rdp .synhead h2 { margin-bottom: 10px; }
 .rdp .synhead .lede { margin: 0; }
 .rdp .mbig { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rdp .mbig b { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 22px; border-radius: 28px; font-size: 22px; line-height: 1.15; text-align: center; white-space: nowrap; font-weight: 700; color: var(--dark); background: var(--c); }
@@ -1694,8 +1697,15 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 @media (max-width: 899px) { .rdp .aspic svg { max-width: 440px; margin: 0 auto; } }
 @media (min-width: 900px) {
   .rdp .lrn.aspage { max-width: 1160px; }
-  .rdp .asky { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 24px; }
-  .rdp .aspic { position: sticky; top: 16px; }
+  .rdp .asky { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 28px 56px; align-items: start; margin-top: 24px; }
+  .rdp .aslist { grid-column: 2; grid-row: 1 / span 2; }
+  .rdp .asky .asreal { grid-column: 1; grid-row: 2; margin-top: 0; }
   .rdp .ascap { margin-top: 12px; } .rdp .ascap b { font-size: 28px; }
 }
 .rdp .aslist > section { margin: 0; padding: 0; }
+.rdp .asreal h2 { margin-bottom: 10px; font-size: 24px; }
+.rdp .asreal p { max-width: 36em; font-size: 17px; line-height: 1.65; color: var(--ink); text-wrap: pretty; }
+.rdp .asreal .btn { margin-top: 12px; }
+/* Tighter gaps between sections, on trial here first (44 px; the other lessons are at 68). */
+.rdp .aspage .lsec { margin-top: 44px; padding-top: 0; }
+@media (max-width: 899px) { .rdp .asky .asreal { margin-top: 28px; } }

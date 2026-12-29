@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useId, useRef } from 'react'
+import { dropRepeats } from '@/lib/city-repeats'
 
 interface GeoOption {
   displayName: string
@@ -65,7 +66,7 @@ export default function CityAutocomplete({ value, onChange, label = 'Birth place
         if (!res.ok) throw new Error('Search unavailable')
         const results = await res.json()
         if (ask !== asked.current) return
-        setOptions(results.map((r: { display_name: string; address: { city?: string; town?: string; village?: string; county?: string; state?: string; country?: string }; lat: string; lon: string }) => {
+        setOptions(dropRepeats<GeoOption>(results.map((r: { display_name: string; address: { city?: string; town?: string; village?: string; county?: string; state?: string; country?: string }; lat: string; lon: string }) => {
           const a = r.address
           const city = a.city ?? a.town ?? a.village ?? a.county ?? ''
           const region = [a.state, a.country].filter(Boolean).join(', ')
@@ -75,7 +76,7 @@ export default function CityAutocomplete({ value, onChange, label = 'Birth place
             lat: parseFloat(r.lat),
             lng: parseFloat(r.lon),
           }
-        }))
+        })))
         setOpen(true)
       } catch {
         if (ask !== asked.current) return

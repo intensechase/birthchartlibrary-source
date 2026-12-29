@@ -1088,11 +1088,9 @@ ${e.text}` },
   const short = opts.you ? name : slug === 'your-chart' ? friendName(name) : shortName(name, slug)
   if (short !== name && name.includes(' ')) {
     const full = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')
-    for (const c of Object.values(cards)) for (const p of c.parts ?? []) {
-      if (!p.text) continue
-      let seen = false
-      p.text = p.text.replace(full, m => (seen ? short : ((seen = true), m)))
-    }
+    const once = (t: string) => { let seen = false; return t.replace(full, m => (seen ? short : ((seen = true), m))) }
+    for (const c of Object.values(cards)) for (const p of c.parts ?? []) if (p.text) p.text = once(p.text)
+    for (const s of standsOut) s.note = once(s.note)
   }
   // "this person" on a shared link (or a name typed in small letters) still needs a capital at the start of a sentence.
   if (!opts.you && /^[a-z]/.test(name)) {
