@@ -17,8 +17,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   let card = null
   if (UUID.test(id)) {
     try {
-      const row = await queryOne<{ label: string | null; is_public: boolean; chart_data: unknown; birth_time: string | null; birth_time_enc: string | null }>(
-        'SELECT label, is_public, chart_data, birth_time, birth_time_enc FROM birth_charts WHERE id = $1', [id])
+      const row = await queryOne<{ label: string | null; is_public: boolean; chart_data: unknown; birth_time_enc: string | null }>(
+        'SELECT label, is_public, chart_data, birth_time_enc FROM birth_charts WHERE id = $1', [id])
       if (row?.is_public) {
         const chart = parseJsonb<BirthChartData | null>(row.chart_data)
         const sign = (k: string) => chart?.planets.find(p => p.planet === k)?.sign ?? null

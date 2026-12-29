@@ -58,8 +58,7 @@ export function encryptField(plaintext: string | null | undefined): string | nul
 }
 
 // Decrypts a ciphertext string. Returns null for null/undefined input
-// so read paths can use `decryptField(row.birth_time_enc) ?? row.birth_time`
-// to fall back to plaintext during the migration window.
+// so an unknown birth time stays null.
 export function decryptField(ciphertext: string | null | undefined): string | null {
   if (ciphertext === null || ciphertext === undefined) return null
   const colon = ciphertext.indexOf(':')
@@ -97,22 +96,12 @@ export function decryptNumeric(ciphertext: string | null | undefined): number | 
   return Number.isFinite(n) ? n : null
 }
 
-// Read-path helper: prefers the encrypted column when present, falls
-// back to the plaintext column for rows that haven't been backfilled
-// yet. Callers SELECT both `birth_time` + `birth_time_enc` (etc.) and
-// pass the row through this helper to get the canonical values.
-//
-// After the backfill is done and we drop the plaintext columns, the
-// fallbacks become no-ops; the helper still works because the _enc
-// columns are the source of truth.
+// Read-path helper: callers SELECT the four _enc columns and get the plain values back. The old plain-text
+// columns are empty and no longer read (12/29); a later migration drops them.
 interface RawChartRow {
-  birth_time?: string | null
   birth_time_enc?: string | null
-  birth_city?: string | null
   birth_city_enc?: string | null
-  birth_lat?: number | string | null
   birth_lat_enc?: string | null
-  birth_lng?: number | string | null
   birth_lng_enc?: string | null
 }
 
@@ -124,15 +113,10 @@ export interface DecryptedBirthFields {
 }
 
 export function decryptBirthFields(row: RawChartRow): DecryptedBirthFields {
-  const numOrNull = (v: number | string | null | undefined): number | null => {
-    if (v === null || v === undefined) return null
-    const n = typeof v === 'number' ? v : parseFloat(v)
-    return Number.isFinite(n) ? n : null
-  }
   return {
-    birth_time: decryptField(row.birth_time_enc) ?? row.birth_time ?? null,
-    birth_city: decryptField(row.birth_city_enc) ?? row.birth_city ?? null,
-    birth_lat: decryptNumeric(row.birth_lat_enc) ?? numOrNull(row.birth_lat),
-    birth_lng: decryptNumeric(row.birth_lng_enc) ?? numOrNull(row.birth_lng),
+    birth_time: decryptField(row.birth_time_enc),
+    birth_city: decryptField(row.birth_city_enc),
+    birth_lat: decryptNumeric(row.birth_lat_enc),
+    birth_lng: decryptNumeric(row.birth_lng_enc),
   }
 }

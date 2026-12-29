@@ -4,6 +4,7 @@
 import { parseJsonb } from '@/lib/db'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
 import { getBirthTimeSource } from '@/lib/birth-time-source'
+import { hasDied } from '@/lib/died'
 import { readAltBirths } from '@/lib/redesign/alt-births'
 import type { CelebView } from '@/lib/redesign/celeb-view'
 import type { CelebBirths } from '@/components/redesign/CelebPage'
@@ -21,7 +22,7 @@ export async function buildCelebPageViews(celeb: CelebForViews, chartData: Birth
     name: celeb.name, slug: celeb.slug, birthDate: String(celeb.birth_date), birthTime: celeb.birth_time,
     birthCity: celeb.birth_city, birthName: celeb.birth_name, chart: chartData,
     tierSource: getBirthTimeSource(celeb.birth_time, celeb.metadata),
-    frontPageSkip: meta.front_page_skip === true,
+    frontPageSkip: meta.front_page_skip === true, died: hasDied(celeb.slug),
     lat: celeb.birth_lat == null ? null : Number(celeb.birth_lat), lng: celeb.birth_lng == null ? null : Number(celeb.birth_lng),
   })
   // Other accounts of the birth: same place, their own date and time.
@@ -37,7 +38,7 @@ export async function buildCelebPageViews(celeb: CelebForViews, chartData: Birth
         const altView = await buildCelebView({
           name: celeb.name, slug: celeb.slug, birthDate: a.date, birthTime: a.time,
           birthCity: celeb.birth_city, birthName: celeb.birth_name, chart: altChart,
-          tierSource: null, frontPageSkip: meta.front_page_skip === true, lat, lng,
+          tierSource: null, frontPageSkip: meta.front_page_skip === true, died: hasDied(celeb.slug), lat, lng,
         })
         alts.push({ ...a, view: altView })
       } catch (err) {

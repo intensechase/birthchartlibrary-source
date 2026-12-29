@@ -17,11 +17,11 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     `SELECT id,
             (SELECT p->>'sign' FROM jsonb_array_elements(chart_data->'planets') p WHERE p->>'planet' = 'SUN' LIMIT 1) AS sun,
             (SELECT p->>'sign' FROM jsonb_array_elements(chart_data->'planets') p WHERE p->>'planet' = 'MOON' LIMIT 1) AS moon,
-            CASE WHEN birth_time IS NOT NULL OR birth_time_enc IS NOT NULL THEN chart_data->>'ascendantSign' END AS rising,
+            CASE WHEN birth_time_enc IS NOT NULL THEN chart_data->>'ascendantSign' END AS rising,
             birth_date::text AS born,
             (SELECT (p->>'longitude')::float8 FROM jsonb_array_elements(chart_data->'planets') p WHERE p->>'planet' = 'SATURN' LIMIT 1) AS saturn,
-            CASE WHEN birth_time IS NOT NULL OR birth_time_enc IS NOT NULL THEN (chart_data->>'ascendant')::float8 END AS asc,
-            CASE WHEN birth_time IS NOT NULL OR birth_time_enc IS NOT NULL THEN (SELECT (p->>'house')::int FROM jsonb_array_elements(chart_data->'planets') p WHERE p->>'planet' = 'SATURN' LIMIT 1) END AS house
+            CASE WHEN birth_time_enc IS NOT NULL THEN (chart_data->>'ascendant')::float8 END AS asc,
+            CASE WHEN birth_time_enc IS NOT NULL THEN (SELECT (p->>'house')::int FROM jsonb_array_elements(chart_data->'planets') p WHERE p->>'planet' = 'SATURN' LIMIT 1) END AS house
        FROM birth_charts WHERE user_id = $1 AND is_primary = true LIMIT 1`,
     [user.id]
   )

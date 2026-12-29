@@ -59,21 +59,15 @@ export async function saveChart(user: { id: string; email?: string | null }, f: 
   const primaryCount = await queryCount('SELECT count(*) FROM birth_charts WHERE user_id = $1 AND is_primary = true', [user.id])
   const shouldBePrimary = f.isForSelf !== false && primaryCount === 0
 
-  // Encrypted columns only (migration 0013 rollout, step 5). The plaintext
-  // birth_time, birth_city, birth_lat and birth_lng columns are left NULL and
-  // will be dropped; every read goes through decryptBirthFields (lib/crypto.ts).
+  // Encrypted columns only; every read goes through decryptBirthFields (lib/crypto.ts).
   const chart = await queryOne<{ id: string }>(
-    `INSERT INTO birth_charts (user_id, label, birth_date, birth_time, birth_city, birth_lat, birth_lng, timezone, chart_data, is_public, is_primary, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+    `INSERT INTO birth_charts (user_id, label, birth_date, timezone, chart_data, is_public, is_primary, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      RETURNING id`,
     [
       user.id,
       label || (f.isForSelf !== false ? 'My Chart' : subjectName || 'Chart'),
       birthDate,
-      null, // birth_time (plaintext, retired)
-      null, // birth_city
-      null, // birth_lat
-      null, // birth_lng
       timezone,
       JSON.stringify(chartData),
       false,
@@ -103,11 +97,8 @@ export async function updateChart(userId: string, id: string, f: ChartFields): P
   const birthTime = (f.birthTime as string) || null
   const lat = f.birthLat as number, lng = f.birthLng as number
   const { chartData, timezone } = await buildChart(f.birthDate as string, birthTime, lat, lng)
-  // The plaintext columns are cleared too: an older row may still have one, and
-  // decryptBirthFields would fall back to it when the new time is "unknown".
   const rows = await query<{ id: string }>(
     `UPDATE birth_charts SET birth_date = $1, timezone = $2, chart_data = $3,
-       birth_time = NULL, birth_city = NULL, birth_lat = NULL, birth_lng = NULL,
        birth_time_enc = $4, birth_city_enc = $5, birth_lat_enc = $6, birth_lng_enc = $7
      WHERE id = $8 AND user_id = $9 RETURNING id`,
     [f.birthDate, timezone, JSON.stringify(chartData), encryptField(birthTime), encryptField(f.birthCity as string), encryptNumeric(lat), encryptNumeric(lng), id, userId],

@@ -453,7 +453,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
               {view.numbers.length ? (
                 <>
                   <h3 className="sub">Numerology</h3>
-                  <p className="lede">{view.numbers.some(n => n.key === 'destiny') ? 'Also uses the full birth name.' : 'Life Path and Personal Year.'}</p>
+                  <p className="lede">{view.numbers.some(n => n.key === 'destiny') ? 'Also uses the full birth name.' : view.numbers.some(n => n.key === 'personal-year') ? 'Life Path and Personal Year.' : 'Worked out from the birth date.'}</p>
                   <div className="nums">
                     {view.numbers.map(n => (
                       <CardLink key={n.key} card={n.key} className="ntile"><small>{n.name}</small><b>{n.shown ?? n.value}</b><span>{n.keyword}</span></CardLink>

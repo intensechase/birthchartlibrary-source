@@ -15,7 +15,7 @@ import PersonItem, { type PersonRow } from '@/components/redesign/AccountRows'
 
 // Your charts (owner, 11/23): the reader's chart and their day first, then
 // their people and comparisons. Settings have their own page.
-interface Row { id: string; label: string | null; birth_date: string; birth_time?: string | null; birth_time_enc?: string | null; birth_city: string | null; birth_city_enc?: string | null; subject_name: string | null; chart_data: unknown }
+interface Row { id: string; label: string | null; birth_date: string; birth_time_enc?: string | null; birth_city_enc?: string | null; subject_name: string | null; chart_data: unknown }
 
 interface Props {
   main: { id: string; when: string; city: string; signs: { role: string; sign: string }[]; today: string | null } | null
@@ -23,7 +23,7 @@ interface Props {
   readings: { hash: string; names: string; sub: string }[]
 }
 
-const COLS = 'id, label, birth_date, birth_time, birth_time_enc, birth_city, birth_city_enc, subject_name, chart_data'
+const COLS = 'id, label, birth_date, birth_time_enc, birth_city_enc, subject_name, chart_data'
 
 function read(row: Row) {
   const { birth_time, birth_city } = decryptBirthFields(row)

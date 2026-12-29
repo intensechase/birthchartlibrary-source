@@ -223,6 +223,8 @@ async function buildOneView(opts: {
   lat?: number | null; lng?: number | null
   // A visitor's own chart: card text says "your" instead of a name, no time grade.
   you?: boolean
+  // The person has died: no card about the current year (owner 12/29).
+  died?: boolean
   // 'W' = the chart's houses are Whole Sign (built by buildCelebView for the switch).
   houseSystem?: 'P' | 'W'
   // Personal charts: texts in the current voice are shown whole. House cards keep the fold: they repeat the planets' texts.
@@ -792,7 +794,7 @@ ${e.text}` },
     addNum('personality', 'Personality', ps, 'From the consonants in the birth name',
       `Each name is reduced first: the consonants give ${parts.join(', ')}, and ${parts.join(' + ')} = ${parts.reduce((a, b) => a + b, 0)}${parts.reduce((a, b) => a + b, 0) !== ps ? `, which reduces to ${ps}` : ''}.`)
   }
-  if (M && D) {
+  if (M && D && !opts.died) {
     const ty = reduce(digits(thisYear)), py = reduce(reduce(M) + reduce(D) + ty)
     addNum('personal-year', 'Personal Year', py, `For ${thisYear}`,
       `The birth month ${M} and day ${D} reduce to ${reduce(M)} and ${reduce(D)}. The year ${thisYear} reduces to ${ty}. Together, ${reduce(M)} + ${reduce(D)} + ${ty} = ${reduce(M) + reduce(D) + ty}${reduce(M) + reduce(D) + ty !== py ? `, which reduces to ${py}` : ''}.`)
@@ -849,8 +851,10 @@ ${e.text}` },
           const jobs = x.ps.map(b => CT.stelliumJob[b.id]?.[you ? 'you' : 'they']).filter(Boolean) as string[]
           const opp = SIGN_NAMES[(SIGN_NAMES.indexOf(x.s as never) + 6) % 12]
           const rise = risingSign && risingSign !== x.s ? ` People tend to meet ${N} ${risingSign} rising first, and find the ${x.s} side as they get to know ${them}.` : ''
+          // Not when the opposite sign is their rising sign: that is the side people meet first, so "more practice" is wrong (12/29).
+          const practice = risingSign === opp ? '' : ` What may take more practice is the opposite sign, ${opp}: ${CT.stelliumOpp[opp]}.`
           return { head: `${x.s}, ${WORD[x.ps.length].toLowerCase()} times over`, sign: x.s,
-            text: `${CT.stelliumSign[x.s]}${jobs.length ? ` In ${N} chart it touches ${list(jobs)}.` : ''}${rise} What may take more practice is the opposite sign, ${opp}: ${CT.stelliumOpp[opp]}.`,
+            text: `${CT.stelliumSign[x.s]}${jobs.length ? ` In ${N} chart it touches ${list(jobs)}.` : ''}${rise}${practice}`,
             more: { href: `/zodiac-signs/${x.s.toLowerCase()}`, label: `All about ${x.s}` } }
         }),
       ],

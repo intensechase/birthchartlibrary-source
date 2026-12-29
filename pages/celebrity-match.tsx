@@ -26,7 +26,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async context => {
   const user = await getUser(context)
   if (!user) return { props: { own: null } }
   const row = await queryOne<{ timed: boolean; chart_data: { planets?: { planet: string; sign: string }[]; ascendantSign?: string } }>(
-    'SELECT (birth_time_enc IS NOT NULL OR birth_time IS NOT NULL) AS timed, chart_data FROM birth_charts WHERE user_id = $1 AND is_primary = true',
+    'SELECT (birth_time_enc IS NOT NULL) AS timed, chart_data FROM birth_charts WHERE user_id = $1 AND is_primary = true',
     [user.id],
   )
   const sign = (id: string) => row?.chart_data?.planets?.find(p => p.planet === id)?.sign ?? ''

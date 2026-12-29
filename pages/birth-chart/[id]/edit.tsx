@@ -15,8 +15,8 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   const id = context.params?.id as string
   const user = await getUser(context)
   if (!user) return { redirect: { destination: `/login?redirectTo=${encodeURIComponent(`/birth-chart/${id}/edit`)}`, permanent: false } }
-  const row = await queryOne<{ id: string; birth_date: string; subject_name: string | null; birth_time: string | null; birth_time_enc: string | null; birth_city: string | null; birth_city_enc: string | null; birth_lat: number | null; birth_lat_enc: string | null; birth_lng: number | null; birth_lng_enc: string | null }>(
-    'SELECT id, birth_date, subject_name, birth_time, birth_time_enc, birth_city, birth_city_enc, birth_lat, birth_lat_enc, birth_lng, birth_lng_enc FROM birth_charts WHERE id = $1 AND user_id = $2',
+  const row = await queryOne<{ id: string; birth_date: string; subject_name: string | null; birth_time_enc: string | null; birth_city_enc: string | null; birth_lat_enc: string | null; birth_lng_enc: string | null }>(
+    'SELECT id, birth_date, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc FROM birth_charts WHERE id = $1 AND user_id = $2',
     [id, user.id],
   )
   if (!row) return { notFound: true }

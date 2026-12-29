@@ -8,13 +8,9 @@ interface ChartRow {
   label: string
   subject_name: string | null
   birth_date: string
-  birth_time: string | null
   birth_time_enc: string | null
-  birth_city: string | null
   birth_city_enc: string | null
-  birth_lat: number | string | null
   birth_lat_enc: string | null
-  birth_lng: number | string | null
   birth_lng_enc: string | null
   timezone: string
   chart_data: unknown
@@ -32,10 +28,10 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   // and falls back to plaintext for not-yet-backfilled rows.
   const rows = await query<ChartRow>(
     `SELECT label, subject_name, birth_date,
-            birth_time, birth_time_enc,
-            birth_city, birth_city_enc,
-            birth_lat, birth_lat_enc,
-            birth_lng, birth_lng_enc,
+            birth_time_enc,
+            birth_city_enc,
+            birth_lat_enc,
+            birth_lng_enc,
             timezone, chart_data, is_primary, created_at
        FROM birth_charts WHERE user_id = $1 ORDER BY created_at DESC`,
     [user.id]

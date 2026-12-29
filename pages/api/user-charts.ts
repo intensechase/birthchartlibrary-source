@@ -9,13 +9,9 @@ interface ChartRow {
   label: string
   subject_name: string | null
   birth_date: string
-  birth_time: string | null
   birth_time_enc: string | null
-  birth_city: string | null
   birth_city_enc: string | null
-  birth_lat: string | null
   birth_lat_enc: string | null
-  birth_lng: string | null
   birth_lng_enc: string | null
   is_primary: boolean
 }
@@ -28,10 +24,10 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
 
   const rows = await query<ChartRow>(
     `SELECT id, label, subject_name, birth_date,
-            birth_time, birth_time_enc,
-            birth_city, birth_city_enc,
-            birth_lat, birth_lat_enc,
-            birth_lng, birth_lng_enc,
+            birth_time_enc,
+            birth_city_enc,
+            birth_lat_enc,
+            birth_lng_enc,
             is_primary
      FROM birth_charts
      WHERE user_id = $1

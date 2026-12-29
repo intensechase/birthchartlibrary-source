@@ -19,13 +19,12 @@ export interface SavedChart {
 /** The chart if this reader may see it (its owner, or anyone while it is public); otherwise null. */
 export async function loadSavedChart(id: string, user: AuthUser | null): Promise<{ chart: SavedChart; isOwner: boolean } | null> {
   if (!CHART_ID.test(id ?? '')) return null
-  const row = await queryOne<SavedChart & { birth_time_enc: string | null; birth_city_enc: string | null; birth_lat_enc: string | null; birth_lng_enc: string | null }>(
-    'SELECT id, user_id, label, birth_date, birth_time, birth_city, birth_lat, birth_lng, timezone, chart_data, is_public, is_primary, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc FROM birth_charts WHERE id = $1',
+  const row = await queryOne<Omit<SavedChart, 'birth_time' | 'birth_city' | 'birth_lat' | 'birth_lng'> & { birth_time_enc: string | null; birth_city_enc: string | null; birth_lat_enc: string | null; birth_lng_enc: string | null }>(
+    'SELECT id, user_id, label, birth_date, timezone, chart_data, is_public, is_primary, subject_name, birth_time_enc, birth_city_enc, birth_lat_enc, birth_lng_enc FROM birth_charts WHERE id = $1',
     [id]
   )
   if (!row) return null
   if (!row.is_public && (!user || user.id !== row.user_id)) return null
-  // Prefer encrypted columns; fall back to plaintext during the dual-write window (migration 0013).
   const chart = { ...row, ...decryptBirthFields(row) } as SavedChart
   return { chart, isOwner: !!user && user.id === chart.user_id }
 }

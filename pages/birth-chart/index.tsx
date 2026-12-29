@@ -36,7 +36,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
   // "My chart" for everyone: the reader's chart when there is one, else the
   // form. These reach the form anyway: ?new=1 and ?for= (another chart),
   // ?save=1 (a chart made as a guest, waiting to be saved), ?welcome.
-  const main = await queryOne<{ id: string; birth_date: string; birth_time: string | null; birth_time_enc: string | null; birth_lat: number | null; birth_lat_enc: string | null; birth_lng: number | null; birth_lng_enc: string | null }>('SELECT id, birth_date, birth_time, birth_time_enc, birth_lat, birth_lat_enc, birth_lng, birth_lng_enc FROM birth_charts WHERE user_id = $1 AND is_primary = true LIMIT 1', [user.id])
+  const main = await queryOne<{ id: string; birth_date: string; birth_time_enc: string | null; birth_lat_enc: string | null; birth_lng_enc: string | null }>('SELECT id, birth_date, birth_time_enc, birth_lat_enc, birth_lng_enc FROM birth_charts WHERE user_id = $1 AND is_primary = true LIMIT 1', [user.id])
   const q = context.query
   if (main && !q.new && !q.for && !q.save && !q.welcome) {
     return { redirect: { destination: `/birth-chart/${main.id}`, permanent: false } }
