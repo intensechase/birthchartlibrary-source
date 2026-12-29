@@ -63,7 +63,8 @@ export function autoLinkContent(
 ): string {
   const allLinks = extraLinks ? { ...LINKS, ...extraLinks } : LINKS
   const { linked } = state
-  let result = text
+  // Headings are left alone: a link inside one reads as a mistake (owner 12/29). Odd pieces are the headings.
+  const parts = text.split(/(<h[1-6]\b[\s\S]*?<\/h[1-6]>)/i)
 
   const skipLower = skipTerms.map(s => s.toLowerCase())
   const terms = Object.keys(allLinks)
@@ -76,15 +77,16 @@ export function autoLinkContent(
 
     const regex = new RegExp(`(?<![\\w/"-])${escapeRegex(term)}(?![\\w])(?![^<]*</a>)`)
 
-    if (regex.test(result)) {
+    const i = parts.findIndex((p, k) => k % 2 === 0 && regex.test(p))
+    if (i >= 0) {
       const href = allLinks[term]
       // Only allow internal links (prevent XSS if map is ever modified)
       if (!href.startsWith('/')) continue
-      result = result.replace(regex, `<a href="${href}" class="text-slate-600 underline decoration-slate-300 hover:decoration-slate-600 transition-colors">$&</a>`)
+      parts[i] = parts[i].replace(regex, `<a href="${href}">$&</a>`)
       linked.add(term)
       state.count++
     }
   }
 
-  return result
+  return parts.join('')
 }

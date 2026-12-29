@@ -1,15 +1,22 @@
 import { ogBlog } from '@/lib/share/og-url'
 import Head from 'next/head'
+import dynamic from 'next/dynamic'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import { query, queryOne } from '@/lib/db'
 import { getListableCelebrities } from '@/lib/celebrities'
 import { autoLinkContent, newAutoLinkState } from '@/lib/blog/auto-link'
+import { decorate } from '@/lib/blog/lesson-decor'
 import { articleSchema, jsonLd } from '@/lib/schema'
 import BlogCTA from '@/components/BlogCTA'
 import { isNoindexBlogSlug } from '@/lib/thin-pages'
 import { BLOG_MOVED, BLOG_NOT_MOVED_SQL } from '@/lib/blog-moved'
 import { LearnHero, NextLinks, RealCharts, LessonNav } from '@/components/redesign/Learn'
 import { longDate } from '@/lib/reviewed'
+
+// Lessons with a moving picture, between the title and the text. Each is its own download, so other articles don't carry it.
+const PICTURES: Record<string, ReturnType<typeof dynamic>> = {
+  'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
+}
 
 interface RelatedPost {
   title: string
@@ -121,6 +128,7 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
 }
 
 export default function ArticlePage({ title, content, category, readTime, publishDate, updatedDate, isHtml, description, slug, celebLinks, related }: Props) {
+  const Picture = PICTURES[slug]
   const showUpdated = !!updatedDate && updatedDate > publishDate
   const dateStr = new Date(publishDate + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
@@ -138,12 +146,13 @@ export default function ArticlePage({ title, content, category, readTime, publis
       </Head>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema({ title, description, publishDate, modifiedDate: showUpdated ? updatedDate! : undefined, slug, category })) }} />
-      <main className="rdp"><div className="lrn">
+      <main className="rdp"><div className={Picture ? 'lrn aspage' : 'lrn'}>
         <LearnHero crumbs={[{ label: 'Articles', href: '/blog' }, { label: category }]} title={title}>
           <p className="meta">{dateStr}{showUpdated ? `, updated ${longDate(updatedDate!)}` : ''}, {readTime}</p>
         </LearnHero>
+        {Picture ? <Picture /> : null}
         {isHtml ? (
-          <article className="art" dangerouslySetInnerHTML={{ __html: autoLinkContent(content, [title], celebLinks) }} />
+          <article className="art" dangerouslySetInnerHTML={{ __html: decorate(slug, autoLinkContent(content, [title], celebLinks)) }} />
         ) : (
           <article className="art">
             {(() => {

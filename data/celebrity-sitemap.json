@@ -3,6 +3,7 @@
  "slugs": [
   "aaliyah",
   "aaron-donald",
+  "abraham-lincoln",
   "adele",
   "adolf-hitler",
   "adriano-sofri",
@@ -127,6 +128,7 @@
   "freddie-mercury",
   "frida-kahlo",
   "friedrich-nietzsche",
+  "garth-brooks",
   "gene-hackman",
   "george-harrison",
   "george-roy-hill",
@@ -181,6 +183,7 @@
   "joe-jonas",
   "john-legend",
   "john-travolta",
+  "johnny-cash",
   "johnny-depp",
   "jon-jones",
   "jonathan-owens",
@@ -257,6 +260,7 @@
   "michael-caine",
   "michael-douglas",
   "michael-jackson",
+  "michael-jordan",
   "michael-k-williams",
   "michelle-obama",
   "michelle-pfeiffer",
@@ -272,6 +276,7 @@
   "naomi-osaka",
   "narendra-modi",
   "natalie-portman",
+  "neymar",
   "nicholas-galitzine",
   "nick-jonas",
   "nicolas-cage",
@@ -352,6 +357,7 @@
   "taylor-swift",
   "ted-bundy",
   "thalapathy-vijay",
+  "the-weeknd",
   "theo-von",
   "tim-mcgraw",
   "tina-fey",
@@ -384,5 +390,5 @@
   "zayn-malik",
   "zendaya"
  ],
- "updated": "2026-12-21"
+ "updated": "2026-12-29"
 }

@@ -1709,3 +1709,48 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 /* Tighter gaps between sections, on trial here first (44 px; the other lessons are at 68). */
 .rdp .aspage .lsec { margin-top: 44px; padding-top: 0; }
 @media (max-width: 899px) { .rdp .asky .asreal { margin-top: 28px; } }
+/* The Big Three lesson's picture (components/redesign/DaySky.tsx, owner 12/29): drag through one day. */
+.rdp .dsky { display: grid; gap: 10px; margin-top: 12px; }
+.rdp .dslead { max-width: 36em; font-size: 17px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+.rdp .dspic { width: 100%; max-width: 400px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+.rdp .dspic > svg { display: block; width: 100%; height: auto; }
+.rdp .dssun { cursor: grab; touch-action: none; } .rdp .dssun:active { cursor: grabbing; }
+.rdp .dstiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rdp .dstile { padding: 12px 10px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1.5px transparent; transition: background .25s, box-shadow .25s; }
+.rdp .dstile.new { background: var(--panel2); box-shadow: inset 0 0 0 1.5px var(--k); }
+.rdp .dstile b { display: block; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: clamp(15px, 4.4vw, 18px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.rdp .dstile small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--sub); }
+.rdp .dstile small.role { margin: 0; font-weight: 600; color: var(--k); }
+.rdp .dsclock { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 6px; }
+.rdp .dsclock b { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rdp .dsclock button { min-height: 44px; font-size: 15px; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.rdp .dsbar { position: relative; height: 44px; }
+.rdp .dsbar i { position: absolute; pointer-events: none; }
+.rdp .dsbar .seg { top: 15px; height: 14px; border-radius: 2px; opacity: .5; transition: opacity .2s; } .rdp .dsbar .seg.on { opacity: 1; }
+.rdp .dsbar .born { top: 8px; width: 2px; height: 28px; margin-left: -1px; background: var(--fg); }
+.rdp .dsbar input { position: absolute; top: 0; left: -14px; width: calc(100% + 28px); height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; cursor: grab; }
+.rdp .dsbar input::-webkit-slider-runnable-track { background: none; }
+.rdp .dsbar input::-moz-range-track { background: none; }
+.rdp .dsbar input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); border: 4px solid var(--sky); box-shadow: 0 0 0 2px var(--fg); }
+.rdp .dsbar input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; background: var(--fg); border: 4px solid var(--sky); box-shadow: 0 0 0 2px var(--fg); }
+.rdp .dsbar input:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 0; border-radius: 10px; }
+.rdp .dshours { position: relative; height: 18px; font-size: 13px; color: var(--sub); }
+.rdp .dshours span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .rdp .dshours span:first-child { transform: none; }
+.rdp .dssay { margin: 10px 0 12px; min-height: 52px; font-size: 16px; line-height: 1.55; color: var(--ink); }
+@media (min-width: 900px) {
+  .rdp .dsky { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 56px; align-items: center; }
+  .rdp .dslead { grid-column: 1 / -1; }
+  .rdp .dspic { max-width: 500px; }
+  .rdp .dstile { padding: 16px 14px; } .rdp .dstile b { font-size: 21px; }
+  .rdp .dssay { min-height: 26px; }
+}
+/* Pictures inside an article lesson (lib/blog/lesson-decor.ts, owner 12/29): discs on headings and lists, tiles above the example. */
+.rdp .hcoin { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; }
+.rdp .hcoin svg { width: 22px; height: 22px; }
+.rdp .art h2.coined { display: flex; align-items: center; gap: 12px; }
+.rdp .art ul.coins { padding: 0; list-style: none; }
+.rdp .art ul.coins li { position: relative; min-height: 28px; margin-bottom: 10px; padding-left: 40px; }
+.rdp .art ul.coins .hcoin { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; }
+.rdp .art ul.coins .hcoin svg { width: 17px; height: 17px; }
+.rdp .art .exrow { max-width: 648px; margin: 24px 0 14px; }
+.rdp .lhero .lead .meta { font-size: 15px; color: var(--sub); }
