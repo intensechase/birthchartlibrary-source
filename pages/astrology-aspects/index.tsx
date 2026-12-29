@@ -1,24 +1,14 @@
 import Link from 'next/link'
 import Head from 'next/head'
-import { ASPECTS, ASPECT_ORDER } from '@/lib/interpretations/aspects'
+import { ASPECTS } from '@/lib/interpretations/aspects'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
-import { DISC } from '@/lib/redesign/astro'
-import type { IconName } from '@/lib/icons/paths'
-import { Disc } from '@/components/redesign/Disc'
+import AspectSky from '@/components/redesign/AspectSky'
 import { LearnHero, NextLinks, Prose, LessonNav } from '@/components/redesign/Learn'
 
-// Redesign copy (same text as the legacy page, hyphens reworded).
-const ASPECT_GUIDE = `When you look at a birth chart, the lines drawn between planets are aspects. Each line shows that two planets are in a geometric relationship: they are communicating, for better or worse. The nature of that communication depends on the angle between them.
+// The orbs come from ASPECTS, so the text can't drift from what the site counts.
+const HOW = `No chart is all easy or all hard; most have some of each. Astrologers read a chart full of easy aspects as comfortable, sometimes a little too comfortable. A chart full of hard ones has more push in it, and less rest.\n\nThe planets matter as much as the angle. A square between Venus and Mars is a different story from a square between Mercury and Saturn.`
 
-Astrologers read the harmonious aspects (trines and sextiles) as flow and cooperation: the planets involved work together, and the areas of life they govern come with some ease.
-
-They read the challenging aspects (squares and oppositions) as tension and friction: the planets involved pull against each other, and the push to settle that is where much of the effort in a life goes.
-
-The conjunction is neither harmonious nor challenging by default: it merges two planetary energies into one, and the result depends entirely on which planets are involved.
-
-A balanced chart usually has a mix of all aspect types. Astrologers read all harmonious aspects as comfort without much push, and all challenging aspects as push without much rest.`
-
-const ORB_GUIDE = `Aspects are rarely exact to the degree. An orb is the margin allowed when deciding whether an aspect counts. A trine is technically 120\u00b0, but two planets 117\u00b0 apart still form a trine if the orb allows 3\u00b0 either way. Astrologers weight a tight orb, close to exact, more than a wide one. Orbs vary by tradition and by tool. The table below lists the birth chart orbs this site uses; any major aspect to the Sun or Moon gets 10\u00b0 (sextiles stay at 4\u00b0). The compatibility calculator uses tighter orbs, 6\u00b0 for squares and trines.`
+const ORB_GUIDE = `Two planets are rarely an exact number of degrees apart. The orb is how far off they can be and still count. This site counts a conjunction, square, trine, or opposition within ${ASPECTS.trine.orb}\u00b0, and a sextile within ${ASPECTS.sextile.orb}\u00b0. The Sun and Moon get a little more room, 10\u00b0, except in a sextile.\n\nCloser is stronger: 1\u00b0 from exact says more than 7\u00b0. Other sites and apps may use other limits, so their lists can be a little longer or shorter. When we compare two people\u2019s charts, squares and trines have to be within 6\u00b0.`
 
 export default function AstrologyAspectsPage() {
   return (
@@ -31,30 +21,19 @@ export default function AstrologyAspectsPage() {
         { name: 'Home', url: 'https://birthchartlibrary.com' },
         { name: 'Aspects', url: 'https://birthchartlibrary.com/astrology-aspects' },
       ])) }} />
-      <main className="rdp"><div className="lrn">
+      <main className="rdp"><div className="lrn aspage">
         <LearnHero kicker="Learn" title="The aspects">
-          <p>Aspects are the angles between planets in a chart. They describe how different parts of a person interact: whether they cooperate, clash, or merge into something new.</p>
+          <p>An aspect is the angle between two planets. The angle tells you how they get along. Choose one to see it.</p>
         </LearnHero>
 
-        <section className="lsec">
-          <h2>The five major aspects</h2>
-          <ol className="rank">
-            {ASPECT_ORDER.map(key => {
-              const a = ASPECTS[key]
-              return (
-                <li key={key}>
-                  <Link href={`/astrology-aspects/${a.slug}`}>
-                    <Disc disc={{ color: DISC.RISING, icon: a.slug as IconName }} size={40} iconSize={22} />
-                    <span className="rt"><b>{a.name}</b><small>{a.degree}&deg;, {a.nature}</small></span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
+        <AspectSky />
 
-        <Prose title="How to read them" text={ASPECT_GUIDE} />
-        <Prose title="What an orb is" text={ORB_GUIDE} />
+        <section className="lsec">
+          <h2>One you can see in a real chart</h2>
+          <p>In <Link className="tlink" href="/celebrity-birth-charts/frida-kahlo">Frida Kahlo’s chart</Link>, the Sun is in Cancer and Mars is straight across from it in Capricorn, almost exactly 180° apart. That’s an opposition, and a very close one.</p>
+        </section>
+        <Prose title="How to read them" text={HOW} />
+        <Prose title="How close is close enough?" text={ORB_GUIDE} />
 
         <NextLinks links={[
           { href: '/birth-chart?ref=aspects-index', title: 'Your free birth chart', sub: 'Every aspect in your own chart, explained.' },
