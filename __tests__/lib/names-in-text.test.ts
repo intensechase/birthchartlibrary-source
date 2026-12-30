@@ -24,13 +24,24 @@ describe('names in a comparison text', () => {
     expect(fillNames('{SUN} leads.', { SUN: 'de Armas' })).toBe('De Armas’s Sun leads.')
   })
   it('handles the stand-ins for a name nobody gave', () => {
-    expect(fillNames('{SUN} meets {MOON}.', { SUN: 'Someone', MOON: 'Someone' })).toBe('Someone’s Sun meets someone’s Moon.')
+    expect(fillNames('{SUN} meets {MOON}.', { SUN: 'Someone', MOON: 'Kel' })).toBe('The other person’s Sun meets Kel’s Moon.')
+    expect(fillNames('{SUN} meets {MOON}.', { SUN: 'Kel', MOON: 'Someone' })).toBe('Kel’s Sun meets the other person’s Moon.')
     expect(fillNames('{SUN} meets {MOON}.', { SUN: 'First person', MOON: 'Second person' })).toBe('The first person’s Sun meets the second person’s Moon.')
     expect(shortNames({ name: 'First person' }, { name: 'Second person' })).toEqual(['First person', 'Second person'])
   })
   it('names the owner of the house', () => {
     expect(fillNames('{SUN} lights up {OTHER:whose} home, and {OTHER:who} {OTHER:notices|notice}.', { SUN: 'Kel', OTHER: 'You' }))
       .toBe('Kel’s Sun lights up your home, and you notice.')
+  })
+  it('calls the pair "you two" when the reader is one of them', () => {
+    const t = '{PAIR} text more than {PAIR:they|you} need to. Then {PAIR:the two|you two} rest.'
+    const mine = 'You two text more than you need to. Then you two rest.'
+    const theirs = 'These two text more than they need to. Then the two rest.'
+    expect(fillNames(t, { SUN: 'Kel', OTHER: 'You' })).toBe(mine)
+    expect(fillNames(t, { SUN: 'Pitt', MOON: 'Aniston' })).toBe(theirs)
+    const same = { planet1: 'VENUS', planet2: 'VENUS' }
+    expect(fillNames(t, contactPeople(same, 'Kel', 'You'))).toBe(mine)
+    expect(fillNames(t, contactPeople(same, 'Pitt', 'Aniston'))).toBe(theirs)
   })
   it('never shows a mark, and leaves other text alone', () => {
     expect(fillNames('Then {MARS} and {MARS:typo} and {OTHER}.', {})).toBe('Then the Mars person and the Mars person and the other person.')

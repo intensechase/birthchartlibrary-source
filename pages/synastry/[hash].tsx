@@ -134,7 +134,11 @@ export const getServerSideProps: GetServerSideProps = async ({ params, req, res 
   // Anyone else gets a neutral name in place of a stock chart label ("My Chart's Venus" reads oddly to a friend;
   // one word, because contact lines use the first word of each name).
   const stock = /^(my chart|another chart for me|you)$/i
-  if (!mine) for (const k of ['person_a', 'person_b'] as const) if (stock.test(row[k].name?.trim() ?? '')) row[k] = { ...row[k], name: 'Someone' }
+  if (!mine) {
+    const hidden = (['person_a', 'person_b'] as const).filter(k => stock.test(row[k].name?.trim() ?? ''))
+    // Both hidden: "the other person" twice would not say who is who.
+    for (const k of hidden) row[k] = { ...row[k], name: hidden.length === 1 ? 'Someone' : k === 'person_a' ? 'First person' : 'Second person' }
+  }
 
   // Readings saved before 2026-11-24 did not say whether the time was known; those
   // rows were filled in by hand, so a missing mark means not known.

@@ -132,7 +132,9 @@ const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', 
 
 // Where each person's planets land in the other's houses (only when the house
 // owner's birth time is known; see lib/swisseph/overlays.ts).
-export function SynOverlays({ overlays, a, b }: { overlays: HouseOverlay[]; a: string; b: string }) {
+// general: two celebrities. With real names, "Pitt feels responsible for the mortgage" would read as a fact about him,
+// so the text keeps "the Saturn person" and only the title names them (12/30).
+export function SynOverlays({ overlays, a, b, general = false }: { overlays: HouseOverlay[]; a: string; b: string; general?: boolean }) {
   if (!overlays.length) return null
   return (
     <section className="lsec" id="houses">
@@ -144,7 +146,7 @@ export function SynOverlays({ overlays, a, b }: { overlays: HouseOverlay[]; a: s
           return (
             <Fold key={i} disc={{ color: DISC[o.planet], icon: BODY_ICON[o.planet] }}
               title={`${poss(who, true, '’')} ${POINT_NAME[o.planet] ?? o.planet} in ${poss(whose, false, '’')} ${ORD[o.house]} house`}>
-              <AspectText text={fillNames(o.text, { [o.planet]: who, OTHER: whose })} />
+              <AspectText text={fillNames(o.text, general ? {} : { [o.planet]: who, OTHER: whose })} />
             </Fold>
           )
         })}
@@ -174,7 +176,7 @@ export default function SynastryView({ a, b, score, aspects, overlays, total, cr
       {score ? <SynScore score={score} a={a.name} b={b.name} /> : null}
       {children}
       <SynAspects aspects={aspects} a={sa} b={sb} total={total} />
-      {overlays ? <SynOverlays overlays={overlays} a={sa} b={sb} /> : null}
+      {overlays ? <SynOverlays overlays={overlays} a={sa} b={sb} general={!!a.slug && !!b.slug} /> : null}
     </>
   )
 }
