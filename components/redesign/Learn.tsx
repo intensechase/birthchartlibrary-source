@@ -208,10 +208,11 @@ export function LessonNav() {
 
 // A lesson written for the path itself (pages/learn/*): header, reading
 // column, then the path's Back / Next and a few links.
-export function LessonPage({ title, lead, links, children }: { title: string; lead: ReactNode; links?: { href: string; title: string; sub?: string }[]; children: ReactNode }) {
+export function LessonPage({ title, lead, picture, links, children }: { title: string; lead: ReactNode; picture?: ReactNode; links?: { href: string; title: string; sub?: string }[]; children: ReactNode }) {
   return (
-    <main className="rdp"><div className="lrn">
+    <main className="rdp"><div className={picture ? 'lrn aspage' : 'lrn'}>
       <LearnHero crumbs={[{ label: 'Learn', href: '/start#path' }, { label: title }]} title={title}>{lead}</LearnHero>
+      {picture}
       <article className="art">{children}</article>
       <LessonNav />
       {links ? <NextLinks links={links} /> : null}

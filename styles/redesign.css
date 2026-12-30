@@ -1805,3 +1805,19 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 @media (min-width: 900px) {
   .rdp .esky .espic { position: sticky; top: 24px; grid-row: 1 / span 2; } .rdp .eslist .asrow { scroll-margin: 24px 0; }
 }
+
+/* The four angles lesson (components/redesign/FourAngles.tsx) */
+.rdp .fapic svg { cursor: pointer; }
+.rdp .fapic .ascap { margin-top: 8px; }
+.rdp .fapill { flex: none; display: inline-grid; place-items: center; width: 44px; height: 30px; border-radius: 15px; background: var(--rule); color: var(--linkhi); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 14px; font-weight: 700; line-height: 1; }
+.rdp .asrow.on .fapill { background: var(--link); color: #12162E; }
+.rdp .aslist.falist h2 { font-size: 24px; color: var(--fg); }
+.rdp .falist ol { margin: 10px 0 0; padding: 0; list-style: none; }
+.rdp .falist .asrow:first-child { margin-top: 0; }
+.rdp .falist .asrow button { min-height: 52px; padding: 8px 14px; }
+.rdp .falist .asrow b { flex: 1; }
+.rdp .falist .asmore { padding: 0 14px 4px 70px; }
+.rdp .fanote { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--sub); }
+.rdp .art ul.falines { list-style: none; padding-left: 0; }
+.rdp .art ul.falines li { position: relative; padding-left: 58px; margin-bottom: 14px; }
+.rdp .art ul.falines .fapill { position: absolute; left: 0; top: 0; }
