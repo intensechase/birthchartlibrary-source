@@ -4,6 +4,7 @@ import { FRIDA, chartBase, wheel } from '@/lib/read-chart'
 import { foldedPath } from '@/lib/mercury-sky'
 import { lanes } from '@/lib/passing-sky'
 import { plutoPair } from '@/lib/outer-signs'
+import { northPair } from '@/lib/intercepted'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -276,8 +277,33 @@ const outerPlanets = all(
   put('Because the outer planets move', plutoPair()),
 )
 
+// Lesson 28, "Intercepted signs": the worked example as tiles, one moment at two latitudes, and the three schools side by side.
+// Its headings (approved 12/29) are saved in the article when it ships, as in lessons 24 and 25.
+const INTERCEPT_HEADINGS = [
+  heading('The zodiac is twelve equal signs', 'Why it happens'),
+  heading('Here is a worked example', 'How to spot one'),
+  heading('How to read an interception', 'Astrologers don\u2019t agree on the meaning'),
+  heading('Even without any special interpretation', 'What changes either way'),
+]
+const intercepted = all(
+  h => /<h2/.test(h) ? h : INTERCEPT_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  h => ['Because the zodiac crosses', 'One house might', 'And because two signs', 'Taurus, all 30', 'At a latitude of', 'In that reading, someone', 'The same school reads', 'In the example, no house', 'When you trace']
+    .reduce((x, w) => x.replace(new RegExp(`([.!]) (?=${T}${w.replace(/(\w)([ ,])/, `$1${T}$2`)})`), '$1</p><p>'), h),
+  put('Placidus, the system', `<div class="fatwo">${row([['Equal and Whole Sign', 'Never skip a sign', LILAC], ['Placidus', 'Can skip a sign', LILAC]]).replace(' exrow', '')}</div>`),
+  coinOn('Interceptions always come in', signCoin('Taurus') + signCoin('Scorpio')),
+  put('Interceptions are more common', northPair()),
+  coinOn('In that reading, someone', planet('VENUS') + signCoin('Scorpio')),
+  put('Here is a worked example', row([['1st house starts', '28\u00b0 Aries', GROUP_COLOR.Fire], ['Skipped', 'Taurus', GROUP_COLOR.Earth], ['2nd house starts', '2\u00b0 Gemini', GROUP_COLOR.Air]])),
+  put('Traditional astrology doesn', row([['Traditional', 'Not used', LILAC], ['One modern school', 'Muffled', LILAC], ['Others today', 'Little weight', LILAC]])),
+  coinOn(`In the example, no house`, planet('VENUS')),
+  // The step a reader wants next, right after "in your own chart". The chart page names any intercepted sign in its Houses section.
+  h => h.replace(/<p>To find interceptions in your own chart[\s\S]*?<\/p>/, p => `${p}<p class="skmine"><a class="btn" href="/birth-chart?ref=intercepted-lesson">Make my chart</a><span>If you have one, the Houses section will say so.</span></p>`),
+  h => h.replace('as in finding your dominant planet', 'as in <a href="/blog/finding-your-dominant-planet">finding your dominant planet</a>'),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
   'outer-planets-uranus-neptune-pluto': outerPlanets,
+  'intercepted-signs-in-birth-chart': intercepted,
   'mercury-retrograde-meaning': mercuryRetrograde,
   'retrograde-planet-in-birth-chart': retrogradePlanets,
   'how-to-read-your-birth-chart': readYourChart,
