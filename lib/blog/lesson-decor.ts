@@ -10,6 +10,7 @@ import { EIGHT, fourWeeks, fridaGap, moonCoin, signStarts } from '@/lib/moon-pha
 import { NORTH, SOUTH, crossings, fridaNodes, nodeAges, twoPaces } from '@/lib/north-node'
 import { thirtyDays } from '@/lib/progressed-moon'
 import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
+import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -468,11 +469,52 @@ const progressedMoon = all(
   put('The first one falls a year', duo([['Progressed Moon', '27 to 28', DISC.MOON], ['Saturn return', 'Around 29.5', DISC.SATURN]])),
 )
 
+// Lessons 37, 42, and 44: the sky now, the sky by days, and the sky each birthday, set against a birth chart.
+const PLANET_LINE = (name: string) => `<strong>${name}</strong> (?:usually |typically )?(?:spends|takes)`
+const transits = all(
+  cut('The second is a moving planet', 'The transit describes a theme', 'Its return to the exact natal', 'Saturn\'s hard aspects', 'A Saturn square to the natal', 'A single Saturn or Pluto'),
+  put('Two different things are both', duo([['Through a house', 'Needs a birth time', LILAC], ['To a planet', 'The date is enough', LILAC]])),
+  put('Example: transiting Mars', duo([['In the sky now', 'Mars', DISC.MARS], ['In the birth chart', 'Venus', DISC.VENUS]])),
+  put('Astrologers usually weigh a transit', stays()),
+  ...['Sun', 'Moon'].map(n => coinOn(PLANET_LINE(`The ${n}`), planet(n.toUpperCase()))),
+  ...['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'].map(n => coinOn(PLANET_LINE(n), planet(n.toUpperCase()))),
+  put('Saturn\'s hard aspects', duo([['Square', 'About 7', HARD], ['Opposition', '14 to 15', HARD], ['Square', 'About 22', HARD], ['Return', '29.5', DISC.SATURN]])),
+  put('Every planet except the Sun and Moon', threePasses()),
+  put('You need two things', duo([['Never changes', 'Your birth chart', LILAC], ['Changes every day', 'The sky now', LILAC]])),
+)
+
+const PROGRESSIONS_HEADINGS = [heading('The count is simple to do by hand', 'Counting the days'), heading('Because the rule turns one day', 'How fast each point moves'), heading('What astrologers read into it', 'A layer on top of your chart'), heading('Progressions and transits are', 'How it fits with transits')]
+const progressions = all(
+  h => /<h2/.test(h) ? h : PROGRESSIONS_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('Someone born on March 10', 'The time of day stays the same', 'When it changes sign depends', 'Progressed Mars usually', 'Jupiter and Saturn move slowly', 'When the progressed Sun changes', 'The Aries native whose', 'Progressed Venus conjunct', 'Because progressed Venus', 'When it moves through the 12th'),
+  put('Someone born on March 10', duo([['30 days after birth', 'April 9, 1990', LILAC], ['Stands for', 'Age 30', LILAC]])),
+  put('The progressed Sun moves about', howFar()),
+  coinOn('The progressed Sun moves about', planet('SUN')), coinOn('The progressed Moon moves about', planet('MOON')), coinOn('Progressed Mercury moves', planet('MERCURY')), coinOn('Progressed Mars usually', planet('MARS')), coinOn('Jupiter and Saturn move slowly', planet('JUPITER')),
+  put('When it changes sign depends', sunSigns()),
+  coinOn('Progressed Venus conjunct', planet('VENUS')),
+  put('When it moves through the 12th', duo([['12th house', 'Quieter, inward', LILAC], ['10th house', 'Work, public life', LILAC]])),
+)
+
+const SOLAR_HEADINGS = [heading('The moment falls within about a day', 'Not always on your birthday'), heading('Two details have to be right', 'The time and the place'), heading('How astrologers read it', 'Reading the year'), heading('The solar return does not replace', 'Keep your birth chart beside it')]
+const solarReturn = all(
+  h => /<h2/.test(h) ? h : SOLAR_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('Someone born late in the evening', 'If the birth time is off', 'With an uncertain birth time', 'Some use the birthplace', 'The planets\' signs and degrees', 'The practice some people', 'Sun in the 7th house', 'Saturn on the return', 'Venus on the return', 'Mars near the IC', 'And because a solar return'),
+  put('Someone born late in the evening', returnTimes()),
+  put('If the birth time is off', duo([['Birth time off by', 'Two hours', LILAC], ['Rising sign moves', 'A sign or more', LILAC]])),
+  put('Some use the birthplace', twoPlaces()),
+  put('Sun in the 7th house', row([['7th', 'Partners', LILAC], ['10th', 'Work', LILAC], ['4th', 'Home', LILAC]])),
+  put('The return Ascendant is read', duo([['Aries rising', 'Brisk, active', GROUP_COLOR.Fire], ['Pisces rising', 'Quiet, inward', GROUP_COLOR.Water]])),
+  coinOn('Saturn on the return', planet('SATURN')), coinOn('Venus on the return', planet('VENUS')), coinOn('Mars near the IC', planet('MARS')),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
   'saturn-return-explained': saturnReturn,
   'the-jupiter-return': jupiterReturn,
   'the-saturn-opposition': saturnOpposition,
   'your-progressed-moon': progressedMoon,
+  'how-to-read-transits': transits,
+  'progressed-chart-explained': progressions,
+  'what-is-a-solar-return': solarReturn,
   'north-node-astrology-meaning': northNode,
   'moon-phases-meaning': moonPhases,
   'eclipse-season-what-eclipses-mean': eclipses,

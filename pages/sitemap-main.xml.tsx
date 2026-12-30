@@ -83,6 +83,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
     { url: `${baseUrl}/calculators/saturn-return`, changefreq: 'yearly', priority: 0.9, lastmod: '2026-12-22' },
     { url: `${baseUrl}/calculators/chinese-zodiac`, changefreq: 'yearly', priority: 0.85 },
     { url: `${baseUrl}/celebrity-match`, changefreq: 'yearly', priority: 0.8 },
+    { url: `${baseUrl}/embed`, changefreq: 'yearly', priority: 0.5 },
     { url: `${baseUrl}/start`, changefreq: 'yearly', priority: 0.7 },
     { url: `${baseUrl}/about`, changefreq: 'yearly', priority: 0.5 },
     { url: `${baseUrl}/method`, changefreq: 'monthly', priority: 0.7 },
