@@ -12,6 +12,7 @@ import { twoHalfways } from '@/lib/composite'
 import { thirtyDays } from '@/lib/progressed-moon'
 import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
 import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
+import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -534,7 +535,27 @@ const composite = all(
   put('For most of the planets', duo([['No time needed', 'Most planets', LILAC], ['Both times needed', 'Rising sign, houses', LILAC]])),
 )
 
+// Lesson 27: a disc on each sign of the list, close and spread-out stelliums, and three women born in 1981 beside the 1989 example.
+const signList = (html: string) => html.replace(/<ul>\s*(<li>(?:<[^>]+>)*Aries(?:<[^>]+>)*:[\s\S]*?)<\/ul>/, (_m, items: string) =>
+  `<ul class="coins">${items.replace(new RegExp(`<li>(?=(?:<[^>]+>)*(${NAMES})\\b)`, 'g'), (_l, s: string) => `<li>${signCoin(s)}`)}</ul>`)
+const stellium = all(
+  cut('It is worth noting which kind', 'That kind of stellium is real', 'Astrologers give it personal weight', 'Jupiter and Saturn are the social', 'Three planets in Virgo means', 'If those planets also aspect', 'Then read each planet in it'),
+  put('There is no single rule', duo([['Most common rule', 'Three or more', LILAC], ['Some want', 'Four', LILAC]])),
+  put('It is worth noting which kind', closeOrWide()),
+  h => h.replace(/<ul>\s*(<li><strong>Sign stellium[\s\S]*?)<\/ul>/, (_m, items: string) =>
+    `<ul class="coins">${items.replace('<li><strong>Sign', `<li>${signCoin('Scorpio')}<strong>Sign`).replace('<li><strong>House', `<li>${houseCoin(7)}<strong>House`)}</ul>`),
+  coinOn('Mercury is never more than', planet('MERCURY') + planet('VENUS')),
+  put('Astrologers give it personal weight', sharedAndOwn()),
+  put('Astrologers usually read a stellium sign', duo([['Sun', 'Aries', GROUP_COLOR.Fire], ['Four planets', 'Pisces', GROUP_COLOR.Water]])),
+  signList,
+  coinOn('Also check the ruler', planet('VENUS')),
+  put('A house stellium shifts', row([['7th', 'Partners', LILAC], ['10th', 'Work', LILAC], ['4th', 'Home', LILAC]])),
+  coinOn('If those planets also aspect', disc(HARD, icon('square'))),
+  put('To find yours', duo([['Birth date only', 'Count by sign', LILAC], ['With a birth time', 'Count by house too', LILAC]])),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'stellium-meaning-astrology': stellium,
   'synastry-relationship-astrology': synastry,
   'composite-chart-explained': composite,
   'saturn-return-explained': saturnReturn,
