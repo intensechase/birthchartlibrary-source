@@ -1,4 +1,6 @@
 import { ogBlog } from '@/lib/share/og-url'
+import type { ComponentProps, ComponentType } from 'react'
+import type Ring from '@/components/redesign/SignRing'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { GetStaticPaths, GetStaticProps } from 'next'
@@ -15,10 +17,21 @@ import { LearnHero, NextLinks, RealCharts, LessonNav } from '@/components/redesi
 import { longDate } from '@/lib/reviewed'
 
 // Lessons with a moving picture, between the title and the text. Each is its own download, so other articles don't carry it.
-const PICTURES: Record<string, ReturnType<typeof dynamic>> = {
+const SignRing = dynamic<ComponentProps<typeof Ring>>(() => import('@/components/redesign/SignRing'))
+const madeOf = (element: number, name: string) => function ElementRing() {
+  return <SignRing element={element} say={`Three signs are made of ${name}. Pick how it moves, or tap one of the three.`} />
+}
+const PICTURES: Record<string, ComponentType> = {
   'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
   'what-to-do-without-birth-time': dynamic(() => import('@/components/redesign/NoTime')),
+  'fire-signs-aries-leo-sagittarius': madeOf(0, 'fire'),
+  'earth-signs-taurus-virgo-capricorn': madeOf(1, 'earth'),
+  'air-signs-gemini-libra-aquarius': madeOf(2, 'air'),
+  'water-signs-cancer-scorpio-pisces': madeOf(3, 'water'),
+  'cardinal-fixed-mutable-modalities': function ModeRing() {
+    return <SignRing lead="mode" say="Pick how it moves, and four signs light up. Then pick what it&rsquo;s made of, or tap any sign." />
+  },
 }
 
 interface RelatedPost {

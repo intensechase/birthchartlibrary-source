@@ -1,4 +1,4 @@
-import { DISC, ELEMENT_OF, GROUP_COLOR } from '@/lib/redesign/astro'
+import { DISC, ELEMENT_OF, GROUP_COLOR, MODE_OF } from '@/lib/redesign/astro'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -67,10 +67,91 @@ function noTime(html: string): string {
     .replace(/<p>(?=Family memory is the next source)/, `<figure class="fatwo"><figcaption>If all we knew was that Frida Kahlo was born between 7 and 10 in the morning</figcaption>${row([['A rough time', '7 to 10 a.m.', LILAC], ['Rising sign', 'Leo or Virgo', LILAC]]).replace(' exrow', '')}</figure><p>`)
 }
 
+// Lessons 5 to 9, under the zodiac ring (owner 12/29). The four element lessons are one set: every sign gets the same
+// heading and the same three tiles. Long paragraphs are shown as two; no words change.
+const signCoin = (s: string) => `<span class="hcoin" style="background:${GROUP_COLOR[ELEMENT_OF[s]]}" aria-hidden="true">${icon(s.toLowerCase())}</span>`
+const SIGN_TILES: Record<string, [string, string, string]> = {
+  Aries: ['Mar 21 to Apr 19', 'Mars', ''], Leo: ['Jul 23 to Aug 22', 'Sun', ''], Sagittarius: ['Nov 22 to Dec 21', 'Jupiter', ''],
+  Taurus: ['Apr 20 to May 20', 'Venus', ''], Virgo: ['Aug 23 to Sep 22', 'Mercury', ''], Capricorn: ['Dec 22 to Jan 19', 'Saturn', ''],
+  Gemini: ['May 21 to Jun 20', 'Mercury', ''], Libra: ['Sep 23 to Oct 22', 'Venus', ''], Aquarius: ['Jan 20 to Feb 18', 'Uranus', 'and Saturn'],
+  Cancer: ['Jun 21 to Jul 22', 'Moon', ''], Scorpio: ['Oct 23 to Nov 21', 'Pluto', 'and Mars'], Pisces: ['Feb 19 to Mar 20', 'Neptune', 'and Jupiter'],
+}
+const DOES: Record<string, string> = { Cardinal: 'it starts', Fixed: 'it holds', Mutable: 'it adapts' }
+function signHead(s: string): string {
+  const [dates, ruler, also] = SIGN_TILES[s], tile = (role: string, name: string, k: string, note = '') =>
+    `<div class="dstile" style="--k:${k}"><small class="role">${role}</small><b>${name}</b>${note ? `<small>${note}</small>` : ''}</div>`
+  return `<h2 class="coined">${signCoin(s)}${s}</h2><div class="dstiles exrow">${tile('Dates', dates.replace(/ (?=\d)/g, '\u00a0'), LILAC)}${tile('Moves', MODE_OF[s], LILAC, DOES[MODE_OF[s]])}${tile('Ruler', ruler, DISC[ruler.toUpperCase()], also)}</div>`
+}
+const NAMES = Object.keys(SIGN_TILES).join('|')
+const breakAt = (html: string, words: string[]) => words.reduce((h, w) => h.replace(` ${w}`, `</p><p>${w}`), html)
+const counts = (cells: [string, string][], more = '') => `<div class="dstiles exrow${more}">${cells.map(([n, v]) => `<div class="dstile" style="--k:${GROUP_COLOR[n]}"><small class="role">${n}</small><b>${v}</b></div>`).join('')}</div>`
+const before = (html: string, words: string, node: string) => html.replace(new RegExp(`<p>(?=${words})`), () => `${node}<p>`)
+
+const minis = (signs: string[]) => signs.map(signCoin).join('')
+const signRow = (...signs: string[]) => `<div class="signrow">${minis(signs)}</div>`
+const planet = (id: string) => disc(DISC[id], icon(id === 'RISING' ? 'ascendant' : id.toLowerCase()))
+// A small disc on the paragraph that names it.
+const mark = (html: string, words: string, coinHtml: string) => html.replace(new RegExp(`<p>(?=${words})`), () => `<p class="layer">${coinHtml}`)
+
+function elementLesson(html: string): string {
+  return html
+    // Fire: "Aries: March 21 to April 19. Cardinal fire. Ruled by Mars." becomes the heading and tiles.
+    .replace(new RegExp(`<p>(?:<strong>)?(${NAMES}):(?:</strong>)? \\w+ \\d+ to \\w+ \\d+\\. \\w+ fire\\. Ruled by [^<]*?\\.(?:</strong>)?</p>`, 'g'), (_m, s: string) => signHead(s))
+    // Air: the heading is there already; its line of dates, modality, and ruler becomes the tiles.
+    .replace(new RegExp(`<h2>(${NAMES})</h2>\\s*<p>(?:<strong>)?Dates:[\\s\\S]*?</p>`, 'g'), (_m, s: string) => signHead(s))
+    // Water: "Pisces (February 19 to March 20), mutable water".
+    .replace(new RegExp(`<h2>(${NAMES}) \\([^)]*\\), \\w+ water</h2>`, 'g'), (_m, s: string) => signHead(s))
+    // Earth: no headings, and the facts are in the sentence, which stays.
+    .replace(new RegExp(`<p>(?=(?:<[^>]+>)?(${NAMES})(?:</[^>]+>)?, \\w+ \\d+ to \\w+ \\d+, is )`, 'g'), (_m, s: string) => `${signHead(s)}<p>`)
+    // The same break in all twelve sign sections: what the sign is, then how it's read.
+    .replace(new RegExp(`([.!]) (Astrologers read (?:it|${NAMES}) as )`, 'g'), '$1</p><p>$2')
+}
+type Touch = (html: string) => string
+const all = (...steps: Touch[]): Touch => html => steps.reduce((h, step) => step(h), html)
+const put = (words: string, node: string): Touch => h => before(h, words, node)
+const coinOn = (words: string, coinHtml: string): Touch => h => mark(h, words, coinHtml)
+const cut = (...words: string[]): Touch => h => breakAt(h, words)
+const tally = (f: number, e: number, a: number, w: number) => counts([['Fire', `${f}`], ['Earth', `${e}`], ['Air', `${a}`], ['Water', `${w}`]], ' count4')
+
+const fire = all(elementLesson, cut('Often the gap shows up'),
+  put('A quick way to tell them apart', signRow('Aries', 'Leo', 'Sagittarius')),
+  coinOn('(?:<strong>)?Step 3\\.', planet('RISING')),
+  put('A worked example\\.', tally(8, 3, 3, 3)),
+  coinOn('Often the gap shows up', planet('MARS')))
+const earth = all(elementLesson, cut('Leaving out Uranus'),
+  put('One quick way to find out', tally(0, 5, 1, 1)),
+  coinOn('[^<]{0,8}Earth signs are boring', signCoin('Taurus')), coinOn('[^<]{0,8}Earth signs only care', signCoin('Virgo')), coinOn('[^<]{0,8}Earth signs don', planet('MOON')))
+const air = all(elementLesson, cut('That shared reflex', 'The two rulers show'),
+  put('In astrological shorthand', signRow('Gemini', 'Libra', 'Aquarius')),
+  put('The two rulers show', `<div class="signrow">${planet('URANUS')}${planet('SATURN')}</div>`),
+  coinOn('One misunderstanding worth clearing up', planet('MOON')),
+  put('If two or three of those', row([['Mercury', 'Gemini', GROUP_COLOR.Air], ['Moon', 'Gemini', GROUP_COLOR.Air], ['Rising', 'Libra', GROUP_COLOR.Air]])))
+const water = all(elementLesson, cut('That leaves the Moon in'),
+  put('What they share is the element', signRow('Cancer', 'Scorpio', 'Pisces')),
+  put('Take someone born with the Sun', tally(2, 2, 3, 3)),
+  put('That leaves the Moon in', `<div class="fatwo">${row([['Moon', 'Pisces', GROUP_COLOR.Water], ['Venus', 'Cancer', GROUP_COLOR.Water]]).replace(' exrow', '')}</div>`))
+
+function modalities(html: string): string {
+  return all(cut('Every sign has exactly one', 'Fixed: Sun, Mercury', 'The thin mutable share'),
+    h => h.replace(/([.]) (Astrologers read them as )/g, '$1</p><p>$2'),
+    put('Every sign has exactly one', row([['Element', 'Earth', GROUP_COLOR.Earth], ['Modality', 'Fixed', LILAC], ['Sign', 'Taurus', GROUP_COLOR.Earth]])),
+    put('A worked example\\.', row([['Cardinal', '4', LILAC], ['Fixed', '10', LILAC], ['Mutable', '3', LILAC]])),
+    put('Modality and element together', signRow('Scorpio', 'Sagittarius')))(html)
+    .replace(/<ul>(?=\s*<li>(?:<[^>]+>)?Spring)/, '<ul class="seasons">')
+    .replace(/<li>(?=(?:<[^>]+>)?(Spring|Summer|Autumn|Winter)\b)/g, (_m, s: string) =>
+      `<li><span class="minis">${minis({ Spring: ['Aries', 'Taurus', 'Gemini'], Summer: ['Cancer', 'Leo', 'Virgo'], Autumn: ['Libra', 'Scorpio', 'Sagittarius'], Winter: ['Capricorn', 'Aquarius', 'Pisces'] }[s]!)}</span>`)
+    .replace(/(<h2>(?:Cardinal|Fixed|Mutable): (\w+), (\w+), (\w+), (\w+)<\/h2>)/g, (_m, h: string, ...s: string[]) => `${h}${signRow(...s.slice(0, 4))}`)
+}
+
 const DECOR: Record<string, (html: string) => string> = {
   'the-big-three-astrology-sun-moon-rising': bigThree,
   'what-is-a-birth-chart': birthChart,
   'what-to-do-without-birth-time': noTime,
+  'fire-signs-aries-leo-sagittarius': fire,
+  'earth-signs-taurus-virgo-capricorn': earth,
+  'air-signs-gemini-libra-aquarius': air,
+  'water-signs-cancer-scorpio-pisces': water,
+  'cardinal-fixed-mutable-modalities': modalities,
 }
 
 /** Run last, after the automatic links, so the tiles' sign names are never turned into links. */

@@ -4,12 +4,20 @@ import { SIGNS } from '@/lib/interpretations'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
 import { Disc } from '@/components/redesign/Disc'
 import { LearnHero, NextLinks, LessonNav } from '@/components/redesign/Learn'
-import { GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
+import SignRing from '@/components/redesign/SignRing'
+import { DISC, GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
 import { SIGNS_INTRO, SIGNS_HOW, SIGN_ENTRIES } from '@/lib/redesign/signs-hub'
 import { ogTopic } from '@/lib/share/og-url'
 
 const ELEMENTS = ['Fire', 'Earth', 'Air', 'Water']
 const MODES = [{ key: 'Cardinal', label: 'Starts' }, { key: 'Fixed', label: 'Holds' }, { key: 'Mutable', label: 'Adapts' }]
+
+// Discs on the points that name them; the other points stay plain.
+const signDisc = (s: string) => ({ color: GROUP_COLOR[SIGNS[s].element], icon: signIcon(s) })
+const HOW_DISCS: Record<string, { color: string; icon: ReturnType<typeof signIcon> }[]> = {
+  'Start, hold, adapt.': ['Aries', 'Taurus', 'Gemini'].map(signDisc),
+  'Every sign has a planet in charge.': (['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn'] as const).map(p => ({ color: DISC[p.toUpperCase()], icon: p })),
+}
 
 export default function ZodiacSignsPage() {
   const signNames = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
@@ -49,15 +57,15 @@ export default function ZodiacSignsPage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbs) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(collectionPageSchema) }} />
       </Head>
-      <main className="rdp"><div className="lrn">
+      <main className="rdp"><div className="lrn aspage">
         {/* Owner 12/1: reworked from 12 tiles (docs/2026-12-01-HOUSES-HUB-PLAN.md, "Widened"). Copy in lib/redesign/signs-hub.ts. */}
-        <LearnHero kicker="Learn" title="Zodiac signs">
-          {SIGNS_INTRO.map((t, i) => <p key={i}>{t}</p>)}
-        </LearnHero>
+        <LearnHero crumbs={[{ label: 'Learn', href: '/start#path' }, { label: 'Zodiac signs' }]} title="Zodiac signs" />
+        <SignRing />
 
         {/* The two questions as a table: element down the side, way of moving across the top. */}
         <section className="lsec">
           <h2>Two questions, twelve signs</h2>
+          {SIGNS_INTRO.map((t, i) => <p key={i}>{t}</p>)}
           <div className="sgrid" role="table" aria-label="The twelve signs by element and mode">
             <div role="row" className="sgr">
               <span role="columnheader" />
@@ -83,7 +91,7 @@ export default function ZodiacSignsPage() {
         <section className="lsec">
           <h2>How signs work</h2>
           <ul className="hhow">
-            {SIGNS_HOW.map(h => <li key={h.lead}><b>{h.lead}</b> {h.text}</li>)}
+            {SIGNS_HOW.map(h => <li key={h.lead}>{HOW_DISCS[h.lead] ? <span className="minis">{HOW_DISCS[h.lead].map(d => <Disc key={d.icon} disc={d} size={28} iconSize={17} />)}</span> : null}<b>{h.lead}</b> {h.text}</li>)}
           </ul>
         </section>
 
