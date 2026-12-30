@@ -8,7 +8,7 @@ import { query, queryOne } from '@/lib/db'
 import { getListableCelebrities } from '@/lib/celebrities'
 import { autoLinkContent, newAutoLinkState } from '@/lib/blog/auto-link'
 import { lessonAt } from '@/lib/learn-path'
-import { decorate } from '@/lib/blog/lesson-decor'
+import { decorate, isDecorated } from '@/lib/blog/lesson-decor'
 import { articleSchema, jsonLd } from '@/lib/schema'
 import BlogCTA from '@/components/BlogCTA'
 import { isNoindexBlogSlug } from '@/lib/thin-pages'
@@ -162,7 +162,7 @@ export default function ArticlePage({ title, content, category, readTime, publis
       </Head>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema({ title, description, publishDate, modifiedDate: showUpdated ? updatedDate! : undefined, slug, category })) }} />
-      <main className="rdp"><div className={Picture ? 'lrn aspage' : 'lrn'}>
+      <main className="rdp"><div className={Picture || isDecorated(slug) ? 'lrn aspage' : 'lrn'}>
         <LearnHero crumbs={[{ label: 'Articles', href: '/blog' }, { label: category }]} title={title}>
           <p className="meta">{dateStr}{', '}<span className="nb">{showUpdated ? `updated ${longDate(updatedDate!)}, ` : ''}{readTime}</span></p>
         </LearnHero>

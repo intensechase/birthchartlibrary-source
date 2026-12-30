@@ -1,4 +1,6 @@
 import { DISC, ELEMENT_OF, GROUP_COLOR, MODE_OF } from '@/lib/redesign/astro'
+import { MARK } from '@/lib/redesign/marks'
+import { FRIDA, chartBase, wheel } from '@/lib/read-chart'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -30,7 +32,7 @@ function bigThree(html: string): string {
 
 // "What is a birth chart?": Frida Kahlo's date, time, and place (the picture's own example), a disc and a bold first
 // sentence on each of the three layers, and tiles above the Venus example.
-const row = (cells: [string, string, string][]) => `<div class="dstiles exrow">${cells.map(([role, name, k]) =>
+export const row = (cells: [string, string, string][]) => `<div class="dstiles exrow">${cells.map(([role, name, k]) =>
   `<div class="dstile" style="--k:${k}"><small class="role">${role}</small><b>${name}</b></div>`).join('')}</div>`
 const disc = (color: string, inside: string) => `<span class="hcoin" style="background:${color}" aria-hidden="true">${inside}</span>`
 const icon = (id: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="#12162E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons.svg?v=2#${id}"></use></svg>`
@@ -69,7 +71,7 @@ function noTime(html: string): string {
 
 // Lessons 5 to 9, under the zodiac ring (owner 12/29). The four element lessons are one set: every sign gets the same
 // heading and the same three tiles. Long paragraphs are shown as two; no words change.
-const signCoin = (s: string) => `<span class="hcoin" style="background:${GROUP_COLOR[ELEMENT_OF[s]]}" aria-hidden="true">${icon(s.toLowerCase())}</span>`
+export const signCoin = (s: string) => `<span class="hcoin" style="background:${GROUP_COLOR[ELEMENT_OF[s]]}" aria-hidden="true">${icon(s.toLowerCase())}</span>`
 const SIGN_TILES: Record<string, [string, string, string]> = {
   Aries: ['Mar 21 to Apr 19', 'Mars', ''], Leo: ['Jul 23 to Aug 22', 'Sun', ''], Sagittarius: ['Nov 22 to Dec 21', 'Jupiter', ''],
   Taurus: ['Apr 20 to May 20', 'Venus', ''], Virgo: ['Aug 23 to Sep 22', 'Mercury', ''], Capricorn: ['Dec 22 to Jan 19', 'Saturn', ''],
@@ -89,7 +91,7 @@ const before = (html: string, words: string, node: string) => html.replace(new R
 
 const minis = (signs: string[]) => signs.map(signCoin).join('')
 const signRow = (...signs: string[]) => `<div class="signrow">${minis(signs)}</div>`
-const planet = (id: string) => disc(DISC[id], icon(id === 'RISING' ? 'ascendant' : id.toLowerCase()))
+export const planet = (id: string) => disc(DISC[id], icon(id === 'RISING' ? 'ascendant' : id.toLowerCase()))
 // A small disc on the paragraph that names it.
 const mark = (html: string, words: string, coinHtml: string) => html.replace(new RegExp(`<p>(?=${words})`), () => `<p class="layer">${coinHtml}`)
 
@@ -143,7 +145,69 @@ function modalities(html: string): string {
     .replace(/(<h2>(?:Cardinal|Fixed|Mutable): (\w+), (\w+), (\w+), (\w+)<\/h2>)/g, (_m, h: string, ...s: string[]) => `${h}${signRow(...s.slice(0, 4))}`)
 }
 
+// Lesson 18, "How to read your birth chart" (owner picked version B, 12/29): its ten steps fold, each with Frida Kahlo's
+// chart lit for that step (lib/read-chart.ts). The whole text stays in the page, under the article's own headings.
+const EASY = '#5b8def', HARD = '#e2685d', HOUSE = '#9AA8FF'
+const gmark = (m: string, color: string) => disc(color, `<svg viewBox="0 0 24 24" fill="none" stroke="#12162E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${MARK[m][0]}"/></svg>`)
+// What goes in front of a list line, by the first word of the line.
+const BULLET: Record<string, string> = {
+  'Sun sign': planet('SUN'), 'Moon sign': planet('MOON'), 'Rising sign': planet('RISING'),
+  ...Object.fromEntries(['Fire', 'Earth', 'Air', 'Water'].map(e => [`${e} (`, gmark(e, GROUP_COLOR[e])])),
+  ...Object.fromEntries(['Cardinal', 'Fixed', 'Mutable'].map(m => [`${m} (`, gmark(m, LILAC)])),
+  'Conjunction (': disc(LILAC, icon('conjunction')), 'Sextile (': disc(EASY, icon('sextile')), 'Square (': disc(HARD, icon('square')),
+  'Trine (': disc(EASY, icon('trine')), 'Opposition (': disc(HARD, icon('opposition')),
+}
+const SPEED: Record<string, string[]> = { Personal: ['SUN', 'MOON', 'MERCURY', 'VENUS', 'MARS'], Social: ['JUPITER', 'SATURN'], Outer: ['URANUS', 'NEPTUNE', 'PLUTO'] }
+// Step 9's four patterns: Frida's three in Cancer, the elements, the rising line that halves the chart, and the text's own Capricorn example.
+export const houseCoin = (h: number) => disc(HOUSE, `<b>${h}</b>`)
+const PATTERNS = [['SUN', 'JUPITER', 'NEPTUNE'].map(planet).join(''), ['Fire', 'Earth', 'Air', 'Water'].map(e => gmark(e, GROUP_COLOR[e])).join(''),
+  planet('RISING'), signCoin('Capricorn') + planet('SATURN') + disc(HOUSE, '<b>10</b>')]
+const plain = (s: string) => s.replace(/<[^>]+>/g, '').trim()
+
+function readList(ul: string): string {
+  const items = [...ul.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m => m[1])
+  // "1st: self, body" as a small tile: the label up to its colon, then the rest.
+  const parts = items.map(i => /^((?:<[^>]*>|[^<:])*):(?:<\/strong>)?\s*([\s\S]*)$/.exec(i)).map(m => m && [m[1].replace(/<\/?strong>/g, ''), m[2]])
+  const label = (i: number) => plain(parts[i]?.[0] ?? '')
+  const face = label(0) === '1st' ? (i: number) => disc(HOUSE, `<b>${i + 1}</b>`)
+    : label(0) === 'Sun' ? (i: number) => planet(label(i).toUpperCase())
+    : label(0) === 'Aries' ? (i: number) => signCoin(label(i)) : null
+  if (face && parts.every(Boolean)) return `<ul class="rcgrid">${parts.map((p, i) => `<li><strong>${face(i)}${p![0]}<span class="sr-only">:</span></strong> ${p![1]}</li>`).join('')}</ul>`
+  const first = items.map(plain)
+  if (first[0]?.startsWith('Personal')) return `<ul class="seasons">${items.map((it, i) => `<li><span class="minis">${SPEED[first[i].split(' ')[0]].map(planet).join('')}</span>${it}</li>`).join('')}</ul>`
+  // What each kind of birth data gives you: rising sign and houses with a time, planets in their signs without.
+  if (first[0]?.startsWith('With a birth time')) return `<ul class="seasons">${items.map((it, i) => `<li><span class="minis">${i ? ['SUN', 'VENUS', 'MARS'].map(planet).join('') : planet('RISING') + houseCoin(1) + houseCoin(10)}</span>${it}</li>`).join('')}</ul>`
+  if (first[0]?.startsWith('Stelliums')) return `<ul class="seasons">${items.map((it, i) => `<li><span class="minis">${PATTERNS[i] ?? ''}</span>${it}</li>`).join('')}</ul>`
+  const marks = first.map(t => Object.entries(BULLET).find(([k]) => t.startsWith(k))?.[1])
+  if (marks.every(Boolean)) return `<ul class="coins">${items.map((it, i) => `<li>${marks[i]}${it}</li>`).join('')}</ul>`
+  return first[0]?.startsWith('Note what birth data') ? ul.replace('<ul>', '<ul class="rccheck">') : ul
+}
+const three = (p: string, s: string, h: string) => row([['Planet', p, DISC[p.toUpperCase()]], ['Sign', s, GROUP_COLOR[ELEMENT_OF[s]]], ['House', h, HOUSE]])
+
+function readYourChart(html: string): string {
+  const [intro, ...rest] = html.split(/<h2>/)
+  const secs = rest.map(r => r.split('</h2>'))
+  // Reworded so the steps no longer line up? Then show the plain article.
+  if (secs.length !== 11 || secs.slice(1, 10).some(([h], i) => !plain(h).startsWith(`Step ${i + 1}:`))) return html
+  // "Open your chart before you start" goes inside "Before You Start", so the steps begin on a phone's first screen (owner yes 12/30).
+  const chart = /<p>Open your chart before you start\.[\s\S]*?<\/p>/.exec(intro)?.[0] ?? ''
+  secs[0][1] = chart + secs[0][1]
+  const dress = all(h => h.replace(/<ul>[\s\S]*?<\/ul>/g, readList),
+    cut('To read an empty house', 'Put together, astrologers would', 'Venus in Scorpio in the 10th keeps', 'A common practice gives', 'Take a Scorpio rising with', 'A chart is read as a description', 'Modern astrology adds', 'Read the ten planets first'),
+    h => h.replace(' If the Moon changed sign on your birth day', '<span class="rcbreak"></span>If the Moon changed sign on your birth day'),
+    put('Take Venus in Scorpio', three('Venus', 'Scorpio', '7th')),
+    put('Now change one part', three('Venus', 'Gemini', '7th')),
+    put('Venus in Scorpio in the 10th keeps', three('Venus', 'Scorpio', '10th')),
+    put('<strong>A worked example\\.', row([['Sun', '10\u00b0 Aries', GROUP_COLOR.Fire], ['Moon', '14\u00b0 Cancer', GROUP_COLOR.Water], ['Apart', '94\u00b0', HARD]])),
+    coinOn('Moon aspects need care', planet('MOON')),
+    put('Take a Scorpio rising with', row([['Rising', 'Scorpio', GROUP_COLOR.Water], ['Older ruler', 'Mars', DISC.MARS], ['Mars is in', 'Libra', GROUP_COLOR.Air]])))
+  const folds = secs.slice(0, 10).map(([h, body], i) =>
+    `<details class="rcstep"${i === 0 ? ' open' : ''}><summary>${wheel(i, true)}<h2>${h}</h2><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="rcin">${wheel(i)}<div class="rctext">${dress(body)}</div></div></details>`)
+  return `${chartBase(FRIDA)}${intro.replace(chart, '')}<p class="rcnote">Open a step to read it. The pictures are Frida Kahlo\u2019s chart, with the part to look at lit up.</p><div class="rcsteps">${folds.join('')}</div><h2>${secs[10][0]}</h2>${dress(secs[10][1])}`
+}
+
 const DECOR: Record<string, (html: string) => string> = {
+  'how-to-read-your-birth-chart': readYourChart,
   'the-big-three-astrology-sun-moon-rising': bigThree,
   'what-is-a-birth-chart': birthChart,
   'what-to-do-without-birth-time': noTime,
@@ -156,3 +220,5 @@ const DECOR: Record<string, (html: string) => string> = {
 
 /** Run last, after the automatic links, so the tiles' sign names are never turned into links. */
 export const decorate = (slug: string, html: string) => (DECOR[slug] ? DECOR[slug](html) : html)
+/** Finished lessons get the shared spacing (.aspage), with or without a moving picture. */
+export const isDecorated = (slug: string) => slug in DECOR

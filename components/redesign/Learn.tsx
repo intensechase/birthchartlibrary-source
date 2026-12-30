@@ -228,10 +228,11 @@ export function LessonBranch({ lesson, title, pages }: { lesson: string; title: 
 }
 
 // A lesson written for the path itself (pages/learn/*): header, reading
-// column, then the path's Back / Next and a few links.
-export function LessonPage({ title, lead, picture, links, children }: { title: string; lead: ReactNode; picture?: ReactNode; links?: { href: string; title: string; sub?: string }[]; children: ReactNode }) {
+// column, then the path's Back / Next and a few links. `picture` goes on top; `still` is a
+// finished lesson whose pictures sit in the text.
+export function LessonPage({ title, lead, picture, still, links, children }: { title: string; lead: ReactNode; picture?: ReactNode; still?: boolean; links?: { href: string; title: string; sub?: string }[]; children: ReactNode }) {
   return (
-    <main className="rdp"><div className={picture ? 'lrn aspage' : 'lrn'}>
+    <main className="rdp"><div className={picture || still ? 'lrn aspage' : 'lrn'}>
       <LearnHero crumbs={[{ label: 'Learn', href: '/start#path' }, { label: title }]} title={title}>{lead}</LearnHero>
       {picture}
       <article className="art">{children}</article>

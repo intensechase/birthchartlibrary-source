@@ -1878,3 +1878,35 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art .seasons li .minis { display: flex; gap: 4px; margin-bottom: 4px; } .rdp .art .seasons li .hcoin { width: 26px; height: 26px; } .rdp .art .seasons li .hcoin svg { width: 16px; height: 16px; }
 .rdp .art ul.seasons { padding: 0; list-style: none; } .rdp .art ul.seasons li { margin-bottom: 12px; }
 .rdp .lrn .hhow .minis { display: flex; gap: 6px; margin-bottom: 8px; }
+/* Lesson 18, how to read your chart: ten steps that fold, Frida's chart lit for each (lib/read-chart.ts, owner 12/29) */
+.rdp .rcdefs { position: absolute; }
+.rdp .art .rcnote { margin-top: 20px; font-size: 15px; line-height: 1.5; color: var(--sub); }
+.rdp .rcsteps { display: grid; gap: 8px; }
+.rdp .rcstep { min-width: 0; border-radius: 16px; background: var(--panel); }
+.rdp .rcstep[open] { background: none; box-shadow: inset 0 0 0 1.5px var(--rule); }
+.rdp .rcstep summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 52px minmax(0, 1fr) 16px; align-items: center; gap: 12px; min-height: 68px; padding: 8px 14px 8px 10px; border-radius: 16px; }
+.rdp .rcstep summary::-webkit-details-marker { display: none; }
+.rdp .rcstep summary:focus-visible { outline: 2px solid var(--linkhi); outline-offset: 2px; }
+.rdp .aspage .art .rcstep summary h2 { margin: 0; padding: 0; font-size: 18px; line-height: 1.25; text-wrap: balance; }
+.rdp .rcstep .chev { color: var(--linkhi); } .rdp .rcstep[open] .chev { transform: rotate(180deg); }
+.rdp .rcmini { display: block; width: 52px; height: 52px; }
+.rdp .rcin { padding: 4px 14px 8px; }
+.rdp .rcpic { margin: 0 0 16px; } .rdp .rcpic > svg { display: block; width: 100%; max-width: 310px; height: auto; margin: 0 auto; }
+.rdp .rcpic figcaption { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--panel); font-size: 16px; line-height: 1.5; color: var(--ink); }
+.rdp .art ul.rcgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; padding: 0; list-style: none; }
+.rdp .aspage .art .rcgrid li { margin: 0; padding: 10px 12px; border-radius: 14px; background: var(--panel); font-size: 15px; line-height: 1.4; }
+.rdp .art .rcgrid strong { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 16px; }
+.rdp .art .rcgrid .hcoin { width: 28px; height: 28px; } .rdp .art .rcgrid .hcoin svg { width: 17px; height: 17px; } .rdp .art .rcgrid .hcoin b { font-size: 14px; line-height: 1; color: #12162E; }
+.rdp .rctext .minis .hcoin b { font-size: 13px; line-height: 1; color: #12162E; } .rdp .rcalone { max-width: 36em; margin: 16px 0 18px; }
+.rdp .aspage .art ol.rcloud > li, .rdp .aspage .art ol.rcsteps5 > li { margin-bottom: 14px; }
+.rdp .art li > .minis { display: flex; gap: 4px; margin-bottom: 4px; } .rdp .art li > .minis .hcoin { width: 26px; height: 26px; } .rdp .art li > .minis .hcoin svg { width: 16px; height: 16px; } .rdp .art li > .minis .hcoin b { font-size: 13px; line-height: 1; color: #12162E; }
+.rdp .rcvol { display: flex; gap: 4px; height: 28px; align-items: center; } .rdp .rcvol i { width: 28px; height: 8px; border-radius: 4px; background: var(--panel2); } .rdp .rcvol i.on { background: var(--link); }
+.rdp .aspage .art .rcone { padding: 14px 16px; border-radius: 16px; background: var(--panel); color: var(--fg); } .rdp .aspage .art p.rcone { max-width: 36em; font-size: 19px; line-height: 1.5; }
+.rdp .rcbreak { display: block; height: 8px; }
+.rdp .art ul.rccheck { padding: 0; list-style: none; } .rdp .art .rccheck li { position: relative; padding-left: 32px; }
+.rdp .art .rccheck li::before { content: ''; position: absolute; left: 0; top: 5px; width: 18px; height: 18px; border: 2px solid var(--link); border-radius: 5px; }
+@media (min-width: 900px) {
+  .rdp .rcin { display: grid; grid-template-columns: 340px minmax(0, 36em); gap: 36px; align-items: start; padding: 8px 20px 12px; }
+  .rdp .rcin .rcpic { position: sticky; top: 84px; } .rdp .rcpic > svg { max-width: 340px; }
+  .rdp .rcalone { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: center; } .rdp .rcalone figcaption { margin: 0; }
+}
