@@ -91,13 +91,15 @@ function groupCounts(h: number, s: number, m: number): string {
 }
 
 // One contact: its first line shows while closed; the rest and how exact it is inside.
-function AspectRow({ x, a, b }: { x: SynastryAspect; a: string; b: string }) {
+// both: the same two planets also meet the other way round, by another aspect, higher on the page (12/30).
+function AspectRow({ x, a, b, both = false }: { x: SynastryAspect; a: string; b: string; both?: boolean }) {
   const [hook, ...rest] = fillNames(x.interpretation, contactPeople(x, a, b)).split('\n\n')
   return (
     <Fold disc={{ color: x.mixed ? '#FBBF24' : x.isHarmonic ? '#34D399' : '#FB7185', icon: x.aspectType }}
       title={`${poss(a, true, '’')} ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${poss(b, false, '’')} ${POINT_NAME[x.planet2] ?? x.planet2}`}
       sub={hook}>
       {rest.map((t, i) => <p key={i}>{t}</p>)}
+      {both ? <p>{POINT_NAME[x.planet1] ?? x.planet1} and {POINT_NAME[x.planet2] ?? x.planet2} meet twice between these two charts, once each way. If the two readings seem to disagree, both can be true on different days.</p> : null}
       <p className="orb">{x.within ? `Within ${x.within}° of exact` : `${x.orb}° from exact`}.</p>
     </Fold>
   )
@@ -108,21 +110,24 @@ export function SynAspects({ aspects, a, b, total, lede }: { aspects: SynastryAs
   const helps = aspects.filter(x => !x.mixed && x.isHarmonic)
   const strains = aspects.filter(x => !x.mixed && !x.isHarmonic)
   const mixed = aspects.filter(x => x.mixed)
+  const order = [...helps, ...strains, ...mixed]
+  const both = (x: SynastryAspect) => x.planet1 !== x.planet2 &&
+    order.slice(0, order.indexOf(x)).some(y => y.planet1 === x.planet2 && y.planet2 === x.planet1 && y.aspectType !== x.aspectType)
   const of = total && total > aspects.length ? `The ${aspects.length} strongest of ${total} contacts between the two charts` : `The ${aspects.length} contacts between the two charts`
   return (
     <section className="lsec" id="aspects">
       <h2>Why {withYou(a, b) ? 'you' : 'they'} fit the way {withYou(a, b) ? 'you' : 'they'} do</h2>
       <p className="lede">{lede ?? `${of}: ${groupCounts(helps.length, strains.length, mixed.length)}. Tap any one to read it.`}</p>
       <h3 className="syngrp helps">What helps</h3>
-      {helps.length ? <div className="synasp">{helps.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+      {helps.length ? <div className="synasp">{helps.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} both={both(x)} />)}</div>
         : <p className="none">None of the strongest contacts helps.</p>}
       <h3 className="syngrp strains">What strains</h3>
-      {strains.length ? <div className="synasp">{strains.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+      {strains.length ? <div className="synasp">{strains.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} both={both(x)} />)}</div>
         : <p className="none">None of the strongest contacts strains.</p>}
       {mixed.length ? <>
         <h3 className="syngrp mixed">Could go either way</h3>
         <p className="lede sm">Strong meetings that work out well or badly depending on the two people.</p>
-        <div className="synasp">{mixed.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} />)}</div>
+        <div className="synasp">{mixed.map((x, i) => <AspectRow key={i} x={x} a={a} b={b} both={both(x)} />)}</div>
       </> : null}
     </section>
   )
@@ -143,10 +148,15 @@ export function SynOverlays({ overlays, a, b, general = false }: { overlays: Hou
       <div className="synasp">
         {overlays.map((o, i) => {
           const [who, whose] = o.from === 'a' ? [a, b] : [b, a]
+          const text = fillNames(o.text, general ? {} : { [o.planet]: who, OTHER: whose })
+          // Both have this planet in the other's same house: the text prints once.
+          const again = overlays.slice(0, i).some(y => y.planet === o.planet && y.house === o.house)
           return (
             <Fold key={i} disc={{ color: DISC[o.planet], icon: BODY_ICON[o.planet] }}
               title={`${poss(who, true, '’')} ${POINT_NAME[o.planet] ?? o.planet} in ${poss(whose, false, '’')} ${ORD[o.house]} house`}>
-              <AspectText text={fillNames(o.text, general ? {} : { [o.planet]: who, OTHER: whose })} />
+              <AspectText text={again
+                ? `${text.split('\n\n')[0]}\n\nThis one goes both ways. Everything said above about ${poss(whose, false, '’')} ${POINT_NAME[o.planet] ?? o.planet} in ${poss(who, false, '’')} ${ORD[o.house]} house applies here too, with the parts traded.`
+                : text} />
             </Fold>
           )
         })}

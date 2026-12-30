@@ -1259,7 +1259,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px; border-radius: 20px; background: var(--panel); border: 1px solid var(--rule); text-align: center; min-width: 0; }
 .rdp .synp b { font-size: 17px; font-weight: 650; color: var(--fg); line-height: 1.25; }
 .rdp .synp small { font-size: 13px; color: var(--sub); }
-.rdp .synp .signs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; font-size: 13px; }
+.rdp .synp .signs { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; }
 .rdp .synp .more { min-height: 36px; font-size: 14px; }
 .rdp .synp .adbc { margin: 0; }
 .rdp .synpair .amp { align-self: center; font-size: 22px; color: var(--sub); }
