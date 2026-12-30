@@ -13,9 +13,8 @@ export const PLANETS_INTRO = [
 ]
 
 export const PLANETS_HOW: { lead: string; text: string }[] = [
-  { lead: 'Planet, sign, house.', text: 'Every placement on this site is written in that order. The planet names the part of you, the sign gives it a manner, and the house gives it a place to happen.' },
-  { lead: 'The fast ones are yours.', text: 'The Moon changes sign every two or three days. Pluto can stay in one sign for more than 20 years. The Sun, Moon, Mercury, Venus and Mars move fast enough to say something about you. Jupiter and Saturn, the social planets, are slower, and the outer planets Uranus, Neptune and Pluto say more about everyone born in the same few years.' },
-  { lead: 'Seven old, three new.', text: 'For most of its history astrology used the seven bodies you can see without a telescope. Uranus was found in 1781, Neptune in 1846 and Pluto in 1930, and astrologers added each one.' },
+  { lead: 'The fast ones are yours.', text: 'The Moon changes sign every two or three days. Pluto can stay in one sign for more than 20 years. The Sun, Moon, Mercury, Venus, and Mars move fast enough to say something about you. Jupiter and Saturn, the social planets, are slower, and the outer planets Uranus, Neptune, and Pluto say more about everyone born in the same few years.' },
+  { lead: 'Seven old, three new.', text: 'For most of its history astrology used the seven bodies you can see without a telescope. Uranus was found in 1781, Neptune in 1846, and Pluto in 1930, and astrologers added each one.' },
   { lead: '“Planet” is the old word.', text: 'The Sun and Moon are not planets to an astronomer. The word comes from the Greek for wanderer, anything that moved against the fixed stars, and astrology kept it.' },
   { lead: 'Retrograde is a view from Earth.', text: 'Every planet except the Sun and Moon sometimes seems to move backward as Earth passes it or it passes Earth. Astrologers mark it with ℞ and read it as that planet working more inwardly.' },
 ]
@@ -28,15 +27,15 @@ const ENTRIES: Omit<PlanetEntry, 'keys'>[] = [
     example: { name: 'Paul McCartney', slug: 'paul-mccartney', text: 'Paul McCartney: Sun in Gemini in the 10th house, near the top of his chart.' } },
   { key: 'MOON', name: 'Moon', line: 'What you need to feel safe, and what you do without thinking.', note: 'Old astrology counted her the nearest planet to the Earth, and the one that never goes retrograde.',
     example: { name: 'Olivia Rodrigo', slug: 'olivia-rodrigo', text: 'Olivia Rodrigo has the Moon in Libra, less than a degree from the top of her chart.' } },
-  { key: 'MERCURY', name: 'Mercury', line: 'How you think, talk, write and haggle.', note: 'The smallest of the planets as the 1600s knew them, and never more than about 28 degrees from the Sun, so it always sits in the Sun’s sign or the one next door.',
+  { key: 'MERCURY', name: 'Mercury', line: 'How you think, talk, write, and haggle.', note: 'The smallest of the planets as the 1600s knew them, and never more than about 28 degrees from the Sun, so it always sits in the Sun’s sign or the one next door.',
     example: { name: 'Robin Williams', slug: 'robin-williams', text: 'Robin Williams: Mercury in Leo, at the top of his chart to within a tenth of a degree.' } },
   { key: 'VENUS', name: 'Venus', line: 'What you love, and how you go about getting it.', note: 'When she rises before the Sun, the old astrologers called her Lucifer, the morning star.',
     example: { name: 'Brendan Fraser', slug: 'brendan-fraser', text: 'Brendan Fraser was born with Venus in Capricorn less than a degree from the top of his chart.' } },
   { key: 'MARS', name: 'Mars', line: 'The push. What you fight for, and how.', note: 'Well placed, it was read as courage that can’t be beaten.',
     example: { name: 'LeBron James', slug: 'lebron-james', text: 'LeBron James: Mars in Pisces in the 10th house, near the top of his chart.' } },
-  { key: 'JUPITER', name: 'Jupiter', line: 'More, of whatever it touches.', note: 'The old books call it the biggest-looking planet in the sky, then make an exception for the Sun, Moon and Venus.',
+  { key: 'JUPITER', name: 'Jupiter', line: 'More, of whatever it touches.', note: 'The old books call it the biggest-looking planet in the sky, then make an exception for the Sun, Moon, and Venus.',
     example: { name: 'Angelina Jolie', slug: 'angelina-jolie', text: 'Angelina Jolie has Jupiter in Aries within half a degree of the top of her chart.' } },
-  { key: 'SATURN', name: 'Saturn', line: 'The rules, the clock and the bill.', note: 'To the old books it looked dim: pale, leaden, the color of ash. They were not wrong.',
+  { key: 'SATURN', name: 'Saturn', line: 'The rules, the clock, and the bill.', note: 'To the old books it looked dim: pale, leaden, the color of ash. They were not wrong.',
     example: { name: 'Sean Connery', slug: 'sean-connery', text: 'Sean Connery: Saturn in Capricorn, within a degree of the point rising when he was born.' } },
   { key: 'URANUS', name: 'Uranus', line: 'The thing that breaks the pattern.', note: 'William Herschel found it in 1781, the first planet discovered with a telescope.',
     example: { name: 'Judy Garland', slug: 'judy-garland', text: 'Judy Garland had Uranus in Pisces within half a degree of the top of her chart.' } },

@@ -1872,6 +1872,42 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .srsky .dspic { grid-column: 1; grid-row: 2 / span 4; max-width: none; margin-top: 16px; }
   .rdp .srsky .srctl { grid-column: 2; grid-row: 3; gap: 8px; margin-bottom: 14px; } .rdp .srsky .srcap { grid-column: 2; grid-row: 4; min-height: 142px; }
 }
+/* Mercury retrograde, lesson 38 (components/redesign/RetroSky.tsx): the next twelve months as a bar, and the view from Earth */
+.rdp .mrsky { gap: 8px; margin: 8px 0 32px; } .rdp .mrsky + .art { padding-top: 0; } .rdp .mrsky .dslead { line-height: 1.45; }
+.rdp .mrsky .dsbar { margin: 0 14px; } .rdp .mrsky .dsbar .track { top: 15px; left: 0; width: 100%; height: 14px; border-radius: 7px; background: var(--panel2); } .rdp .mrsky .dsbar .seg { background: var(--linkhi); border-radius: 4px; }
+.rdp .mrends { display: flex; justify-content: space-between; margin: -4px 0 8px; font-size: 14px; line-height: 1.4; color: var(--sub); }
+.rdp .mrsky .dspic { max-width: 340px; } .rdp .mrsky .srkey { min-height: 44px; } .rdp .mrsky .srcap { min-height: 124px; padding-bottom: 12px; }
+.rdp .mrnow { display: flex; justify-content: space-between; align-items: center; } .rdp .mrnow small { display: block; font-size: 15px; line-height: 1.4; color: var(--sub); }
+.rdp .mrnow b { color: var(--k); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 22px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; } .rdp .mrnow button { min-height: 44px; font-size: 15px; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.rdp .art .mrfold { max-width: 440px; margin: 16px 0 18px; } .rdp .art .mrfold > svg { max-width: none; }
+.rdp .art td .minis { display: flex; gap: 4px; margin-bottom: 4px; } .rdp .art td .minis .hcoin { width: 26px; height: 26px; } .rdp .art td .minis .hcoin svg { width: 16px; height: 16px; }
+@media (min-width: 900px) {
+  .rdp .mrsky { grid-template-rows: auto 1fr auto auto 1fr; gap: 0 56px; }
+  .rdp .mrsky .dspic { grid-column: 1; grid-row: 2 / span 4; max-width: none; margin-top: 16px; }
+  .rdp .mrsky .mrctl { grid-column: 2; grid-row: 3; margin-bottom: 14px; } .rdp .mrsky .srcap { grid-column: 2; grid-row: 4; min-height: 76px; }
+}
+/* Retrograde planets, lesson 24 (components/redesign/PassingSky.tsx): shares lesson 38's layout */
+.rdp .pssky .srkey { min-height: 0; } .rdp .pssky .srcap { min-height: 78px; } .rdp .pssky .mrnow { margin-top: 8px; white-space: nowrap; } .rdp .pssky .mrnow b { font-size: 20px; }
+/* Lesson 25: the signs of the three slow planets, by month of birth. */
+.rdp .orsky .orctl { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.rdp .orsky .orctl > button { height: 44px; border-radius: 22px; background: var(--panel); color: var(--fg); font-size: 22px; line-height: 1; }
+.rdp .orsky .ornow { margin-top: 4px; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 20px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+.rdp .orsky .dspic { max-width: 400px; } .rdp .orsky .dspic > svg { cursor: ew-resize; touch-action: pan-y; }
+.rdp .orsky .srkey { min-height: 0; } .rdp .orsky .srcap { min-height: 188px; } .rdp .orsky .srcap p + p { margin-top: 8px; }
+.rdp .orpair .dstile svg { display: block; width: 100%; height: auto; } .rdp .orpair .dstile > svg { margin-bottom: 10px; } .rdp .orpair .dstile b { color: var(--fg); font-size: 16px; }
+@media (min-width: 900px) { .rdp .orsky .dspic { max-width: none; } .rdp .orsky .srcap { min-height: 162px; } }
+/* Lesson 13: the ten planets around you (components/redesign/PlanetRing.tsx), and the two stills in the list under it. */
+.rdp .plchips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.rdp .plchips button { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 0 5px; border-radius: 14px; background: var(--panel); font-size: 13px; line-height: 1.3; color: var(--sub); transition: background .2s, box-shadow .2s; }
+.rdp .plchips button[aria-pressed=true] { background: var(--panel2); color: var(--fg); box-shadow: inset 0 0 0 2px var(--k); }
+.rdp .plsky .dspic > svg { cursor: pointer; } .rdp .plsky .srkey { min-height: 0; } .rdp .plsky .srcap { padding-bottom: 4px; }
+.rdp .plsky .srcap { min-height: 191px; } .rdp .plsky dl { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; margin: 8px 0; } .rdp .plsky dt { font-size: 14px; line-height: 1.4; color: var(--sub); } .rdp .plsky dd { margin: 0; font-size: 16px; line-height: 1.4; color: var(--fg); } .rdp .plsky dd::first-letter { text-transform: uppercase; }
+.rdp .plyear { max-width: 400px; margin: 12px 0; } .rdp .plyear svg { display: block; width: 100%; height: auto; } .rdp .plyear figcaption { margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+.rdp .plnow { font-size: 15px; line-height: 1.3; text-align: center; color: var(--sub); } .rdp .plnow b { margin-right: 4px; color: var(--k); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+@media (max-width: 899px) { .rdp .plsky .plwide { display: none; } .rdp .plsky .dspic { max-width: 280px; } }
+.rdp .plfound { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 8px; } .rdp .plfound small { display: block; margin-bottom: 6px; font-size: 14px; color: var(--sub); } .rdp .lrn .hhow .plfound .minis { margin: 0; }
+.rdp .lrn .psent .disc { margin-bottom: 6px; color: rgb(var(--rd-dark)); } .rdp .aspage .hhow .plsplit p { margin: 0; font-size: 16px; line-height: 1.55; }
+@media (min-width: 900px) { .rdp .plnow { display: none; } .rdp .plsky .srcap { min-height: 214px; } .rdp .plsplit { display: grid; grid-template-columns: 400px minmax(0, 36em); gap: 32px; align-items: center; } .rdp .plchips { gap: 8px; } .rdp .plchips button { min-height: 60px; font-size: 14px; } }
 /* Sign sections and rows of discs in those lessons' articles (lib/blog/lesson-decor.ts) */
 .rdp .art .signrow { display: flex; gap: 8px; margin: 14px 0 12px; }
 .rdp .art .count4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

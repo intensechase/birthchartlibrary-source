@@ -68,7 +68,7 @@ export function autoLinkContent(
 
   const skipLower = skipTerms.map(s => s.toLowerCase())
   const terms = Object.keys(allLinks)
-    .filter(t => !skipLower.includes(t.toLowerCase()))
+    .filter(t => !skipLower.includes(t.toLowerCase()) && !skipLower.includes(allLinks[t].toLowerCase()))   // a skipped address keeps a page from linking to itself
     .sort((a, b) => b.length - a.length)
 
   for (const term of terms) {

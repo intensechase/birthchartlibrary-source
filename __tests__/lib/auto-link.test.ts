@@ -34,3 +34,9 @@ test('the birth chart lesson: tiles and discs added, every word of the article k
   expect(out.match(/class="layer"/g)).toHaveLength(3)
   expect(words(out.replace(/<div class="dstiles[\s\S]*?<\/div><\/div>/g, '').replace('<b>10</b>', ''))).toBe(words(html))
 })
+
+test('an article never links to itself', () => {
+  const p = '<p>Modern astrologers read Mercury retrograde as a time to review.</p>'
+  expect(autoLinkContent(p, ['Title'])).toContain('href="/blog/mercury-retrograde-meaning"')
+  expect(autoLinkContent(p, ['Title', '/blog/mercury-retrograde-meaning'])).toBe(p)
+})

@@ -1,6 +1,9 @@
 import { DISC, ELEMENT_OF, GROUP_COLOR, MODE_OF } from '@/lib/redesign/astro'
 import { MARK } from '@/lib/redesign/marks'
 import { FRIDA, chartBase, wheel } from '@/lib/read-chart'
+import { foldedPath } from '@/lib/mercury-sky'
+import { lanes } from '@/lib/passing-sky'
+import { plutoPair } from '@/lib/outer-signs'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -206,7 +209,77 @@ function readYourChart(html: string): string {
   return `${chartBase(FRIDA)}${intro.replace(chart, '')}<p class="rcnote">Open a step to read it. The pictures are Frida Kahlo\u2019s chart, with the part to look at lit up.</p><div class="rcsteps">${folds.join('')}</div><h2>${secs[10][0]}</h2>${dress(secs[10][1])}`
 }
 
+// Lesson 38, "Mercury retrograde": the dates get their signs, the shadow periods get a still of the folded path, and the lists get discs.
+const pair = (...ids: string[]) => `<div class="signrow">${ids.map(planet).join('')}</div>`
+const mercuryRetrograde = all(
+  cut('In the weeks around that pass', 'Astrologers who use the shadows', 'Modern astrologers read Mercury retrograde', 'The chart describes; it does not', 'Some astrologers also suggest'),
+  h => h.replace(/<ul>[\s\S]*?<\/ul>/g, ul => /<strong>Aries:/.test(ul) ? readList(ul) : ul)
+    // A sign's name may be a link by now.
+    .replace(/<td>(?:<a [^>]*>)?(\w+)(?:<\/a>)?(?:, back into (?:<a [^>]*>)?(\w+)(?:<\/a>)?)?<\/td>(?=\s*<\/tr>)/g, (cell, a: string, b?: string) => a in ELEMENT_OF ? `<td><span class="minis">${minis(b ? [a, b] : [a])}</span>${cell.slice(4)}` : cell),
+  coinOn('Here is why\\.', planet('MERCURY')),
+  coinOn('\\(The more familiar image', planet('MARS')),
+  put('Mercury turns retrograde about three times', row([['How often', '3 times a year', LILAC], ['Each lasts', 'About 3 weeks', LILAC], ['In all', '19% of the time', LILAC]])),
+  put('For comparison, Venus', pair('VENUS', 'MARS')),
+  put('<strong>The preshadow', foldedPath()),
+  coinOn('Traditionally Mercury signifies', planet('MERCURY')),
+  coinOn('The popular link with phones', planet('MERCURY')),
+  put('Because Mercury is retrograde roughly', row([['Born with it', '1 in 5', LILAC], ['On your chart', 'Retrograde', LILAC], ['Elsewhere', 'R or Rx', LILAC]])),
+  coinOn('Astrologers often read a natal', planet('MERCURY')),
+  put('For how retrograde planets work', pair('VENUS', 'MARS', 'SATURN')),
+)
+
+// Lesson 24, "Retrograde planets": the still of two years over the list of how often, then a disc on each planet's paragraph.
+// Its headings (approved 12/29) are saved in the article when it ships; until then they're added here, never twice.
+const T = '(?:<[^>]+>)*'
+const RETRO_HEADINGS = [
+  heading('Here is roughly how often', 'How common it is'),
+  heading('The common modern reading', 'What it means in a birth chart'),
+  heading('Not every retrograde counts the same', 'Which ones matter most'),
+]
+const slow = pair('URANUS', 'NEPTUNE', 'PLUTO')
+const retrogradePlanets = all(
+  h => /<h2/.test(h) ? h : RETRO_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('For Mercury and Venus, which orbit', 'Saturn retrograde is read', 'A planet that was stationary', "Then read the planet's sign", 'Retrograde in the sky'),
+  coinOn('The geometry differs by planet', planet('MARS')),
+  coinOn(`For ${T}Mercury${T} and ${T}Venus${T}, which orbit`, planet('MERCURY')),
+  coinOn(`The ${T}Sun${T} and ${T}Moon${T} are never`, planet('SUN')),
+  put(`${T}Mercury${T}: about`, lanes()),
+  ...['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].flatMap(p => [
+    coinOn(`${T}${p}${T}: (?:about|once)`, planet(p.toUpperCase())),
+    coinOn(`${T}${p}${T} retrograde${T} (?:at birth )?is read`, planet(p.toUpperCase())),
+  ]),
+  put(`${T}Uranus${T}, ${T}Neptune${T}, and ${T}Pluto${T}: once`, slow),
+  put(`For ${T}Uranus${T}, ${T}Neptune`, slow),
+  // The last line names two guides; the words are the links (owner 12/30).
+  h => h.replace('covered in the Mercury retrograde guide and the transits guide', 'covered in the <a href="/blog/mercury-retrograde-meaning">Mercury retrograde guide</a> and the <a href="/blog/how-to-read-transits">transits guide</a>'),
+  put('To check your own chart, find', `<div class="fatwo">${row([['On your chart', 'Retrograde', LILAC], ['Elsewhere', 'R or Rx', LILAC]]).replace(' exrow', '')}</div>`),
+)
+
+// Lesson 25, "The outer planets": a disc where each planet is introduced, tiles for the signs they rule, and two people with the
+// same Pluto sign. Its headings (approved 12/29) are saved in the article when it ships, as in lesson 24.
+const OUTER_HEADINGS = [
+  heading(`${T}Uranus${T} takes about`, 'How slowly they move'),
+  heading('Modern astrologers gave each', 'The signs they rule'),
+  heading(`Astrologers read ${T}Uranus`, 'What each one stands for'),
+  heading('The strongest personal signal', 'When one touches your own planets'),
+]
+const outerPlanets = all(
+  h => /<h2/.test(h) ? h : OUTER_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  // A planet's name may be a link by now, so these breaks allow for one.
+  h => ['Neptune was found in 1846', 'What makes them personal', 'The traditional rulers are not', 'Uranus in the 4th', 'Neptune in the 7th', 'Pluto in the 1st', 'Because the outer planets', 'As with any aspect', 'If you find none']
+    .reduce((x, w) => x.replace(new RegExp(`([.!]) (?=${T}${w.replace(' ', `${T} `)})`), '$1</p><p>'), h),
+  ...['Uranus', 'Neptune', 'Pluto'].flatMap(p => [
+    coinOn(`${T}${p}${T} takes about`, planet(p.toUpperCase())),
+    coinOn(`(?:Astrologers read ${T}${p}${T} as|${T}${p}${T} is read as)`, planet(p.toUpperCase())),
+  ]),
+  put('Modern astrologers gave each', row([['Uranus', 'Aquarius', DISC.URANUS], ['Neptune', 'Pisces', DISC.NEPTUNE], ['Pluto', 'Scorpio', DISC.PLUTO]])),
+  put('Because the outer planets move', plutoPair()),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'outer-planets-uranus-neptune-pluto': outerPlanets,
+  'mercury-retrograde-meaning': mercuryRetrograde,
+  'retrograde-planet-in-birth-chart': retrogradePlanets,
   'how-to-read-your-birth-chart': readYourChart,
   'the-big-three-astrology-sun-moon-rising': bigThree,
   'what-is-a-birth-chart': birthChart,

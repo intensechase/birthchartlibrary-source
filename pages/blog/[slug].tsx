@@ -24,6 +24,9 @@ const madeOf = (element: number, name: string) => function ElementRing() {
 const PICTURES: Record<string, ComponentType> = {
   'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
+  'mercury-retrograde-meaning': dynamic(() => import('@/components/redesign/RetroSky')),
+  'retrograde-planet-in-birth-chart': dynamic(() => import('@/components/redesign/PassingSky')),
+  'outer-planets-uranus-neptune-pluto': dynamic(() => import('@/components/redesign/OuterSigns')),
   'what-to-do-without-birth-time': dynamic(() => import('@/components/redesign/NoTime')),
   'fire-signs-aries-leo-sagittarius': madeOf(0, 'fire'),
   'earth-signs-taurus-virgo-capricorn': madeOf(1, 'earth'),
@@ -168,13 +171,13 @@ export default function ArticlePage({ title, content, category, readTime, publis
         </LearnHero>
         {Picture ? <Picture /> : null}
         {isHtml ? (
-          <article className="art" dangerouslySetInnerHTML={{ __html: decorate(slug, autoLinkContent(content, [title], celebLinks)) }} />
+          <article className="art" dangerouslySetInnerHTML={{ __html: decorate(slug, autoLinkContent(content, [title, `/blog/${slug}`], celebLinks)) }} />
         ) : (
           <article className="art">
             {(() => {
               const linkState = newAutoLinkState()
               return content.replace(/\r\n/g, '\n').split('\n\n').filter((p: string) => p.trim()).map((paragraph: string, i: number) => (
-                <p key={i} dangerouslySetInnerHTML={{ __html: autoLinkContent(paragraph.trim(), [title], celebLinks, linkState) }} />
+                <p key={i} dangerouslySetInnerHTML={{ __html: autoLinkContent(paragraph.trim(), [title, `/blog/${slug}`], celebLinks, linkState) }} />
               ))
             })()}
           </article>

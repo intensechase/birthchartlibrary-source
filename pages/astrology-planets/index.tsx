@@ -1,9 +1,29 @@
+import { type ReactNode } from 'react'
 import Link from 'next/link'
 import Head from 'next/head'
 import { Disc } from '@/components/redesign/Disc'
 import { LearnHero, NextLinks, LessonNav } from '@/components/redesign/Learn'
-import { BODY_ICON, DISC } from '@/lib/redesign/astro'
+import PlanetRing from '@/components/redesign/PlanetRing'
+import { yearOfSigns } from '@/lib/planet-ring'
+import { BODY_ICON, DISC, GROUP_COLOR, houseDisc, signIcon } from '@/lib/redesign/astro'
 import { PLANETS_INTRO, PLANETS_HOW, PLANET_ENTRIES } from '@/lib/redesign/planets-hub'
+
+// Pictures inside "How planets work" (owner 12/30). No words change: `at` is where the text is cut, and the picture goes in the break.
+const coins = (ids: string[]) => <span className="minis">{ids.map(id => <Disc key={id} disc={{ color: DISC[id], icon: BODY_ICON[id] }} size={28} iconSize={17} />)}</span>
+const PICTURES: Record<string, { at?: string; node: ReactNode }> = {
+  'The fast ones are yours.': { at: 'The Sun, Moon, Mercury', node: (
+    <figure className="plyear">
+      <figcaption>One year, starting the day Frida Kahlo was born. Each bright box is a sign the planet was in.</figcaption>
+      <div dangerouslySetInnerHTML={{ __html: yearOfSigns() }} />
+    </figure>
+  ) },
+  'Seven old, three new.': { node: (
+    <div className="plfound">
+      <div><small>Seen by eye</small>{coins(['SUN', 'MOON', 'MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN'])}</div>
+      <div><small>Found by telescope</small>{coins(['URANUS', 'NEPTUNE', 'PLUTO'])}</div>
+    </div>
+  ) },
+}
 
 export default function AstrologyPlanetsPage() {
   return (
@@ -12,26 +32,31 @@ export default function AstrologyPlanetsPage() {
         <title>The Planets in Astrology: What Each Planet Means in a Birth Chart</title>
         <meta name="description" content="A chart is a sentence: the planet is who, the sign is how, the house is where. What each planet stands for, from the Sun to Chiron, with a famous chart for every one." />
       </Head>
-      <main className="rdp"><div className="lrn">
+      <main className="rdp"><div className="lrn aspage">
         {/* Owner 12/1: reworked from 12 tiles (docs/2026-12-01-HOUSES-HUB-PLAN.md, "Widened"). Copy in lib/redesign/planets-hub.ts. */}
-        <LearnHero kicker="Learn" title="The planets">
-          {PLANETS_INTRO.map((t, i) => <p key={i}>{t}</p>)}
-        </LearnHero>
+        <LearnHero crumbs={[{ label: 'Learn', href: '/start#path' }, { label: 'The planets' }]} title="The planets" />
+        <PlanetRing />
 
         {/* The main idea as a picture: one placement split into who, how and where. */}
         <section className="lsec">
           <h2>Read a placement like a sentence</h2>
+          {PLANETS_INTRO.map((t, i) => <p key={i}>{t}</p>)}
           <div className="psent" aria-label="Mars in Virgo in the 6th house: the drive, careful and exact, at work">
-            <Link href="/astrology-planets/mars"><small>Who</small><b>Mars</b><span>the drive</span></Link>
-            <Link href="/zodiac-signs/virgo"><small>How</small><b>in Virgo</b><span>careful and exact</span></Link>
-            <Link href="/astrology-houses/6"><small>Where</small><b>in the 6th house</b><span>at work</span></Link>
+            <Link href="/astrology-planets/mars"><Disc disc={{ color: DISC.MARS, icon: BODY_ICON.MARS }} size={36} iconSize={21} /><small>Who</small><b>Mars</b><span>the drive</span></Link>
+            <Link href="/zodiac-signs/virgo"><Disc disc={{ color: GROUP_COLOR.Earth, icon: signIcon('Virgo') }} size={36} iconSize={21} /><small>How</small><b>in Virgo</b><span>careful and exact</span></Link>
+            <Link href="/astrology-houses/6"><Disc disc={houseDisc(6)} size={36} /><small>Where</small><b>in the 6th house</b><span>at work</span></Link>
           </div>
         </section>
 
         <section className="lsec">
           <h2>How planets work</h2>
           <ul className="hhow">
-            {PLANETS_HOW.map(h => <li key={h.lead}><b>{h.lead}</b> {h.text}</li>)}
+            {PLANETS_HOW.map(h => {
+              const pic = PICTURES[h.lead], cut = pic?.at ? h.text.indexOf(pic.at) : -1
+              return cut > 0
+                ? <li key={h.lead}><b>{h.lead}</b> {h.text.slice(0, cut)}<div className="plsplit">{pic.node}<p>{h.text.slice(cut)}</p></div></li>
+                : <li key={h.lead}>{pic?.node}<b>{h.lead}</b> {h.text}</li>
+            })}
           </ul>
         </section>
 
