@@ -6,6 +6,9 @@ import { lanes } from '@/lib/passing-sky'
 import { plutoPair } from '@/lib/outer-signs'
 import { northPair } from '@/lib/intercepted'
 import { fridaBoth, gapPair } from '@/lib/two-zodiacs'
+import { EIGHT, fourWeeks, fridaGap, moonCoin, signStarts } from '@/lib/moon-phases'
+import { NORTH, SOUTH, crossings, fridaNodes, nodeAges, twoPaces } from '@/lib/north-node'
+import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -362,7 +365,59 @@ const twoZodiacs = all(
   put('The same subtraction applies', fridaBoth()),
 )
 
+// Lesson 35, "Moon phases": its three headings and the list of eight (typed as plain lines until 12/30), and each phase gets the Moon you'd see.
+// If a line is reworded, it stays plain text.
+const PHASE_LINE = /^(\d+ to \d+ degrees): (.+)$/
+const less = (moon: string, sun: string, ahead: string) => row([[moon, String(Number(ahead) + Number(sun)), DISC.MOON], ['Minus Sun', sun, DISC.SUN], ['Ahead by', `${ahead}\u00b0`, LILAC]])
+const moonPhases = all(
+  h => h.replace(/<p>(How to find your birth phase|What astrologers read in each phase|Following the monthly cycle)<\/p>/g, '<h2>$1</h2>'),
+  h => h.replace(/<(p|ul)>\s*((?:<li>)?0 to 45 degrees: [\s\S]*?)<\/\1>/, (p, _tag: string, lines: string) => {
+    const found = lines.replace(/<\/?li>/g, '\n').trim().split(/\s*\n\s*/).map(l => PHASE_LINE.exec(l))
+    return found.length === 8 && found.every((m, i) => m?.[2] === EIGHT[i].name) ? `<ul class="coins phlist">${found.map((m, i) => `<li>${moonCoin(i)}${m![1]}: <strong>${m![2]}</strong></li>`).join('')}</ul>` : p
+  }),
+  cut('Then the angle keeps growing', 'It is also why each New Moon', 'In the 20th century', "Subtract the Sun's number", 'In the monthly sky, modern', 'Many people who follow'),
+  h => EIGHT.reduce((x, p, i) => x.replace(new RegExp(`<p>(${p.name} \\(\\d+ to \\d+\\)\\.)`), (_m, lead: string) => `<p class="layer">${moonCoin(i)}<strong>${lead}</strong>`), h),
+  put('It is also why each New Moon', `<div class="fatwo">${row([['New Moon', 'In the Sun\u2019s sign', LILAC], ['Full Moon', 'In the opposite sign', LILAC]]).replace(' exrow', '')}</div>`),
+  put("Subtract the Sun's number", signStarts()),
+  put('Worked example', less('Moon', '70', '115')),
+  put('A second example', less('Moon + 360', '290', '85')),
+  put('The Moon gains on the Sun', fridaGap()),
+  put('The phases in the sky are easy', fourWeeks()),
+)
+
+// Lesson 36, "Eclipses": its five headings (typed as plain lines until 12/30), a still beside each idea, and the degrees to look up at the end.
+const eclipses = all(
+  h => h.replace(/<p>(The two kinds|Why eclipses move through the signs|Finding where an eclipse falls in your chart|Contacts to natal planets|Timing)<\/p>/g, '<h2>$1</h2>'),
+  cut('Most months the New and Full Moons', 'These are interpretive traditions', 'Because they track the nodes', 'Suppose your 6th house cusp', 'Reading "whatever house', 'Contacts to the Sun, Moon'),
+  put('A solar eclipse happens at', `<div class="fatwo orpair ecpair"><div class="dstiles"><div class="dstile">${lineUp(false)}<b>Solar eclipse</b><small>The Moon blocks the Sun</small></div><div class="dstile">${lineUp(true)}<b>Lunar eclipse</b><small>Earth\u2019s shadow falls on the Moon</small></div></div></div>`),
+  coinOn('A solar eclipse happens at', planet('SUN')), coinOn('A lunar eclipse happens at', planet('MOON')),
+  put('Because they track the nodes', `<figure class="fathree"><figcaption>Where the two nodes are. Around a change, an eclipse can fall one sign over.</figcaption>${row([['Until mid 2026', 'Pisces and Virgo', LILAC], ['Until early 2028', 'Aquarius and Leo', LILAC], ['Until late 2029', 'Capricorn and Cancer', LILAC]])}</figure>`),
+  put('Reading "whatever house', ariesStrip()),
+  h => h.replace('<h2>Timing</h2>', () => `${fridaEclipse()}<h2>Timing</h2>`),
+  h => h.replace(/(<p>A practical way to start: [\s\S]*?<\/p>)/, (_m, p: string) => `${p}${fiveOf2027(signCoin)}<p class="skmine"><a class="btn" href="/birth-chart?ref=eclipse-lesson">Make my chart</a><span>Add your birth time to see the houses.</span></p>`),
+)
+
+// Lesson 26, "The North Node": the crossing paths, the two readings, both ways to calculate it, a disc on each sign and house example, the ages, and Frida's.
+const nodeTiles = (south: [string, string], north: [string, string]) => `<div class="fatwo">${row([[...south, SOUTH], [...north, NORTH]]).replace(' exrow', '')}</div>`
+const northNode = all(
+  cut('The North Node is where the Moon', 'Neither is a body', 'The <strong>mean node</strong> averages', 'The two are never far apart', 'In the evolutionary school', 'A North Node in the 10th house', 'A North Node in the 7th', 'A North Node in the 2nd', 'Halfway between, at about 9', 'Astrologers who use the developmental', 'Then check for planets near'),
+  put('The North Node is where the Moon', crossings()),
+  cut('One full circuit takes'), put('One full circuit takes', `<ul class="nnback" aria-label="The order the nodes go in">${['Aries', 'Pisces', 'Aquarius'].map(s => `<li>${signCoin(s)}${s}</li>`).join('')}</ul>`),
+  put('The <strong>mean node</strong> averages', twoPaces()),
+  put('The modern reading treats', nodeTiles(['South Node', 'What comes easily'], ['North Node', 'Room to develop'])),
+  h => h.replace(/<li>(?=<strong>North Node in (?:<a [^>]*>)?(\w+))/g, (all, s: string) => (ELEMENT_OF[s] ? `<li>${signCoin(s)}` : all)).replace(/<ul>(?=\s*<li><span class="hcoin")/, '<ul class="coins nnlist">'),
+  coinOn('A North Node in the 10th house', houseCoin(10)), coinOn('A North Node in the 7th', houseCoin(7)), coinOn('A North Node in the 2nd', houseCoin(2)),
+  put('Because the nodes take about 18.6', nodeAges()),
+  coinOn('Halfway between, at about 9', disc(SOUTH, icon('north-node').replace('<svg ', '<svg style="transform:rotate(180deg)" '))),
+  coinOn('Find your North Node in your', disc(NORTH, icon('north-node'))),
+  put('Then check for planets near', '<p class="skmine"><a class="btn" href="/birth-chart?ref=node-lesson">Make my chart</a><span>Add your birth time to see the houses.</span></p>'),
+  h => h.replace(/(<p[^>]*>Then check for planets near[\s\S]*?<\/p>)/, (_m, p: string) => `${p}${fridaNodes()}`),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'north-node-astrology-meaning': northNode,
+  'moon-phases-meaning': moonPhases,
+  'eclipse-season-what-eclipses-mean': eclipses,
   'tropical-vs-sidereal-astrology': twoZodiacs,
   'planetary-dignity-rulership-exaltation': dignity,
   'outer-planets-uranus-neptune-pluto': outerPlanets,

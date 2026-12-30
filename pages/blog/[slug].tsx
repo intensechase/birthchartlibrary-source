@@ -27,6 +27,9 @@ const PICTURES: Record<string, ComponentType> = {
   'mercury-retrograde-meaning': dynamic(() => import('@/components/redesign/RetroSky')),
   'retrograde-planet-in-birth-chart': dynamic(() => import('@/components/redesign/PassingSky')),
   'outer-planets-uranus-neptune-pluto': dynamic(() => import('@/components/redesign/OuterSigns')),
+  'north-node-astrology-meaning': dynamic(() => import('@/components/redesign/NodeFinder')),
+  'moon-phases-meaning': dynamic(() => import('@/components/redesign/MoonPhases')),
+  'eclipse-season-what-eclipses-mean': dynamic(() => import('@/components/redesign/EclipseYear')),
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
   'planetary-dignity-rulership-exaltation': dynamic(() => import('@/components/redesign/DignityRing')),
   'intercepted-signs-in-birth-chart': dynamic(() => import('@/components/redesign/SkippedSigns')),
@@ -187,7 +190,7 @@ export default function ArticlePage({ title, content, category, readTime, publis
         )}
         <LessonNav />
         <RealCharts path={`/blog/${slug}`} />
-        <BlogCTA slug={slug} rd />
+        {slug === 'eclipse-season-what-eclipses-mean' ? null : <BlogCTA slug={slug} rd />}{/* that lesson ends on its own chart button */}
         <NextLinks title={`More in ${category}`} links={related.map(r => ({ href: `/blog/${r.slug}`, title: r.title, sub: r.read_time }))} />
       </div></main>
     </>
