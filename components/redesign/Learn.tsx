@@ -62,12 +62,20 @@ export function Facts({ items }: { items: { label: string; value: ReactNode; hre
 }
 
 // A titled block of reading text. Paragraphs split on blank lines. `mark` puts a small picture above the paragraph that
-// has those words in it; if the words are changed in the database, the picture is simply left off.
-export function Prose({ id, title, text, mark, children }: { id?: string; title?: string; text?: string; mark?: { at: string; node: ReactNode }; children?: ReactNode }) {
+// has those words in it; with `split`, the paragraph is broken just before those words and the picture goes in the break.
+// No words change, and if they're changed in the database, the picture is simply left off.
+export type Mark = { at: string; node: ReactNode; split?: boolean }
+function marked(text: string, marks: Mark[]): ReactNode {
+  const m = marks.find(x => text.includes(x.at))
+  if (!m) return <p>{text}</p>
+  const rest = marks.filter(x => x !== m), cut = m.split ? text.indexOf(m.at) : 0
+  return <>{cut > 0 ? marked(text.slice(0, cut).trim(), rest) : null}{m.node}{marked(text.slice(cut), rest)}</>
+}
+export function Prose({ id, title, text, mark, children }: { id?: string; title?: string; text?: string; mark?: Mark | Mark[]; children?: ReactNode }) {
   return (
     <section className="lsec" id={id}>
       {title ? <h2>{title}</h2> : null}
-      {text ? text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map((t, i) => <Fragment key={i}>{mark && t.includes(mark.at) ? mark.node : null}<p>{t}</p></Fragment>) : null}
+      {text ? text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map((t, i) => <Fragment key={i}>{marked(t, mark ? [mark].flat() : [])}</Fragment>) : null}
       {children}
     </section>
   )
@@ -86,7 +94,7 @@ export function People({ id, title, lede, people, more }: { id?: string; title: 
 
 // Real people as examples on a teaching page, then the reader's own chart.
 // Shows nothing on a page that has no set (lib/real-charts.ts).
-export function RealCharts({ path }: { path: string }) {
+export function RealCharts({ path, go = true }: { path: string; go?: boolean }) {
   const set = REAL_CHARTS[path]
   if (!set) return null
   return (
@@ -110,10 +118,10 @@ export function RealCharts({ path }: { path: string }) {
           </li>
         ))}
       </ul>
-      <div className="realgo">
+      {go ? <div className="realgo">
         <Link className="btn" href={set.href ?? '/birth-chart?ref=real-charts'}>{set.button}</Link>
         <Link className="more" href="/celebrity-match">Find who shares your signs</Link>
-      </div>
+      </div> : null}
     </section>
   )
 }
@@ -202,6 +210,19 @@ export function LessonNav() {
         next={l.next ? { href: l.next.href, label: l.next.title } : { href: '/start#path', label: 'Back to the path' }}
         onNext={() => track('lesson_next', undefined, { lesson: l.n })} />
       {l.next ? <CourseSignup total={l.total} where="lesson" /> : null}
+    </section>
+  )
+}
+
+// The foot of a page that belongs to a lesson without being one (the five aspects, under lesson 17): back to the lesson,
+// along its side pages, and on to the next lesson after the last of them.
+export function LessonBranch({ lesson, title, pages }: { lesson: string; title: string; pages: { href: string; label: string }[] }) {
+  const path = useRouter().asPath.split(/[?#]/)[0].replace(/\/$/, ''), l = lessonAt(lesson), i = pages.findIndex(p => p.href === path)
+  if (!l || i < 0) return null
+  return (
+    <section className="lsec lessonnav" aria-label="Learning path">
+      <p className="lesson">Part of <Link href={lesson}>lesson {l.n}, {title}</Link></p>
+      <PrevNext prev={pages[i - 1] ?? { href: lesson, label: title }} next={pages[i + 1] ?? (l.next ? { href: l.next.href, label: l.next.title } : null)} />
     </section>
   )
 }

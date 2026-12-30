@@ -9,7 +9,7 @@ import { OWN_CHART_EVENT, purgeKept } from '@/lib/kept-chart'
 // points to the matching sign, planet or term (structure notes, Issue 3).
 const PILLARS: { label: string; href: string; match: string[] }[] = [
   { label: 'Library', href: '/celebrity-birth-charts', match: ['/celebrity-birth-charts', '/born-today', '/born-on', '/celebrity-spotlight', '/celebrity-match', '/love/celebrity-couples'] },
-  { label: 'Learn', href: '/start', match: ['/start', '/zodiac-signs', '/astrology-', '/interpretations', '/glossary', '/blog', '/compatibility', '/chinese-zodiac', '/horoscope', '/sky', '/reading-room', '/love', '/method', '/calculators'] },
+  { label: 'Learn', href: '/start', match: ['/start', '/learn', '/zodiac-signs', '/rising-signs', '/moon-signs', '/astrology-', '/interpretations', '/glossary', '/blog', '/compatibility', '/chinese-zodiac', '/horoscope', '/sky', '/reading-room', '/love', '/method', '/calculators'] },
   { label: 'My chart', href: '/birth-chart', match: [] }, // lit only on the reader's own chart
 ]
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']

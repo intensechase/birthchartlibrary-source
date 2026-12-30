@@ -105,6 +105,12 @@ export default function BirthSky() {
   return (
     <section className="dsky bsky" aria-label="How the sky becomes a birth chart">
       <p className="dslead">It&rsquo;s the sky at the moment someone was born, drawn as a circle.</p>
+      <div className="bsnav">
+        <div className="bsdots" ref={dots}>
+          {CAPTIONS.map(([t], i) => <button key={t} type="button" aria-label={`Step ${i + 1}: ${t}`} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}><i>{i + 1}</i></button>)}
+        </div>
+        {chart ? null : <button type="button" className="btn" onClick={next}>Next</button>}
+      </div>
       <div className={chart ? 'dspic tap' : 'dspic'}>
         <svg viewBox="0 0 360 360" role={chart ? 'group' : 'img'} aria-label={SAID[step]} fontFamily="inherit" onClick={tap}>
           <defs>
@@ -182,12 +188,6 @@ export default function BirthSky() {
         </svg>
       </div>
       <div className="dsside">
-        <div className="bsnav">
-          <div className="bsdots" ref={dots}>
-            {CAPTIONS.map(([t], i) => <button key={t} type="button" aria-label={`Step ${i + 1}: ${t}`} aria-current={i === step ? 'step' : undefined} onClick={() => go(i)}><i>{i + 1}</i></button>)}
-          </div>
-          {chart ? null : <button type="button" className="btn" onClick={next}>Next</button>}
-        </div>
         <div className="bscap" aria-live="polite">
           {CAPTIONS.map(([t, words], i) => <div key={t} hidden={i !== step}><b>{t}</b><p>{words}</p></div>)}
           {chart ? (

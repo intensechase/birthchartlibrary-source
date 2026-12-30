@@ -176,7 +176,7 @@ export default function AspectWheel({ start, data }: { start: string; data: Whee
       <div className="aw-side">
         <div className="aw-read">
           {/* Only the name is announced: it changes with the aspect, not with every degree. */}
-          <p className="ascap"><b aria-live="polite">{tooFar ? 'Not in a real chart' : info ? info.name : 'No major aspect'}</b> {info && kind ? <span>{info.degree}&deg;, {kind.title.toLowerCase()}</span> : null}</p>
+          <p className="ascap"><b aria-live="polite">{tooFar ? 'Not in a real chart' : !info ? 'No major aspect' : on === start ? `${info.degree}\u00b0 apart` : info.name}</b> {info && kind ? <span>{on === start ? '' : `${info.degree}\u00b0, `}{kind.title.toLowerCase()}</span> : null}</p>
           <p>{tooFar ? <>Seen from Earth, {the(a)} and {the(b)} are never more than about {max}&deg; apart, so nobody is born with them here.</>
             : on ? SIGNS_APART[on] : <>{shown}&deg; apart. Too far from any of the five angles to count.</>}</p>
           {info && on ? (

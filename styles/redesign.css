@@ -1548,7 +1548,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .awheel .btn { margin-top: 12px; }
 @media (min-width: 900px) {
   .rdp .awheel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 56px; align-items: center; margin-top: 24px; }
-  .rdp .aw-svg { max-width: 500px; }
+  .rdp .aw-svg { max-width: none; }
   .rdp .aw-read { min-height: 112px; }
 }
 
@@ -1715,8 +1715,12 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .asreal h2 { margin-bottom: 10px; font-size: 24px; }
 .rdp .asreal p { max-width: 36em; font-size: 17px; line-height: 1.65; color: var(--ink); text-wrap: pretty; }
 .rdp .asreal .btn { margin-top: 12px; }
-/* Tighter gaps between sections, on trial here first (44 px; the other lessons are at 68). */
+/* Finished lessons (.aspage): 44 px between sections, and one text size for articles and hub pages (owner 12/29). */
 .rdp .aspage .lsec { margin-top: 44px; padding-top: 0; }
+.rdp .aspage .art p, .rdp .aspage .art li { font-size: 17px; line-height: 1.65; }
+.rdp .aspage .art p, .rdp .aspage .lsec p { margin-bottom: 14px; }
+.rdp .aspage .lsec .reals p, .rdp .aspage .lsec .esrule p, .rdp .aspage .lessonnav .lesson { margin-bottom: 0; }
+.rdp .aspage .art h2 { margin-top: 44px; } .rdp .aspage .art > h2:first-child { margin-top: 20px; }
 @media (max-width: 899px) { .rdp .asky .asreal { margin-top: 28px; } }
 /* One aspect's page: the two planets of a worked example, joined by the aspect's own line, and discs on the pair list. */
 .rdp .pairline { display: flex; align-items: center; margin: 20px 0 10px; }
@@ -1724,8 +1728,11 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .pairline.k-hard i { border-top-style: dashed; }
 .rdp .pairline.k-blend .disc + i { width: 0; } .rdp .pairline.k-blend i + .disc { margin-left: -8px; box-shadow: 0 0 0 3px var(--sky); }
 .rdp .pairline b { margin-left: 12px; font-weight: 600; color: var(--fg); }
-.rdp .signpairs { display: grid; grid-template-columns: repeat(6, 36px); justify-content: space-between; max-width: 400px; margin: 20px 0 12px; }
-.rdp .signpairs span { display: grid; justify-items: center; } .rdp .signpairs i { height: 16px; border-left: 3px dashed #e2685d; }
+.rdp .signpairs { display: grid; grid-template-columns: repeat(var(--n, 6), 36px); justify-content: space-between; max-width: 400px; margin: 20px 0 12px; }
+.rdp .signpairs > span { display: grid; justify-items: center; align-content: start; } .rdp .signpairs i { height: 16px; border-left: 3px solid var(--k); } .rdp .signpairs.k-hard i { border-left-style: dashed; }
+.rdp .tsq { display: flex; align-items: center; gap: 16px; margin: 20px 0 12px; font-weight: 600; color: var(--fg); }
+.rdp .tsq path { fill: none; stroke: var(--k); stroke-width: 3; stroke-dasharray: 6 6; } .rdp .tsq circle { fill: var(--linkhi); }
+.rdp .signpairs.few { justify-content: start; column-gap: 44px; }
 .rdp .fold .fdiscs { display: flex; flex: none; } .rdp .fold .fdiscs .disc + .disc { margin-left: -8px; box-shadow: 0 0 0 3px var(--panel); }
 @media (min-width: 900px) { .rdp .pairfolds { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; } }
 /* The Big Three lesson's picture (components/redesign/DaySky.tsx, owner 12/29): drag through one day. */
@@ -1737,9 +1744,9 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .dstiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .rdp .dstile { padding: 12px 10px; border-radius: 14px; background: var(--panel); box-shadow: inset 0 0 0 1.5px transparent; transition: background .25s, box-shadow .25s; }
 .rdp .dstile.new { background: var(--panel2); box-shadow: inset 0 0 0 1.5px var(--k); }
-.rdp .dstile b { display: block; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: clamp(15px, 4.4vw, 18px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+.rdp .dstile b { display: block; color: var(--k); font-family: var(--font-heading), var(--font-body), sans-serif; font-size: clamp(15px, 4.4vw, 18px); line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
 .rdp .dstile small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; color: var(--sub); }
-.rdp .dstile small.role { margin: 0; font-weight: 600; color: var(--k); }
+.rdp .dstile small.role { margin: 0; font-weight: 600; }
 .rdp .dsclock { display: flex; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 6px; }
 .rdp .dsclock b { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .rdp .dsclock button { min-height: 44px; font-size: 15px; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
@@ -1759,7 +1766,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 @media (min-width: 900px) {
   .rdp .dsky { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 56px; align-items: center; }
   .rdp .dslead { grid-column: 1 / -1; }
-  .rdp .dspic { max-width: 500px; }
+  .rdp .dspic { max-width: none; }
   .rdp .dstile { padding: 16px 14px; } .rdp .dstile b { font-size: 21px; }
   .rdp .dssay { min-height: 26px; }
 }
@@ -1784,11 +1791,12 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art ul.coins .hcoin svg { width: 17px; height: 17px; }
 .rdp .art p.layer .hcoin { width: 28px; height: 28px; margin: -2px 8px 0 0; vertical-align: middle; } .rdp .art p.layer .hcoin svg { width: 17px; height: 17px; } .rdp .art p.layer .hcoin b { font-size: 14px; line-height: 1; color: #12162E; }
 .rdp .art .exrow { max-width: 648px; margin: 24px 0 14px; }
-.rdp .lhero .lead .meta { font-size: 15px; color: var(--sub); }
+.rdp .lhero .lead .meta { font-size: 15px; color: var(--sub); } .rdp .meta .nb { white-space: nowrap; }
 /* The rising signs lesson (/rising-signs, components/redesign/EastSky.tsx, owner 12/29): facing east, run by the list of twelve. */
 .rdp .escap { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
 .rdp .escap .ascap { margin: 0; } .rdp .escap .ascap b { color: var(--k); } .rdp .escap .btn { flex: none; margin: 0; }
 .rdp .aslist.eslist h2 { font-size: 24px; color: var(--fg); }
+@media (max-width: 899px) { .rdp .aslist.eslist > section:first-child h2 { font-size: 17px; font-weight: 600; letter-spacing: 0; color: var(--sub); } }
 .rdp .eslist ol { margin: 10px 0 0; padding: 0; list-style: none; }
 .rdp .eslist .asrow { scroll-margin: 340px 0 16px; } .rdp .eslist .asrow:first-child { margin-top: 0; }
 .rdp .eslist .asrow button { min-height: 54px; padding: 9px 14px; }
@@ -1823,14 +1831,15 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art ul.falines .fapill { position: absolute; left: 0; top: 0; }
 .rdp .art .fatwo { max-width: 440px; margin: 16px 0 18px; }
 .rdp .fatwo .dstiles { grid-template-columns: 1fr 1fr; margin: 0; }
-.rdp .fatwo figcaption { margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+.rdp .art .fathree { max-width: 648px; margin: 16px 0 18px; } .rdp .art .fathree .exrow { margin: 0; }
+.rdp .fathree figcaption, .rdp .fatwo figcaption { margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
 
 /* The no birth time lesson (components/redesign/NoTime.tsx): the switch sits above the wheel on a phone, beside it on a desktop. */
 .rdp .ntsky { margin-bottom: 32px; }
 @media (min-width: 900px) {
-  .rdp .ntsky { grid-template-rows: auto 1fr auto auto 1fr; row-gap: 0; }
-  .rdp .ntsky .dspic { grid-column: 1; grid-row: 2 / span 4; margin-top: 16px; }
-  .rdp .ntsky .ntswitch { grid-column: 2; grid-row: 3; } .rdp .ntsky .dsside { grid-column: 2; grid-row: 4; }
+  .rdp .ntsky, .rdp .bsky { grid-template-rows: auto 1fr auto auto 1fr; row-gap: 0; }
+  .rdp .ntsky .dspic, .rdp .bsky .dspic { grid-column: 1; grid-row: 2 / span 4; margin-top: 16px; }
+  .rdp .ntsky .ntswitch, .rdp .bsky .bsnav { grid-column: 2; grid-row: 3; } .rdp .ntsky .dsside, .rdp .bsky .dsside { grid-column: 2; grid-row: 4; }
 }
 .rdp .ntswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--panel); }
 .rdp .ntswitch button { min-height: 44px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--fg); }

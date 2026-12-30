@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
@@ -6,10 +7,10 @@ import { aspectTexts, type AspectText } from '@/lib/content/aspects'
 import { breadcrumbSchema, faqSchema, jsonLd } from '@/lib/schema'
 import { DISC, ELEMENT_OF, GROUP_COLOR, SIGN_NAMES } from '@/lib/redesign/astro'
 import type { IconName } from '@/lib/icons/paths'
-import { Fold, LearnHero, NextLinks, PrevNext, Prose, RealCharts } from '@/components/redesign/Learn'
+import { Fold, LearnHero, LessonBranch, NextLinks, Prose, RealCharts, type Mark } from '@/components/redesign/Learn'
 import AspectWheel from '@/components/redesign/AspectWheel'
 import { wheelPeople } from '@/lib/content/aspect-people'
-import { groupOf, lineOf } from '@/lib/aspect-lines'
+import { ASPECT_GROUPS, groupOf, lineOf } from '@/lib/aspect-lines'
 import { Disc } from '@/components/redesign/Disc'
 import type { WheelPeople } from '@/lib/aspect-wheel'
 import { ogTopic } from '@/lib/share/og-url'
@@ -19,33 +20,46 @@ interface AspectPageProps {
   // The page's reading texts, from the database (phase 2 step 4, family 3); fixed facts stay in ASPECTS.
   text: AspectText
   wheel: WheelPeople
-  prevSlug: string | null
-  prevName: string | null
-  nextSlug: string | null
-  nextName: string | null
 }
 
-// The pair each worked example is about, drawn above it: the words that find the paragraph, then the two planets.
-type Example = { at: string; pair: [string, string] }
-const EXAMPLES: Record<string, { means?: Example; chart?: Example; work?: Example }> = {
-  conjunction: { means: { at: 'Mercury beside Mars', pair: ['Mercury', 'Mars'] }, chart: { at: 'Venus with Jupiter', pair: ['Venus', 'Jupiter'] } },
-  sextile: { chart: { at: 'Mercury with Mars', pair: ['Mercury', 'Mars'] } },
-  square: { chart: { at: 'Mercury wants to say it', pair: ['Mercury', 'Saturn'] }, work: { at: 'Take the Moon and Mars', pair: ['Moon', 'Mars'] } },
-  trine: { chart: { at: 'Moon trine Venus', pair: ['Moon', 'Venus'] } },
-  opposition: { chart: { at: 'Moon opposite Uranus', pair: ['Moon', 'Uranus'] }, work: { at: 'Take Venus and Saturn', pair: ['Venus', 'Saturn'] } },
+// The pair each worked example is about, drawn above it: the words that find the place, then the two planets.
+// `split` breaks the paragraph there, so each example stands under its own two planets.
+type Example = { at: string; pair: [string, string]; split?: boolean; label?: string }
+const EXAMPLES: Record<string, { means?: Example[]; chart?: Example[]; work?: Example[]; between: [string, string] }> = {
+  conjunction: { between: ['Moon', 'Sun'], means: [{ at: 'Mercury beside Mars', pair: ['Mercury', 'Mars'] }], chart: [{ at: 'Venus with Jupiter', pair: ['Venus', 'Jupiter'] }, { at: 'The Moon with Saturn', pair: ['Moon', 'Saturn'], split: true }, { at: 'The Sun with Mars', pair: ['Sun', 'Mars'], split: true }] },
+  sextile: { between: ['Venus', 'Mars'], chart: [{ at: 'Mercury with Mars', pair: ['Mercury', 'Mars'] }, { at: 'The Sun with Uranus', pair: ['Sun', 'Uranus'], split: true }] },
+  square: { between: ['Venus', 'Mars'], chart: [{ at: 'Mercury wants to say it', pair: ['Mercury', 'Saturn'] }, { at: 'With the Sun and Jupiter', pair: ['Sun', 'Jupiter'], split: true }], work: [{ at: 'Take the Moon and Mars', pair: ['Moon', 'Mars'] }] },
+  trine: { between: ['Sun', 'Moon'], chart: [{ at: 'Moon trine Venus', pair: ['Moon', 'Venus'] }, { at: 'Someone with Mars trine Saturn', pair: ['Mars', 'Saturn'], split: true }] },
+  opposition: { between: ['Venus', 'Mars'], chart: [{ at: 'Moon opposite Uranus', pair: ['Moon', 'Uranus'] }, { at: 'With Mercury opposite Jupiter', pair: ['Mercury', 'Jupiter'], split: true }], work: [{ at: 'Take Venus and Saturn', pair: ['Venus', 'Saturn'] }] },
 }
 const discOf = (planet: string) => ({ color: DISC[planet.toUpperCase()], icon: planet.toLowerCase() as IconName })
-const markOf = (slug: string, e?: Example) => e && {
-  at: e.at,
-  node: <div className={`pairline k-${groupOf(slug).kind}`} aria-hidden="true"><Disc disc={discOf(e.pair[0])} size={40} /><i /><Disc disc={discOf(e.pair[1])} size={40} /><b>{e.pair[0]} and {e.pair[1]}</b></div>,
+const markOf = (slug: string, e: Example): Mark => ({
+  at: e.at, split: e.split,
+  node: <div className={`pairline k-${groupOf(slug).kind}`} aria-hidden="true"><Disc disc={discOf(e.pair[0])} size={40} /><i /><Disc disc={discOf(e.pair[1])} size={40} /><b>{e.label ?? `${e.pair[0]} and ${e.pair[1]}`}</b></div>,
+})
+const marksOf = (slug: string, list?: Example[]) => list?.map(e => markOf(slug, e))
+
+// The signs each angle joins, above the sentence that names them.
+const signDisc = (s: string) => ({ color: GROUP_COLOR[ELEMENT_OF[s]], icon: s.toLowerCase() as IconName })
+const joined = (slug: string, at: string, columns: number[][], split = false): Mark => ({
+  at, split,
+  node: <div className={`signpairs k-${groupOf(slug).kind}${columns.length < 6 ? ' few' : ''}`} style={{ ['--n' as string]: columns.length } as CSSProperties} aria-hidden="true">{columns.map(c => <span key={c[0]}>{c.map((n, i) => <Fragment key={n}>{i ? <i /> : null}<Disc disc={signDisc(SIGN_NAMES[n])} size={36} /></Fragment>)}</span>)}</div>,
+})
+const SIX = [0, 1, 2, 3, 4, 5]
+const SIGNS_JOINED: Record<string, Mark> = {
+  sextile: joined('sextile', 'Fire signs make sextiles', SIX.map(i => [i, i + 2]), true),
+  square: joined('square', 'Aries, for instance', [[3, 0, 9], [1, 4], [2, 5]], true),
+  trine: joined('trine', 'The fire signs are', [0, 1, 2, 3].map(i => [i, i + 4, i + 8]), true),
+  opposition: joined('opposition', 'For Aries and Libra', SIX.map(i => [i, i + 6])),
 }
 
-// The opposition's paragraph on opposite signs, with the six pairs above it in the order the text takes them.
-const signDisc = (s: string) => ({ color: GROUP_COLOR[ELEMENT_OF[s]], icon: s.toLowerCase() as IconName })
-const OPPOSITE_SIGNS = {
-  at: 'For Aries and Libra',
-  node: <div className="signpairs" aria-hidden="true">{SIGN_NAMES.slice(0, 6).map((s, i) => <span key={s}><Disc disc={signDisc(s)} size={36} /><i /><Disc disc={signDisc(SIGN_NAMES[i + 6])} size={36} /></span>)}</div>,
+const T_SQUARE: Mark = {
+  at: 'When two planets are opposite each other', split: true,
+  node: <div className="tsq k-hard" aria-hidden="true"><svg width="152" height="84" viewBox="0 0 152 84"><path d="M12 72H140M12 72L76 12L140 72" /><circle cx="12" cy="72" r="10" /><circle cx="140" cy="72" r="10" /><circle cx="76" cy="12" r="10" /></svg>A T-square</div>,
 }
+
+// The five pages in the order lesson 17 lists them.
+const BRANCH = ASPECT_GROUPS.flatMap(g => g.rows).map(r => ({ href: `/astrology-aspects/${r.slug}`, label: ASPECTS[r.slug].name }))
 
 // The same aspect between two people's charts (searched for, and not covered by the texts above it). Page copy, not a reading.
 const BETWEEN: Record<string, { text: string; link: string }> = {
@@ -83,26 +97,18 @@ export const getStaticProps: GetStaticProps<AspectPageProps> = async (context) =
   const info = ASPECTS[slug]
   if (!info) return { notFound: true }
 
-  const idx = ASPECT_ORDER.indexOf(slug as typeof ASPECT_ORDER[number])
-  const prev = idx > 0 ? ASPECT_ORDER[idx - 1] : null
-  const next = idx < ASPECT_ORDER.length - 1 ? ASPECT_ORDER[idx + 1] : null
-
   const byType = (await aspectTexts()).byType
   return {
     props: {
       slug,
       text: byType[slug],
       wheel: await wheelPeople(),
-      prevSlug: prev ?? null,
-      prevName: prev ? ASPECTS[prev].name : null,
-      nextSlug: next ?? null,
-      nextName: next ? ASPECTS[next].name : null,
     },
     revalidate: 604800,
   }
 }
 
-export default function AspectDetailPage({ slug, text, wheel, prevSlug, prevName, nextSlug, nextName }: AspectPageProps) {
+export default function AspectDetailPage({ slug, text, wheel }: AspectPageProps) {
   const facts = ASPECTS[slug]
   if (!facts) return null
   const info = { ...facts, ...text }
@@ -143,18 +149,18 @@ export default function AspectDetailPage({ slug, text, wheel, prevSlug, prevName
       ])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqSchema(aspectFaqs)) }} />
       <main className="rdp"><div className="lrn aspage">
-        <LearnHero crumbs={[{ label: 'Aspects', href: '/astrology-aspects' }, { label: info.name }]} disc={{ color: DISC.RISING, icon: slug as IconName }} kicker="Astrology aspect" title={info.name}>
+        <LearnHero crumbs={[{ label: 'Aspects', href: '/astrology-aspects' }, { label: info.name }]} disc={{ color: DISC.RISING, icon: slug as IconName }} title={info.name}>
           <p>{lineOf(slug)}</p>
         </LearnHero>
 
         <AspectWheel key={slug} start={slug} data={wheel} />
 
-        <Prose title={`What ${an} ${info.name.toLowerCase()} means`} text={info.description} mark={slug === 'opposition' ? OPPOSITE_SIGNS : markOf(slug, EXAMPLES[slug]?.means)} />
-        <RealCharts path={`/astrology-aspects/${slug}`} />
-        <Prose title="In your chart" text={info.inYourChart} mark={markOf(slug, EXAMPLES[slug]?.chart)} />
-        <Prose title="Working with it" text={info.workingWithIt} mark={markOf(slug, EXAMPLES[slug]?.work)} />
+        <Prose title={`What ${an} ${info.name.toLowerCase()} means`} text={info.description} mark={[...(SIGNS_JOINED[slug] ? [SIGNS_JOINED[slug]] : []), ...(slug === 'square' ? [T_SQUARE] : []), ...(marksOf(slug, EXAMPLES[slug]?.means) ?? [])]} />
+        <RealCharts path={`/astrology-aspects/${slug}`} go={false} />
+        <Prose title="In your chart" text={info.inYourChart} mark={marksOf(slug, EXAMPLES[slug]?.chart)} />
+        <Prose title="Working with it" text={info.workingWithIt} mark={marksOf(slug, EXAMPLES[slug]?.work)} />
         {BETWEEN[slug] ? (
-          <Prose title="Between two people" text={BETWEEN[slug].text}>
+          <Prose title="Between two people" text={BETWEEN[slug].text} mark={markOf(slug, { at: 'Between two charts', pair: EXAMPLES[slug].between, label: `Your ${EXAMPLES[slug].between[0]}, their ${EXAMPLES[slug].between[1]}` })}>
             <p className="askline"><Link href={`/calculators/synastry?ref=${slug}-between`}>{BETWEEN[slug].link}</Link></p>
           </Prose>
         ) : null}
@@ -169,14 +175,14 @@ export default function AspectDetailPage({ slug, text, wheel, prevSlug, prevName
           ))}</div>
         </section>
 
+        <LessonBranch lesson="/astrology-aspects" title="The aspects" pages={BRANCH} />
+
         <NextLinks links={[
           { href: '/birth-chart?ref=aspect-page', title: 'Your free birth chart', sub: `See every ${info.name.toLowerCase()} in your own chart.` },
           { href: '/calculators/synastry', title: 'Compare two charts', sub: 'The aspects between one chart and another.' },
           { href: '/astrology-planets', title: 'The planets', sub: 'What each planet brings to an aspect.' },
           { href: '/astrology-interpretations', title: 'Interpretation library', sub: 'Every planet in every sign and house.' },
         ]} />
-
-        <PrevNext prev={prevSlug && prevName ? { href: `/astrology-aspects/${prevSlug}`, label: prevName } : null} next={nextSlug && nextName ? { href: `/astrology-aspects/${nextSlug}`, label: nextName } : null} />
       </div></main>
     </>
   )

@@ -110,7 +110,7 @@ export default function DaySky() {
 
   return (
     <section className="dsky" aria-label="The Big Three through one day">
-      <p className="dslead">Your Sun, Moon, and rising sign. Drag through the day <Link className="tlink" href="/celebrity-birth-charts/frida-kahlo">Frida Kahlo</Link> was born, and watch which ones change.</p>
+      <p className="dslead">Your Sun, Moon, and rising sign. Drag the Sun through the day <Link className="tlink" href="/celebrity-birth-charts/frida-kahlo">Frida Kahlo</Link> was born, and watch which ones change.</p>
       <div className="dspic">
         <svg ref={svg} viewBox="0 0 360 330" role="img" aria-label={`The sky over Coyoacan at ${clockAt(v)}: ${SIGN_NAMES[rising]} rising`} fontFamily="inherit">
           <circle cx={CX} cy={CY} r={DOME} fill="#141938" />
@@ -135,6 +135,7 @@ export default function DaySky() {
           >
             <circle cx={sp[0]} cy={sp[1]} r={34} fill="transparent" />
             <Coin p={sp} fill={DISC.SUN} id="sun" />
+            <circle className="aw-ring" cx={sp[0]} cy={sp[1]} r={25} />
           </g>
         </svg>
       </div>

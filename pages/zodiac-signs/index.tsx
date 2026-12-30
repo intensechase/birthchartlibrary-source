@@ -117,6 +117,7 @@ export default function ZodiacSignsPage() {
           </ol>
         </section>
 
+        <LessonNav />
         <NextLinks links={[
           { href: '/astrology-planets', title: 'The planets', sub: 'What each planet governs in a chart.' },
           { href: '/astrology-houses', title: 'The houses', sub: 'The twelve areas of life a chart covers.' },
@@ -125,7 +126,6 @@ export default function ZodiacSignsPage() {
           { href: '/compatibility', title: 'Sign compatibility', sub: 'How the twelve signs get along.' },
           { href: '/calculators/synastry', title: 'Compare two charts', sub: 'Your signs next to someone else’s.' },
         ]} />
-        <LessonNav />
       </div></main>
     </>
   )

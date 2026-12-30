@@ -86,13 +86,13 @@ export default function MoonSignsHub() {
           <p>A Moon in detriment or fall still has feelings. It just tends to express them in a way that sign isn’t built for, so they take a different road. A Moon in Capricorn tends to show love by turning up, on time, with whatever was needed.</p>
         </section>
 
+        <LessonNav />
         <NextLinks links={[
           { href: '/calculators/sun-moon-rising', title: 'Find your Moon sign', sub: 'Birth date, plus time and place if you have them.' },
           { href: '/blog/the-big-three-astrology-sun-moon-rising', title: 'The Big Three', sub: 'How the Sun, Moon and rising sign work together.' },
           { href: '/astrology-planets/moon', title: 'The Moon as a planet', sub: 'What it rules, and the Moon in each house.' },
           { href: '/rising-signs', title: 'Rising signs', sub: 'The third of the Big Three.' },
         ]} />
-        <LessonNav />
       </div></main>
     </>
   )

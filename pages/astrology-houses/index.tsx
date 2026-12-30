@@ -57,13 +57,13 @@ export default function AstrologyHousesPage() {
           </ol>
         </section>
 
+        <LessonNav />
         <NextLinks links={[
           { href: '/zodiac-signs', title: 'The signs', sub: 'The sign on each house sets its tone.' },
           { href: '/astrology-planets', title: 'The planets', sub: 'What each planet brings to a house.' },
           { href: '/astrology-aspects', title: 'The aspects', sub: 'How planets talk to each other.' },
           { href: '/calculators/synastry', title: 'Compare two charts', sub: 'Whose planets land in whose houses.' },
         ]} />
-        <LessonNav />
       </div></main>
     </>
   )

@@ -98,13 +98,13 @@ export default function InterpretationsPage() {
           </ul>
         </section>
 
+        <LessonNav />
         <NextLinks links={[
           { href: '/astrology-planets', title: 'The planets', sub: 'What each one stands for.' },
           { href: '/zodiac-signs', title: 'The signs', sub: 'All twelve, one page each.' },
           { href: '/astrology-houses', title: 'The houses', sub: 'The twelve areas of life.' },
           { href: '/astrology-aspects', title: 'The aspects', sub: 'How planets talk to each other.' },
         ]} />
-        <LessonNav />
       </div></main>
     </>
   )

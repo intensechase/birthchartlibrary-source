@@ -21,7 +21,7 @@ export default function AstrologyAspectsPage() {
         { name: 'Aspects', url: 'https://birthchartlibrary.com/astrology-aspects' },
       ])) }} />
       <main className="rdp"><div className="lrn aspage">
-        <LearnHero title="The aspects">
+        <LearnHero title="The aspects" crumbs={[{ label: 'Learn', href: '/start#path' }, { label: 'The aspects' }]}>
           <p>An aspect is the angle between two planets. The angle tells you how they get along. Choose one to see it.</p>
         </LearnHero>
 
@@ -30,13 +30,13 @@ export default function AstrologyAspectsPage() {
         <Prose title="How to read them" text={HOW} />
         <Prose title="How close is close enough?" text={ORB_GUIDE} />
 
+        <LessonNav />
         <NextLinks links={[
           { href: '/birth-chart?ref=aspects-index', title: 'Your free birth chart', sub: 'Every aspect in your own chart, explained.' },
           { href: '/calculators/synastry', title: 'Compare two charts', sub: 'The aspects between one chart and another.' },
           { href: '/astrology-planets', title: 'The planets', sub: 'What each planet brings to an aspect.' },
           { href: '/astrology-interpretations', title: 'Interpretation library', sub: 'Every planet in every sign and house.' },
         ]} />
-        <LessonNav />
       </div></main>
     </>
   )

@@ -95,7 +95,7 @@ export default function FourAngles() {
             <g fill="#C3CBFF" fontSize={14}><text x={12} y={CY + 57}>East</text><text x={348} y={CY + 57} textAnchor="end">West</text></g>
           </g>
         </svg>
-        <p className="ascap" aria-live="polite"><b>{a.at}</b></p>
+        <p className="sr-only" aria-live="polite">{a.at}</p>
       </div>
       <div className="aslist falist">
         <section>

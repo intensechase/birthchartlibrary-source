@@ -5,6 +5,7 @@ import { GetStaticPaths, GetStaticProps } from 'next'
 import { query, queryOne } from '@/lib/db'
 import { getListableCelebrities } from '@/lib/celebrities'
 import { autoLinkContent, newAutoLinkState } from '@/lib/blog/auto-link'
+import { lessonAt } from '@/lib/learn-path'
 import { decorate } from '@/lib/blog/lesson-decor'
 import { articleSchema, jsonLd } from '@/lib/schema'
 import BlogCTA from '@/components/BlogCTA'
@@ -95,9 +96,9 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
       }),
       query<RelatedPost>(
         `SELECT title, slug, category, read_time FROM blog_articles
-         WHERE published = true AND publish_date <= $1 AND slug != $2 AND category = $3 AND ${BLOG_NOT_MOVED_SQL}
+         WHERE published = true AND publish_date <= $1 AND slug != $2 AND category = $3 AND slug != ALL($4::text[]) AND ${BLOG_NOT_MOVED_SQL}
          ORDER BY publish_date DESC LIMIT 3`,
-        [today, slug, article.category]
+        [today, slug, article.category, lessonAt(`/blog/${slug}`) ? ['birth-chart-for-beginners'] : []]   // a lesson never points back to a second first lesson
       ),
     ])
 
@@ -150,7 +151,7 @@ export default function ArticlePage({ title, content, category, readTime, publis
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(articleSchema({ title, description, publishDate, modifiedDate: showUpdated ? updatedDate! : undefined, slug, category })) }} />
       <main className="rdp"><div className={Picture ? 'lrn aspage' : 'lrn'}>
         <LearnHero crumbs={[{ label: 'Articles', href: '/blog' }, { label: category }]} title={title}>
-          <p className="meta">{dateStr}{showUpdated ? `, updated ${longDate(updatedDate!)}` : ''}, {readTime}</p>
+          <p className="meta">{dateStr}{', '}<span className="nb">{showUpdated ? `updated ${longDate(updatedDate!)}, ` : ''}{readTime}</span></p>
         </LearnHero>
         {Picture ? <Picture /> : null}
         {isHtml ? (

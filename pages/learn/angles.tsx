@@ -33,11 +33,11 @@ export default function AnglesLesson() {
         <p>Stand outside at the moment of a birth. The horizon is the line where the sky meets the ground. The meridian is the line that runs from due north, straight over your head, to due south. Each line crosses the band of the zodiac in two places, so a chart has four angles:</p>
         <ul className="falines">
           <li><AnglePill id="AC" /><strong>The Ascendant</strong> (AC): the degree of the zodiac rising on the eastern horizon. This is the <Link href="/rising-signs">rising sign</Link>.</li>
-          <li><AnglePill id="DC" /><strong>The Descendant</strong> (DC): the degree setting on the western horizon, always exactly opposite the Ascendant.</li>
           <li><AnglePill id="MC" /><strong>The Midheaven</strong> (MC, from the Latin <em>medium coeli</em>, middle of the sky): the degree of the zodiac crossing the meridian above the horizon. From northern latitudes that is due south, which is not the same as straight overhead.</li>
+          <li><AnglePill id="DC" /><strong>The Descendant</strong> (DC): the degree setting on the western horizon, always exactly opposite the Ascendant.</li>
           <li><AnglePill id="IC" /><strong>The IC</strong> (<em>imum coeli</em>, bottom of the sky): the degree crossing the meridian below the horizon, always exactly opposite the Midheaven.</li>
         </ul>
-        <p>In the house system this site uses, Placidus, the four angles are the starting lines of the 1st, 7th, 10th and 4th houses. That is why astrologers call those four the angular houses.</p>
+        <p>In the house system this site uses, Placidus, the four angles are the starting lines of the 1st, 10th, 7th and 4th houses. That is why astrologers call those four the angular houses.</p>
 
         <h2>Why they need a birth time</h2>
         <figure className="fatwo">
@@ -52,14 +52,14 @@ export default function AnglesLesson() {
         <p>The meanings come from the houses each angle begins. In the tradition William Lilly wrote down in <em>Christian Astrology</em> (1647):</p>
         <ul className="falines">
           <li><AnglePill id="AC" /><strong>Ascendant, 1st house:</strong> the body, the manner, the first impression. Its ruling planet is called the chart ruler.</li>
-          <li><AnglePill id="IC" /><strong>IC, 4th house:</strong> home, land, family roots, and what Lilly called the end of any matter. Lilly gave the 4th house to the father.</li>
-          <li><AnglePill id="DC" /><strong>Descendant, 7th house:</strong> marriage and partners, and also open enemies: anyone you deal with face to face.</li>
           <li><AnglePill id="MC" /><strong>Midheaven, 10th house:</strong> career, rank, reputation, the public life. Lilly gave the 10th to the mother. Many modern astrologers leave the parents to the chart as a whole.</li>
+          <li><AnglePill id="DC" /><strong>Descendant, 7th house:</strong> marriage and partners, and also open enemies: anyone you deal with face to face.</li>
+          <li><AnglePill id="IC" /><strong>IC, 4th house:</strong> home, land, family roots, and what Lilly called the end of any matter. Lilly gave the 4th house to the father.</li>
         </ul>
         <p>A quick way to hold them: the horizon is about you and other people (AC and DC). The meridian is about private life and public life (IC and MC).</p>
 
         <h2>Planets on the angles</h2>
-        <p>A planet within a few degrees of an angle is called angular, and most astrologers read it as one of the loudest voices in the chart, whatever sign it is in. The planets hub has an example: <Link href="/astrology-planets">Robin Williams’s Mercury</Link>, the planet of talk, sits at the top of his chart.</p>
+        <p>A planet within a few degrees of an angle is called angular, and most astrologers read it as one of the loudest voices in the chart, whatever sign it is in. One example is <Link href="/celebrity-birth-charts/robin-williams">Robin Williams</Link>: his Mercury, the planet of talk, sits at the top of his chart.</p>
         <p>To find yours, <Link href="/birth-chart">make your chart</Link> with a birth time and look at the AC, MC, DC and IC lines on the wheel, then check which planets sit close to them.</p>
       </LessonPage>
     </>
