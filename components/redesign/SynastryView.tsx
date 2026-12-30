@@ -9,6 +9,7 @@ import { Face, SignChip } from '@/components/redesign/HomePage'
 import { LearnHero, Facts, Fold } from '@/components/redesign/Learn'
 import { AdbCredit } from '@/components/AdbCredit'
 import { shortNames } from '@/lib/short-name'
+import { YOU, contactPeople, fillNames } from '@/lib/names-in-text'
 
 // Two charts compared (stage 'compare'): the celebrity compare pages and the
 // synastry calculator result. Who the two are, the match word with Ease and
@@ -16,7 +17,7 @@ import { shortNames } from '@/lib/short-name'
 // each showing its first line until opened (design B, owner 12/13:
 // docs/site/2026-12-13-comparison-page-b-plan.md).
 // The reader's own chart on the calculator result; the text then says "you" and "your".
-export const YOU = 'You'
+export { YOU }
 const withYou = (a: string, b: string) => a === YOU || b === YOU
 
 export interface SynSide {
@@ -91,7 +92,7 @@ function groupCounts(h: number, s: number, m: number): string {
 
 // One contact: its first line shows while closed; the rest and how exact it is inside.
 function AspectRow({ x, a, b }: { x: SynastryAspect; a: string; b: string }) {
-  const [hook, ...rest] = x.interpretation.split('\n\n')
+  const [hook, ...rest] = fillNames(x.interpretation, contactPeople(x, a, b)).split('\n\n')
   return (
     <Fold disc={{ color: x.mixed ? '#FBBF24' : x.isHarmonic ? '#34D399' : '#FB7185', icon: x.aspectType }}
       title={`${poss(a, true, '’')} ${POINT_NAME[x.planet1] ?? x.planet1} ${x.aspectType} ${poss(b, false, '’')} ${POINT_NAME[x.planet2] ?? x.planet2}`}
@@ -143,7 +144,7 @@ export function SynOverlays({ overlays, a, b }: { overlays: HouseOverlay[]; a: s
           return (
             <Fold key={i} disc={{ color: DISC[o.planet], icon: BODY_ICON[o.planet] }}
               title={`${poss(who, true, '’')} ${POINT_NAME[o.planet] ?? o.planet} in ${poss(whose, false, '’')} ${ORD[o.house]} house`}>
-              <AspectText text={o.text} />
+              <AspectText text={fillNames(o.text, { [o.planet]: who, OTHER: whose })} />
             </Fold>
           )
         })}

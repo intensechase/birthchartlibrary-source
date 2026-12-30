@@ -30,7 +30,8 @@ const SAID: Record<string, string> = {
 }
 
 // A saved chart's default label ("My Chart") stays whole: its first word alone read "My’s Venus" (owner 12/13).
-const firstWord = (name: string) => (/^my\s/i.test(name) ? name : name.split(' ')[0])
+// So do the calculator's stand-ins for a blank name: "First’s Venus" read oddly too (12/30).
+const firstWord = (name: string) => (/^my\s|^(first|second) person$/i.test(name) ? name : name.split(' ')[0])
 
 // A saved chart (a friend, or "this person" on a shared link): the first name, and the placeholder stays whole.
 export const PLACEHOLDER_NAME = 'this person'
