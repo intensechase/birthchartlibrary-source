@@ -1258,41 +1258,50 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synpair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 8px; margin-top: 20px; }
 .rdp .synp { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 12px; border-radius: 20px; background: var(--panel); border: 1px solid var(--rule); text-align: center; min-width: 0; }
 .rdp .synp b { font-size: 17px; font-weight: 650; color: var(--fg); line-height: 1.25; }
-.rdp .synp small { font-size: 13px; color: var(--sub); }
 .rdp .synp .signs { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; }
-.rdp .synp .more { min-height: 36px; font-size: 14px; }
+.rdp .synp .more { font-size: 14px; }
 .rdp .synp .adbc { margin: 0; }
 .rdp .synpair .amp { align-self: center; font-size: 22px; color: var(--sub); }
-/* Both cards share one set of rows (photo, name, birthplace, Big Three, Full chart, ADB), so a birthplace or name
-   that wraps in one card pushes the same row in the other and the Big Three line up side by side (owner 12/13). */
+/* Both cards share one set of rows (photo, name, Big Three, links), so a name that wraps in one card pushes the same
+   row in the other and the Big Three line up side by side (owner 12/13). */
 @supports (grid-template-rows: subgrid) {
-  .rdp .synpair { grid-template-rows: repeat(6, auto); row-gap: 6px; column-gap: 8px; }
-  .rdp .synp { display: grid; grid-row: 1 / span 6; grid-template-rows: subgrid; justify-items: center; align-content: start; gap: inherit; }
-  .rdp .synp > :first-child { grid-row: 1; }
-  .rdp .synp > b { grid-row: 2; align-self: end; }
-  .rdp .synp > small { grid-row: 3; align-self: start; }
-  .rdp .synp > .signs { grid-row: 4; align-self: start; }
-  .rdp .synp > .more { grid-row: 5; }
-  .rdp .synp > .adbc { grid-row: 6; }
-  .rdp .synpair .amp { grid-column: 2; grid-row: 1 / span 6; }
+  .rdp .synpair { grid-template-rows: repeat(4, auto); row-gap: 6px; column-gap: 8px; }
+  .rdp .synp { display: grid; grid-row: 1 / span 4; grid-template-rows: subgrid; justify-items: center; align-content: start; gap: inherit; }
+  .rdp .synp > .face, .rdp .synp > .disc { grid-row: 1; } .rdp .synp > b { grid-row: 2; align-self: center; } .rdp .synp > .signs { grid-row: 3; align-self: start; } .rdp .synp > .foot { grid-row: 4; }
+  .rdp .synpair .amp { grid-column: 2; grid-row: 1 / span 4; }
 }
-.rdp .synhead { display: flex; align-items: center; gap: 16px; }
-.rdp .synhead h2 { margin-bottom: 10px; }
-.rdp .synhead .lede { margin: 0; }
+.rdp .synp .foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; } .rdp .synp .foot a { display: inline-flex; align-items: center; min-height: 36px; }
 .rdp .mbig { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rdp .mbig b { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 8px 22px; border-radius: 28px; font-size: 22px; line-height: 1.15; text-align: center; white-space: nowrap; font-weight: 700; color: var(--dark); background: var(--c); }
 .rdp .mbig small { font-size: 12px; color: var(--sub); }
-.rdp .synscore .nb { white-space: nowrap; }
 .rdp .mbig b.rng { max-width: 200px; font-size: 18px; white-space: normal; }
 .rdp .cpl .mt b.rng { font-size: 12px; }
 .rdp .mbig.t-S, .rdp .mt.t-S { --c: #34D399; } .rdp .mbig.t-A, .rdp .mt.t-A { --c: #6EE7B7; } .rdp .mbig.t-B, .rdp .mt.t-B { --c: #38BDF8; } .rdp .mbig.t-C, .rdp .mt.t-C { --c: #FBBF24; } .rdp .mbig.t-D, .rdp .mt.t-D { --c: #FB7185; }
-.rdp .synscore .lfacts .tile span { font-size: 26px; }
-.rdp .synscore .of { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
 .rdp .synasp .fold .disc { color: var(--dark); }
-/* Design B (12/13): contacts grouped, a colored dot before each group heading matches the row discs. */
-.rdp .syngrp { display: flex; align-items: center; gap: 8px; margin: 22px 0 8px; }
-.rdp .syngrp::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
-.rdp .syngrp.helps { --c: #34D399; } .rdp .syngrp.strains { --c: #FB7185; } .rdp .syngrp.mixed { --c: #FBBF24; }
+/* Comparison page (12/30): blue easy, dashed red hard, dotted either way, as in the lessons. Each person has a color (--p). */
+.rdp .synsec { margin-top: 44px; padding-top: 0; } .rdp #match.synsec { margin-top: 26px; }
+.rdp .synasp .fold .fdiscs .disc + .disc { margin-left: -3px; }
+.rdp .synasp .fold .fdiscs .disc:first-child { outline: 0; box-shadow: none; } .rdp .synasp .fold .ft small { text-wrap: balance; }
+.rdp .synp { border-top: 4px solid var(--p); padding-top: 14px; } .rdp .synp > .disc { color: var(--dark); } .rdp .synpair .synp > .disc.coin, .rdp .synp .face { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--p); margin-bottom: 4px; }
+.rdp .synver { padding: 18px 16px 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--rule); }
+.rdp .synver.t-S { --c: #34D399; } .rdp .synver.t-A { --c: #6EE7B7; } .rdp .synver.t-B { --c: #38BDF8; } .rdp .synver.t-C { --c: #FBBF24; } .rdp .synver.t-D { --c: #FB7185; }
+.rdp .synver .mbig { align-items: flex-start; } .rdp .synver .mbig b { min-height: 48px; } .rdp .synver .mbig b.rng { max-width: none; font-size: 20px; }
+.rdp .synver p { margin: 12px 0 0; max-width: 36em; font-size: 17px; line-height: 1.5; color: var(--ink); }
+.rdp .synsteps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 4px; margin-top: 16px; } .rdp .synsteps i { height: 10px; border-radius: 5px; background: var(--rule); } .rdp .synsteps i.on { background: var(--c); }
+.rdp .synsteps small { grid-column: span 2; font-size: 14px; color: var(--sub); } .rdp .synsteps small:last-child { grid-column: 4 / 6; text-align: right; }
+.rdp .synver .spark { max-width: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--sub); } .rdp .synver .spark b { margin-right: 4px; color: var(--fg); }
+.rdp .syngrp { display: flex; align-items: center; gap: 10px; margin: 24px 0 8px; }
+.rdp .syngrp.easy, .rdp .synthread.easy { --k: #5b8def; --dash: linear-gradient(var(--k) 0 0); }
+.rdp .syngrp.hard, .rdp .synthread.hard { --k: #e2685d; --dash: repeating-linear-gradient(90deg, var(--k) 0 10px, transparent 10px 16px); }
+.rdp .syngrp.either, .rdp .synthread.either { --k: #C3CBFF; --dash: radial-gradient(circle at 3px 50%, var(--k) 2.6px, transparent 3px) 0 0 / 10px 100%; }
+.rdp .syngrp::before { content: ''; flex: none; width: 30px; height: 6px; border-radius: 3px; background: var(--dash); }
+.rdp .synthread { --far: 0; position: relative; display: grid; grid-template-columns: 112px 112px; justify-content: center; column-gap: calc((100% - 224px) * var(--far)); max-width: 440px; margin: 4px auto 16px; padding: 14px 0 12px; }
+.rdp .synthread.sextile { --far: .25; } .rdp .synthread.square { --far: .5; } .rdp .synthread.trine { --far: .75; } .rdp .synthread.opposition { --far: 1; }
+.rdp .synthread > i { position: absolute; top: 43px; left: 50%; width: calc(112px + (100% - 224px) * var(--far)); height: 6px; margin-left: calc((112px + (100% - 224px) * var(--far)) / -2); background: var(--dash); }
+.rdp .synthread .end { position: relative; display: grid; justify-items: center; text-align: center; min-width: 0; } .rdp .synthread small { margin-top: 8px; font-size: 14px; line-height: 1.25; color: var(--sub); } .rdp .synthread b { font-size: 18px; line-height: 1.3; color: var(--p); }
+.rdp .synmore { margin-top: 10px; } .rdp .synmore .synasp .fold { background: var(--panel2); } .rdp .synmore .synasp .fdiscs .disc + .disc { box-shadow: 0 0 0 3px var(--panel2); }
+@media (prefers-reduced-motion: no-preference) { .rdp .fold[open] > .fb > .synthread > i { animation: synline .65s cubic-bezier(.2, .7, .3, 1) both; } }
+@keyframes synline { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 .rdp #aspects .none { color: var(--sub); margin: 0; }
 .rdp #aspects .lede.sm { font-size: 15px; margin: 0 0 8px; }
 .rdp .synasp .fold .orb { color: var(--sub); font-size: 14px; }

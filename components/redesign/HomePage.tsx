@@ -14,7 +14,7 @@ import { AdbCredit } from '@/components/AdbCredit'
 const ROLE_DISC: Record<string, [string, string]> = { Sun: [DISC.SUN, 'sun'], Moon: [DISC.MOON, 'moon'], Rising: [DISC.RISING, 'ascendant'] }
 const ord = (n: number) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th')
 const initials = (n: string) => n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).slice(0, 2).join('')
-const ELC: Record<string, string> = { Fire: '#FF8A65', Earth: '#8FCB8F', Air: '#F2D16B', Water: '#5FA8F0' }
+export const ELC: Record<string, string> = { Fire: '#FF8A65', Earth: '#8FCB8F', Air: '#F2D16B', Water: '#5FA8F0' }
 
 // A face: the photo when it loads, initials on the sign's element colour otherwise.
 export function Face({ name, slug, sign, size }: { name: string; slug?: string; sign?: string; size: number }) {

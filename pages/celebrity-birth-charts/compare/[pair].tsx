@@ -102,13 +102,11 @@ export default function CelebCompare({ personA, personB, aspects, overlays, scor
           overlays={missingChart ? [] : overlays ?? []}
           total={aspects.length}
           crumbs={[{ label: 'Famous couples', href: '/love/celebrity-couples' }, { label: 'Chart comparison' }]}
-          kicker="Chart comparison"
           lead={missingChart ? <p>There is no full birth chart for {missingChart} yet, so the two charts cannot be compared. Check back soon.</p> : undefined}
-        >
-          {loveSlug && loveTitle && !missingChart ? (
-            <NextLinks id="story" title="The full story" links={[{ href: `/love/${loveSlug}`, title: `${loveTitle}: their charts in depth`, sub: 'History, context and what their charts say about them' }]} />
-          ) : null}
-        </SynastryView>
+        />
+        {loveSlug && loveTitle && !missingChart ? (
+          <NextLinks id="story" title="The full story" links={[{ href: `/love/${loveSlug}`, title: `${loveTitle}: their charts in depth`, sub: 'History, context and what their charts say about them' }]} />
+        ) : null}
         {more.length ? (
           <section className="lsec" id="more">
             <div className="bandhead"><h2>More famous couples</h2><Link className="more" href="/love/celebrity-couples">All famous couples</Link></div>
