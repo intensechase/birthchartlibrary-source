@@ -27,6 +27,8 @@ const PICTURES: Record<string, ComponentType> = {
   'mercury-retrograde-meaning': dynamic(() => import('@/components/redesign/RetroSky')),
   'retrograde-planet-in-birth-chart': dynamic(() => import('@/components/redesign/PassingSky')),
   'outer-planets-uranus-neptune-pluto': dynamic(() => import('@/components/redesign/OuterSigns')),
+  'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
+  'planetary-dignity-rulership-exaltation': dynamic(() => import('@/components/redesign/DignityRing')),
   'intercepted-signs-in-birth-chart': dynamic(() => import('@/components/redesign/SkippedSigns')),
   'what-to-do-without-birth-time': dynamic(() => import('@/components/redesign/NoTime')),
   'fire-signs-aries-leo-sagittarius': madeOf(0, 'fire'),

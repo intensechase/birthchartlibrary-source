@@ -3,9 +3,12 @@ import Link from 'next/link'
 import { breadcrumbSchema, jsonLd } from '@/lib/schema'
 import { SIGN_LIST } from '@/lib/constants'
 import { SIGNS } from '@/lib/interpretations'
+import type { CSSProperties } from 'react'
 import { Disc } from '@/components/redesign/Disc'
+import { ogTopic } from '@/lib/share/og-url'
 import { LearnHero, NextLinks, LessonNav } from '@/components/redesign/Learn'
-import { GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
+import MoonMonth, { MoonDayBar } from '@/components/redesign/MoonMonth'
+import { DISC, ELEMENT_OF, GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
 
 // The Moon sign hub (learning path, owner OK 2026-12-06). The twelve Moon
 // sign pages already exist as /interpretations/moon-in-<sign> (the old
@@ -27,6 +30,9 @@ const LINES: Record<string, { tag?: string; line: string }> = {
   Pisces: { line: 'Soaks up the mood of the room. Needs time alone, or with music, to wring it back out.' },
 }
 
+// Lilly's four conditions, in the order the paragraph names them.
+const STRONG = [['Cancer', 'At home'], ['Taurus', 'Exalted'], ['Capricorn', 'Detriment'], ['Scorpio', 'Fall']]
+
 const TITLE = 'Moon Signs: What Your Moon Sign Means, Sign by Sign'
 const DESC = 'Your Moon sign is the sign the Moon was in when you were born: your needs, moods and habits. How to find it from your birth date, and all twelve Moon signs.'
 
@@ -38,26 +44,35 @@ export default function MoonSignsHub() {
         <meta name="description" content={DESC} />
         <meta property="og:title" content={TITLE} />
         <meta property="og:description" content={DESC} />
+        <meta property="og:image" key="og:image" content={ogTopic('moon')} />
         <link rel="canonical" key="canonical" href="https://birthchartlibrary.com/moon-signs" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(breadcrumbSchema([
           { name: 'Home', url: 'https://birthchartlibrary.com' },
           { name: 'Moon Signs', url: 'https://birthchartlibrary.com/moon-signs' },
         ])) }} />
       </Head>
-      <main className="rdp"><div className="lrn">
-        <LearnHero kicker="Learn" title="Moon signs" crumbs={[{ label: 'Signs', href: '/zodiac-signs' }, { label: 'Moon signs' }]}>
+      <main className="rdp"><div className="lrn aspage">
+        <LearnHero title="Moon signs" crumbs={[{ label: 'Signs', href: '/zodiac-signs' }, { label: 'Moon signs' }]}>
           <p>The sign the Moon was in when you were born. The second of the Big Three: what you need, how you react, and what you do when nobody is watching.</p>
         </LearnHero>
+
+        <MoonMonth lines={SIGN_LIST.map(s => LINES[s].line)} />
 
         <section className="lsec">
           <h2>What the Moon sign is</h2>
           <p>The Moon moves faster than anything else in the chart, about 13 degrees a day. It crosses a sign in two to two and a half days and goes all the way around the zodiac in about 27 days. That speed is why two people born a week apart usually share a Sun sign and never share a Moon sign.</p>
+          <div className="dstiles mmtwo">
+            {([['sun', 'Sun', 'who you\u2019re aiming to be'], ['moon', 'Moon', 'what you need']] as const).map(([icon, name, means]) => (
+              <div key={name} className="dstile" style={{ '--k': DISC[name.toUpperCase()] } as CSSProperties}><Disc disc={{ color: DISC[name.toUpperCase()], icon }} size={36} iconSize={22} /><b>{name}</b><small>{means}</small></div>
+            ))}
+          </div>
           <p>Astrologers read the Sun as what you aim at and the Moon as what you need to get there in one piece: moods, comfort, habits, the reactions that come before any thinking. Old astrology gave the Moon women, travelers and the common people, and counted her the nearest planet to the Earth.</p>
         </section>
 
         <section className="lsec">
           <h2>Finding yours</h2>
           <p>Your birth date is usually enough. The Moon stays in one sign for about two days, so on most days it is in the same sign from midnight to midnight. If it changed sign on the day you were born, the birth time decides which one you have. Our chart pages only show a Moon sign without a birth time when the Moon held one sign all day.</p>
+          <MoonDayBar />
           <p><Link href="/calculators/sun-moon-rising">Find your Sun, Moon and rising sign</Link>, free and with no account.</p>
         </section>
 
@@ -82,6 +97,9 @@ export default function MoonSignsHub() {
 
         <section className="lsec">
           <h2>Where the Moon is strongest</h2>
+          <div className="dstiles mmfour">
+            {STRONG.map(([s, how]) => <div key={s} className="dstile" style={{ '--k': GROUP_COLOR[ELEMENT_OF[s]] } as CSSProperties}><Disc disc={{ color: GROUP_COLOR[ELEMENT_OF[s]], icon: signIcon(s) }} size={36} iconSize={22} /><small className="role">{how}</small><b>{s}</b></div>)}
+          </div>
           <p>Traditional astrology ranks how easily a planet does its job in each sign. For the Moon, the table runs like this: at home in <Link href="/interpretations/moon-in-cancer">Cancer</Link>, exalted in <Link href="/interpretations/moon-in-taurus">Taurus</Link>, in detriment in <Link href="/interpretations/moon-in-capricorn">Capricorn</Link> and in fall in <Link href="/interpretations/moon-in-scorpio">Scorpio</Link>. The <Link href="/blog/planetary-dignity-rulership-exaltation">dignity lesson</Link> explains the scheme.</p>
           <p>A Moon in detriment or fall still has feelings. It just tends to express them in a way that sign isn’t built for, so they take a different road. A Moon in Capricorn tends to show love by turning up, on time, with whatever was needed.</p>
         </section>

@@ -1968,3 +1968,39 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .rcin .rcpic { position: sticky; top: 84px; } .rdp .rcpic > svg { max-width: 340px; }
   .rdp .rcalone { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: center; } .rdp .rcalone figcaption { margin: 0; }
 }
+/* Lesson 11: the Moon through one month, and the day Frida was born (components/redesign/MoonMonth.tsx). */
+.rdp .mmsky .dsclock { margin-top: 0; } .rdp .mmsky .dsclock small { font-size: 15px; color: var(--sub); }
+.rdp .mmpair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; } .rdp .mmpair p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 14px; background: var(--panel); }
+.rdp .mmpair span:last-child { font-size: 14px; line-height: 1.2; color: var(--sub); } .rdp .mmpair b { display: block; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 18px; line-height: 1.2; letter-spacing: -0.02em; color: var(--k); }
+.rdp .mmsky .dspic > svg { cursor: pointer; } .rdp .mmsky .srcap { min-height: 148px; }
+.rdp .mmday { max-width: 520px; margin: 16px 0 18px; } .rdp .mmday figcaption { margin-bottom: 10px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+.rdp .mmdbar { position: relative; display: flex; gap: 2px; height: 56px; } .rdp .mmdbar > span { display: flex; align-items: center; justify-content: center; gap: 4px; background: var(--k); color: #12162E; font-size: 16px; font-weight: 600; } .rdp .mmdbar > span:first-child { border-radius: 14px 0 0 14px; } .rdp .mmdbar > span:nth-child(2) { border-radius: 0 14px 14px 0; }
+.rdp .mmdbar i { position: absolute; top: -5px; bottom: -8px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--fg); box-shadow: 0 0 0 2px var(--sky); }
+.rdp .mmdkey { display: flex; gap: 14px; margin-top: 12px; font-size: 14px; line-height: 1.35; color: var(--sub); } .rdp .mmdkey span:first-child { flex: none; text-align: right; } .rdp .mmdkey b { display: block; font-size: 16px; color: var(--fg); }
+.rdp .mmtwo { grid-template-columns: 1fr 1fr; max-width: 440px; margin: 14px 0; } .rdp .mmtwo .disc { margin-bottom: 6px; }
+.rdp .mmfour { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 14px 0; } .rdp .mmfour .disc { margin-bottom: 8px; } @media (max-width: 599px) { .rdp .mmfour { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .rdp .mmsky .srcap { min-height: 118px; } }
+/* Lesson 30: your birthday in two zodiacs (components/redesign/TwoZodiacs.tsx); the control is lesson 25's. */
+.rdp .tzsky .orctl { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; } .rdp .tzsky .orctl > button { height: 44px; border-radius: 22px; background: var(--panel); color: var(--fg); font-size: 22px; line-height: 1; }
+.rdp .tzsky .dsclock { margin-top: 0; } .rdp .tzsky .dsclock small { font-size: 15px; color: var(--sub); } .rdp .tzsky .dsbar .seg { opacity: 1; } .rdp .tzsky .tzkey { margin: -2px 0 10px; font-size: 14px; line-height: 1.35; text-align: center; color: var(--sub); }
+.rdp .tzsky .dspic > svg { cursor: pointer; } .rdp .tzsky .srkey { min-height: 0; } .rdp .tzsky .srcap { min-height: 157px; } @media (max-width: 380px) { .rdp .tzsky .srcap { min-height: 183px; } } .rdp .tzsky .srcap > b { color: var(--fg); } .rdp .tzsky .srcap p + p { margin-top: 8px; font-size: 15px; color: var(--sub); }
+.rdp .tzfrida .dstile b { font-size: 17px; } .rdp .tzfrida .dstile small:not(.role) { margin: 2px 0; }
+@media (min-width: 900px) { .rdp .tzsky .srcap { min-height: 142px; } }
+/* Lesson 23: the signs that suit each planet (components/redesign/DignityRing.tsx), and its table (lib/blog/lesson-decor.ts). */
+.rdp .dgsky .dgchips { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .rdp .dgsky .dgchips button { padding-left: 0; padding-right: 0; } @media (max-width: 380px) { .rdp .dgsky .dgchips button { letter-spacing: -0.04em; } }
+.rdp .dgsky .dspic > svg { cursor: pointer; } .rdp .dgfour { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rdp .dgfour button { display: flex; align-items: center; gap: 10px; min-height: 100px; padding: 8px 10px; border-radius: 14px; background: var(--panel); text-align: left; transition: background .2s, box-shadow .2s; } .rdp .dgfour button[aria-pressed=true] { background: var(--panel2); box-shadow: inset 0 0 0 2px var(--k); }
+.rdp .dgfour svg { flex: none; } .rdp .dgfour small { display: block; font-size: 14px; line-height: 1.35; color: var(--sub); } .rdp .dgfour b { display: block; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 16px; line-height: 1.25; letter-spacing: -0.02em; color: var(--fg); }
+.rdp .dgsky .srcap { min-height: 147px; margin-top: 8px; } .rdp .dgsky .srcap > b { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 20px; line-height: 1.25; letter-spacing: -0.02em; color: var(--fg); }
+@media (min-width: 900px) { .rdp .dgsky .dsside { grid-column: 2; grid-row: 4; } .rdp .dgfour button { min-height: 84px; } .rdp .dgsky .srcap { min-height: 132px; } }
+.rdp .art .dgtable { max-width: 648px; margin: 16px 0 18px; } .rdp .art .dgtable table { width: 100%; margin: 0; table-layout: fixed; border-collapse: separate; border-spacing: 0 6px; }
+.rdp .art .dgtable th, .rdp .art .dgtable td { padding: 6px 1px; border: 0; text-align: center; vertical-align: middle; font-size: 13px; line-height: 1.35; } .rdp .art .dgtable thead th { padding: 0; background: none; color: var(--sub); font-weight: 600; }
+.rdp .art .dgtable thead th:first-child { width: 40px; } .rdp .art .dgtable tbody th, .rdp .art .dgtable tbody td { height: 52px; background: var(--panel); color: var(--fg); } .rdp .art .dgtable tbody th { border-radius: 12px 0 0 12px; } .rdp .art .dgtable tbody td:last-child { border-radius: 0 12px 12px 0; } .rdp .art .dgtable tbody td:nth-child(n+4) { color: var(--sub); }
+.rdp .art .dgtable td span { display: block; } .rdp .art .dgtable mark { display: inline-block; padding: 2px 6px; border-radius: 8px; background: var(--k); color: #12162E; font-weight: 700; } .rdp .art .dgtable .hcoin { width: 28px; height: 28px; margin: 0; } .rdp .art .dgtable .hcoin svg { width: 17px; height: 17px; }
+.rdp .dgtable figcaption { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+@media (max-width: 599px) { .rdp .dgtable .dgname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (min-width: 600px) { .rdp .art .dgtable thead th:first-child { width: 128px; } .rdp .art .dgtable tbody th { padding-left: 12px; text-align: left; } .rdp .dgtable .dgname { margin-left: 10px; font-weight: 600; } .rdp .art .dgtable th, .rdp .art .dgtable td { font-size: 15px; } }
+.rdp .aspage .art .dgtable ~ .skmine + p { margin-top: 24px; }
+.rdp .art p.layer .dgmark { box-sizing: border-box; background: var(--k); color: #12162E; } .rdp .art p.layer .dgmark.honor { border: 2px solid var(--sky); box-shadow: 0 0 0 2px var(--k); } .rdp .art p.layer .dgmark.far, .rdp .art p.layer .dgmark.low { background: none; color: var(--k); border: 2px solid var(--k); } .rdp .art p.layer .dgmark.low { border-style: dashed; }
+.rdp .art ul.dgex { display: grid; gap: 6px; max-width: 480px; margin: 16px 0 18px; padding: 0; list-style: none; } .rdp .aspage .art .dgex li { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 6px 12px 6px 8px; border-radius: 12px; background: var(--panel); font-size: 15px; line-height: 1.3; }
+.rdp .art .dgex .hcoin { flex: none; width: 28px; height: 28px; margin: 0; } .rdp .art .dgex .hcoin svg { width: 17px; height: 17px; } .rdp .dgex li > span:last-child { margin-left: auto; text-align: right; color: var(--sub); }

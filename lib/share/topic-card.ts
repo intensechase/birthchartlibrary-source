@@ -49,6 +49,8 @@ export function topicCard(key: string, n?: string | null): TopicCard | null {
       const s = signName(rest); if (!s) return null
       return { label: 'Rising Sign', title: `${s} Rising`, subtitle: 'The first impression', discs: [planetDisc('RISING'), signDisc(s)] }
     }
+    case 'moon':
+      return { label: 'Birth Chart Library', title: 'Moon Signs', subtitle: 'What you need, sign by sign', discs: [], ring: true }
     case 'planet': {
       const k = planetKey(rest); if (!k) return null
       return { label: 'Astrology Planet', title: PLANETS[k].name, subtitle: 'Planet in Astrology', discs: [planetDisc(k)] }

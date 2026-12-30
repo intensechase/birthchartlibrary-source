@@ -5,6 +5,7 @@ import { foldedPath } from '@/lib/mercury-sky'
 import { lanes } from '@/lib/passing-sky'
 import { plutoPair } from '@/lib/outer-signs'
 import { northPair } from '@/lib/intercepted'
+import { fridaBoth, gapPair } from '@/lib/two-zodiacs'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
 // from the database and are never changed here. If a heading is reworded there, its disc is simply left off.
@@ -301,7 +302,69 @@ const intercepted = all(
   h => h.replace('as in finding your dominant planet', 'as in <a href="/blog/finding-your-dominant-planet">finding your dominant planet</a>'),
 )
 
+// Lesson 23, "Rulers and dignity": the seven typed lines become a table, read from the lines themselves, so if they're reworded the
+// plain lines come back. Frida Kahlo's three are marked in it. Headings (approved 12/29) are saved in the article when it ships.
+const DIGNITY_HEADINGS = [
+  heading('Here is the table\\.', 'Where each planet is strong or weak'),
+  heading('Where do Uranus, Neptune', 'The three newer planets'),
+  heading('A planet in domicile is read', 'What the four conditions mean'),
+  heading('To check your own chart', 'Try it on your chart'),
+]
+const FRIDA_IN: Record<string, string> = { Moon: 'Taurus', Mars: 'Capricorn', Jupiter: 'Cancer' }
+const LINE = /^(\w+): domicile (.+?)\. Exalted in (.+?)\. Detriment in (.+?)\. Fall in (.+?)\.$/
+function dignityTable(html: string): string {
+  const found = [...html.matchAll(/<p>([\s\S]*?)<\/p>/g)].map(m => ({ all: m[0], cells: LINE.exec(plain(m[1])) })).filter(m => m.cells)
+  if (found.length !== 7) return html
+  const rows = found.map(({ cells }) => {
+    const [, p, ...signs] = cells!
+    return `<tr style="--k:${DISC[p.toUpperCase()]}"><th scope="row">${planet(p.toUpperCase())}<span class="dgname">${p}</span></th>${signs.map((s, i) =>
+      `<td>${s.split(' and ').map(x => (i === 1 && FRIDA_IN[p] === x ? `<mark>${x}</mark>` : `<span>${x}</span>`)).join('')}</td>`).join('')}</tr>`
+  }).join('')
+  const table = `<figure class="dgtable"><table><thead><tr><th scope="col"><span class="sr-only">Planet</span></th><th scope="col">Domicile</th><th scope="col">Exaltation</th><th scope="col">Detriment</th><th scope="col">Fall</th></tr></thead><tbody>${rows}</tbody></table><figcaption>Marked: Frida Kahlo\u2019s Moon, Mars, and Jupiter, all exalted. Her other four planets aren\u2019t in any of their signs here, which is ordinary.</figcaption></figure>`
+  return found.reduce((h, m, i) => h.replace(m.all, i ? '' : table), html)
+}
+const scored = (cells: [string, string, string][]) => `<ul class="dgex">${cells.map(([p, s, how]) => `<li>${planet(p.toUpperCase())}<b>${p} in ${s}</b><span>${how}</span></li>`).join('')}</ul>`
+// The ring's four marks (DignityRing.tsx), so its key sits beside each definition: filled is strong, hollow is weak.
+const dgMark = (kind: 'home' | 'honor' | 'far' | 'low') => `<span class="hcoin dgmark ${kind}" style="--k:${DISC.MARS}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons.svg?v=2#mars"></use></svg></span>`
+const dignity = all(
+  h => /<h2/.test(h) ? h : DIGNITY_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  dignityTable,
+  cut('Domicile, also called', 'Exaltation is a planet', 'Detriment is a planet in the sign', 'Fall is a planet', 'A planet in none of these', 'Mercury is the odd case', 'Modern astrologers name Uranus', 'For dignity, though', 'Modern astrologers tend to read', 'Most charts end up', 'The Sun is in domicile', 'That person has three'),
+  coinOn('Domicile, also called', dgMark('home')), coinOn('Exaltation is a planet', dgMark('honor')),
+  coinOn('Detriment is a planet in the sign', dgMark('far')), coinOn('Fall is a planet', dgMark('low')),
+  coinOn('Mercury is the odd case', planet('MERCURY')),
+  put('Modern astrologers name', row([['Uranus', 'Aquarius', DISC.URANUS], ['Neptune', 'Pisces', DISC.NEPTUNE], ['Pluto', 'Scorpio', DISC.PLUTO]])),
+  coinOn('A planet in domicile is read', planet('MARS') + signCoin('Aries')),
+  coinOn('An exalted planet is read', planet('MOON') + signCoin('Taurus')),
+  coinOn('A planet in detriment is read', planet('MARS') + signCoin('Libra')),
+  coinOn('A planet in fall is read', planet('SUN') + signCoin('Libra')),
+  h => h.replace(/(<p>Most charts end up with a mix[\s\S]*?<\/p>)/, '$1<p class="skmine"><a class="btn" href="/birth-chart?ref=dignity-lesson">Make my chart</a><span>Your birth date is enough for this.</span></p>'),
+  put('The Sun is in domicile', scored([['Sun', 'Leo', 'Domicile'], ['Moon', 'Scorpio', 'Fall'], ['Mercury', 'Virgo', 'Domicile and exaltation'], ['Venus', 'Virgo', 'Fall'], ['Mars', 'Taurus', 'Detriment'], ['Jupiter', 'Pisces', 'Domicile'], ['Saturn', 'Aries', 'Fall']])),
+  h => h.replace('used in finding your dominant planet, and the planets pages', 'used in <a href="/blog/finding-your-dominant-planet">finding your dominant planet</a>, and the <a href="/astrology-planets">planets pages</a>'),
+)
+
+// Lesson 30, "Tropical vs sidereal": the four seasonal signs, the gap then and now, and each worked example as a small sum.
+// Headings (approved 12/29) are saved in the article when it ships.
+const ZODIAC_HEADINGS = [
+  heading('The tropical zodiac starts from', 'Seasons or stars'),
+  heading('Why the two starting lines drift', 'A gap that keeps growing'),
+  heading('Here is the practical part', 'What happens to your sign'),
+  heading('Which zodiac to use', 'Choosing between them'),
+]
+const sum = (from: string, a: string, to: string, b: string) => row([['Tropical', `${from} ${a}`, GROUP_COLOR[ELEMENT_OF[a]]], ['Take away', '24\u00b0', LILAC], ['Sidereal', `${to} ${b}`, GROUP_COLOR[ELEMENT_OF[b]]]])
+const twoZodiacs = all(
+  h => /<h2/.test(h) ? h : ZODIAC_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('Both divide the ecliptic', 'The solstices and the September', 'The signs are still twelve', 'The stars are not what moves', 'Other ayanamsas exist', 'Someone else born with', 'So a Sun in roughly'),
+  put('The solstices and the September', row([['March equinox', 'Aries', GROUP_COLOR.Fire], ['June solstice', 'Cancer', GROUP_COLOR.Water], ['September equinox', 'Libra', GROUP_COLOR.Air], ['December solstice', 'Capricorn', GROUP_COLOR.Earth]]).replace(' exrow', ' exrow mmfour')),
+  put('The stars are not what moves', gapPair()),
+  put('Worked example', sum('10\u00b0', 'Taurus', '16\u00b0', 'Aries')),
+  put('Someone else born with', sum('27\u00b0', 'Taurus', '3\u00b0', 'Taurus')),
+  put('The same subtraction applies', fridaBoth()),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'tropical-vs-sidereal-astrology': twoZodiacs,
+  'planetary-dignity-rulership-exaltation': dignity,
   'outer-planets-uranus-neptune-pluto': outerPlanets,
   'intercepted-signs-in-birth-chart': intercepted,
   'mercury-retrograde-meaning': mercuryRetrograde,

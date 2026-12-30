@@ -53,6 +53,11 @@ const FALLS: Record<string, string> = {
   SATURN: 'Aries',
 }
 
+/** The seven planets the old scheme scores; the three found later have no place in it. */
+export const DIGNITY_PLANETS = ['SUN', 'MOON', 'MERCURY', 'VENUS', 'MARS', 'JUPITER', 'SATURN']
+/** A planet's signs, four lists: domicile, exaltation, detriment, fall. Mercury's Virgo and Pisces are each in two. */
+export const dignitySigns = (planet: string): string[][] => [RULERSHIPS[planet], [EXALTATIONS[planet]], DETRIMENTS[planet], [FALLS[planet]]]
+
 export function getDignity(planet: string, sign: string): Dignity {
   if (RULERSHIPS[planet]?.includes(sign)) return 'rulership'
   if (EXALTATIONS[planet] === sign) return 'exaltation'
