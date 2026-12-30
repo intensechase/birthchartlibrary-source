@@ -507,7 +507,25 @@ const solarReturn = all(
   coinOn('Saturn on the return', planet('SATURN')), coinOn('Venus on the return', planet('VENUS')), coinOn('Mars near the IC', planet('MARS')),
 )
 
+// Lesson 45 (rewritten 12/30): a shape on each of the five distances, the worked example as tiles, discs on the connections that
+// matter, and Frida and Diego's three dates. Matches the new text only, so the old one passes through untouched.
+const ASPECT_LINE: Record<string, string> = { Conjunction: LILAC, Sextile: EASY, Square: HARD, Trine: EASY, Opposition: HARD }
+const pairCoins = (...ids: string[]) => ids.map(planet).join('')
+const synastry = all(
+  h => h.replace(/<ul>\s*(<li><strong>Conjunction,[\s\S]*?)<\/ul>/, (_m, items: string) =>
+    `<ul class="coins">${items.replace(/<li>(?=<strong>(\w+),)/g, (_l, n: string) => `<li>${disc(ASPECT_LINE[n], icon(n.toLowerCase()))}`)}</ul>`),
+  put('Say your Venus is at 14', row([['Your Venus', '14\u00b0 Leo', LILAC], ['Their Mars', '17\u00b0 Aries', DISC.SUN], ['Apart', '117\u00b0', EASY]])),
+  coinOn('<strong>Your Sun and their Moon', pairCoins('SUN', 'MOON')), coinOn('<strong>Venus and Mars', pairCoins('VENUS', 'MARS')),
+  coinOn('<strong>Your Moon and their Moon', pairCoins('MOON', 'MOON')), coinOn('<strong>Saturn', planet('SATURN')),
+  coinOn('<strong>The North and South Nodes', planet('NORTH_NODE').replace('#north_node', '#north-node')),
+  put('So (?:<a [^>]*>)?synastry', row([['1929', 'Married', LILAC], ['1939', 'Divorced', LILAC], ['1940', 'Married again', LILAC]])),
+  h => h.replace(/(<li><strong>Read the closest lines first[\s\S]*?<\/ol>)/, '$1<p class="skmine"><a class="btn" href="/calculators/synastry">Compare two charts</a><span>You only need two birthdays to start.</span></p>'),
+  put('The Moon is the one to be careful', duo([['No time needed', 'Planet to planet', LILAC], ['Birth time needed', 'Rising sign, houses', LILAC]])),
+  coinOn('With a friend or a sister', pairCoins('MERCURY', 'MOON')), coinOn('At work, look at', pairCoins('MERCURY', 'SATURN')),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'synastry-relationship-astrology': synastry,
   'saturn-return-explained': saturnReturn,
   'the-jupiter-return': jupiterReturn,
   'the-saturn-opposition': saturnOpposition,

@@ -65,8 +65,9 @@ export const REAL_CHARTS: Record<string, RealChartSet> = {
     people: [
       { slug: 'dolly-parton', name: 'Dolly Parton', sign: 'Capricorn', other: { slug: 'carl-dean', name: 'Carl Dean', sign: 'Cancer', compare: 'dolly-parton-vs-carl-dean' }, what: 'Her Venus opposite his Sun, within 2° of exact',
         text: 'An opposition puts you across the table from everything you aren’t. She loved to go. He tried one awards night and never went to another. They were married almost sixty years.' },
-      { slug: 'prince-william', name: 'Prince William', sign: 'Cancer', other: { slug: 'prince-harry', name: 'Prince Harry', sign: 'Virgo', compare: 'prince-harry-vs-prince-william' }, what: 'William’s Moon opposite Harry’s Jupiter, 1.4° from exact',
-        text: 'The Moon wants home. Jupiter wants to see what else there is. Set across from each other, each one gets a clear view of the road he didn’t take. One stayed. One moved to California.' },
+      // Newman and Woodward: both AA; met on Picnic, married January 1958, until his death in 2008 (Wikipedia, both pages, 12/30).
+      { slug: 'paul-newman', name: 'Paul Newman', sign: 'Aquarius', other: { slug: 'joanne-woodward', name: 'Joanne Woodward', sign: 'Pisces', compare: 'paul-newman-vs-joanne-woodward' }, what: 'His Saturn trine her Venus, 0.6° from exact',
+        text: 'Saturn is the one who stays, and here Venus is glad of it. They met working on a Broadway play, married in 1958, and stayed married for 50 years, until he died.' },
       { slug: 'michael-jackson', name: 'Michael Jackson', sign: 'Virgo', other: { slug: 'prince', name: 'Prince', sign: 'Gemini', compare: 'michael-jackson-vs-prince' }, what: 'Michael’s Saturn opposite Prince’s Sun, 2.4° from exact',
         text: 'Saturn is the standard. Somebody’s Sun has to stand next to it. They were born twelve weeks apart in 1958, and neither one was ever going to be graded alone.' },
     ],

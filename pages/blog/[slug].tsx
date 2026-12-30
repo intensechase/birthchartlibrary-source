@@ -40,6 +40,7 @@ const PICTURES: Record<string, ComponentType> = {
   'how-to-read-transits': dynamic(() => import('@/components/redesign/TransitRing')),
   'progressed-chart-explained': dynamic(() => import('@/components/redesign/ProgressedRing')),
   'what-is-a-solar-return': dynamic(() => import('@/components/redesign/ReturnHouses')),
+  'synastry-relationship-astrology': dynamic(() => import('@/components/redesign/TwoCharts')),
   'moon-phases-meaning': dynamic(() => import('@/components/redesign/MoonPhases')),
   'eclipse-season-what-eclipses-mean': dynamic(() => import('@/components/redesign/EclipseYear')),
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
@@ -117,6 +118,13 @@ export const getStaticProps: GetStaticProps<Props> = async (context) => {
 
     // revalidate matters: without it, a scheduled post opened before its date stays a saved 404 until the next deploy.
     if (!article) return { notFound: true, revalidate: 60 }
+
+    // LOCAL PREVIEW: a rewritten lesson waiting for the owner's yes shows on localhost only. The live text is the database's.
+    if (process.env.NODE_ENV === 'development') {
+      const { existsSync, readFileSync } = await import('fs')
+      const draft = `drafts/blog/lessons/${slug}.html`
+      if (/^[a-z0-9-]+$/.test(slug) && existsSync(draft)) article.content = readFileSync(draft, 'utf8')
+    }
 
     const isHtml = /<[a-z][\s\S]*>/i.test(article.content)
 
@@ -201,7 +209,7 @@ export default function ArticlePage({ title, content, category, readTime, publis
           </article>
         )}
         <LessonNav />
-        <RealCharts path={`/blog/${slug}`} />
+        <RealCharts path={`/blog/${slug}`} go={slug !== 'synastry-relationship-astrology'} />{/* that lesson has its button after the steps */}
         {slug === 'eclipse-season-what-eclipses-mean' ? null : <BlogCTA slug={slug} rd />}{/* that lesson ends on its own chart button */}
         <NextLinks title={`More in ${category}`} links={related.map(r => ({ href: `/blog/${r.slug}`, title: r.title, sub: r.read_time }))} />
       </div></main>

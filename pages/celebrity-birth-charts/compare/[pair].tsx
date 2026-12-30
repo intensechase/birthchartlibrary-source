@@ -166,6 +166,7 @@ function indexablePairs(): Set<string> {
     if (n1?.trim() && n2?.trim()) set.add(`${coupleNameToSlug(n1)}-vs-${coupleNameToSlug(n2)}`)
   }
   for (const m of JSON.stringify(REAL_CHARTS).matchAll(/"compare":"([^"]+)"/g)) set.add(m[1])
+  set.add('prince-harry-vs-prince-william')   // was a lesson 45 example until 12/30; stays open to search
   INDEXABLE = set
   return set
 }
