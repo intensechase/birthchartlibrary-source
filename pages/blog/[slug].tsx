@@ -41,6 +41,7 @@ const PICTURES: Record<string, ComponentType> = {
   'progressed-chart-explained': dynamic(() => import('@/components/redesign/ProgressedRing')),
   'what-is-a-solar-return': dynamic(() => import('@/components/redesign/ReturnHouses')),
   'synastry-relationship-astrology': dynamic(() => import('@/components/redesign/TwoCharts')),
+  'composite-chart-explained': dynamic(() => import('@/components/redesign/HalfwayChart')),
   'moon-phases-meaning': dynamic(() => import('@/components/redesign/MoonPhases')),
   'eclipse-season-what-eclipses-mean': dynamic(() => import('@/components/redesign/EclipseYear')),
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),

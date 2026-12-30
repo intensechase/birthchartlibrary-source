@@ -8,6 +8,7 @@ import { northPair } from '@/lib/intercepted'
 import { fridaBoth, gapPair } from '@/lib/two-zodiacs'
 import { EIGHT, fourWeeks, fridaGap, moonCoin, signStarts } from '@/lib/moon-phases'
 import { NORTH, SOUTH, crossings, fridaNodes, nodeAges, twoPaces } from '@/lib/north-node'
+import { twoHalfways } from '@/lib/composite'
 import { thirtyDays } from '@/lib/progressed-moon'
 import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
 import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
@@ -524,8 +525,18 @@ const synastry = all(
   coinOn('With a friend or a sister', pairCoins('MERCURY', 'MOON')), coinOn('At work, look at', pairCoins('MERCURY', 'SATURN')),
 )
 
+// Lesson 46 (rewritten 12/30): the near and far halfway points, a disc on each planet, and what needs a birth time.
+const composite = all(
+  put('(?:<a [^>]*>)?Synastry(?:</a>)? keeps', duo([['Synastry', 'Stays two charts', LILAC], ['Composite', 'Becomes one chart', LILAC]])),
+  put('A circle always has two halfway points', twoHalfways()),
+  ...['Sun', 'Moon'].map(n => coinOn(`<strong>The ${n}</strong>`, planet(n.toUpperCase()))), ...['Venus', 'Mars', 'Saturn'].map(n => coinOn(`<strong>${n}</strong>`, planet(n.toUpperCase()))),
+  coinOn('Take Saturn', pairCoins('SATURN', 'SUN')), coinOn('In the real sky', pairCoins('MERCURY', 'SUN')),
+  put('For most of the planets', duo([['No time needed', 'Most planets', LILAC], ['Both times needed', 'Rising sign, houses', LILAC]])),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
   'synastry-relationship-astrology': synastry,
+  'composite-chart-explained': composite,
   'saturn-return-explained': saturnReturn,
   'the-jupiter-return': jupiterReturn,
   'the-saturn-opposition': saturnOpposition,
