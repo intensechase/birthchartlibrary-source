@@ -1,11 +1,19 @@
 import Head from 'next/head'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
+import { GROUP_COLOR } from '@/lib/redesign/astro'
 import { LessonPage } from '@/components/redesign/Learn'
 import FourAngles, { AnglePill } from '@/components/redesign/FourAngles'
 
 // Learning path lesson (owner OK 2026-12-06): the four angles.
 const TITLE = 'The Four Angles: Ascendant, Midheaven, Descendant and IC'
 const DESC = 'The four points where the horizon and the meridian cross the zodiac: the rising sign, the Midheaven, the Descendant and the IC. What each one is, and why they need a birth time.'
+
+// Frida Kahlo's rising sign at her recorded time and half an hour later (lib/day-sky.ts: 143.37 and 150.28 degrees).
+const HALF_HOUR = [
+  { time: '8:30 a.m.', sign: 'Leo rising', note: 'her recorded time', k: GROUP_COLOR.Fire },
+  { time: '9:00 a.m.', sign: 'Virgo rising', note: 'half an hour later', k: GROUP_COLOR.Earth },
+]
 
 export default function AnglesLesson() {
   return (
@@ -32,6 +40,10 @@ export default function AnglesLesson() {
         <p>In the house system this site uses, Placidus, the four angles are the starting lines of the 1st, 7th, 10th and 4th houses. That is why astrologers call those four the angular houses.</p>
 
         <h2>Why they need a birth time</h2>
+        <figure className="fatwo">
+          <figcaption>Frida Kahlo’s chart, half an hour apart</figcaption>
+          <div className="dstiles">{HALF_HOUR.map(h => <div key={h.time} className="dstile" style={{ ['--k' as string]: h.k } as CSSProperties}><small className="role">{h.time}</small><b>{h.sign}</b><small>{h.note}</small></div>)}</div>
+        </figure>
         <p>The Earth turns once a day, so the whole zodiac passes over the horizon and the meridian every 24 hours. On average the angles move about one degree every four minutes. A birth time that is off by half an hour can move the Ascendant by seven or eight degrees, sometimes into the next sign.</p>
         <p>Place matters too. The same moment gives a different horizon in London than in Los Angeles. So the angles need the date, the time and the place. Without a time, a chart has no angles and no houses, and our chart pages leave them out rather than guess.</p>
         <p>The four angles don’t always sit at neat right angles to each other. Away from the equator, some signs rise quickly and others slowly, so the distance from the Ascendant to the Midheaven can be well under or well over 90 degrees.</p>

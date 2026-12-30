@@ -1821,3 +1821,6 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art ul.falines { list-style: none; padding-left: 0; }
 .rdp .art ul.falines li { position: relative; padding-left: 58px; margin-bottom: 14px; }
 .rdp .art ul.falines .fapill { position: absolute; left: 0; top: 0; }
+.rdp .art .fatwo { max-width: 440px; margin: 16px 0 18px; }
+.rdp .fatwo .dstiles { grid-template-columns: 1fr 1fr; margin: 0; }
+.rdp .fatwo figcaption { margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
