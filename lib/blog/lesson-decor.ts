@@ -8,6 +8,8 @@ import { northPair } from '@/lib/intercepted'
 import { fridaBoth, gapPair } from '@/lib/two-zodiacs'
 import { EIGHT, fourWeeks, fridaGap, moonCoin, signStarts } from '@/lib/moon-phases'
 import { NORTH, SOUTH, crossings, fridaNodes, nodeAges, twoPaces } from '@/lib/north-node'
+import { thirtyDays } from '@/lib/progressed-moon'
+import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -414,7 +416,63 @@ const northNode = all(
   h => h.replace(/(<p[^>]*>Then check for planets near[\s\S]*?<\/p>)/, (_m, p: string) => `${p}${fridaNodes()}`),
 )
 
+// Lesson 39, "The Saturn return": the 18 Libra example as two real returns, a dial on each checkpoint, and a disc on each house.
+const saturnReturn = all(
+  cut('The first one arrives around', 'Saturn is also retrograde for about', 'That is why people describe', 'If its retrograde loop happens', 'Its symbolism is slow', 'The common interpretation is', 'The chart describes the timing', 'These are also ordinary events'),
+  put('The exact hit is a single degree', `<div class="fatwo">${row([['The exact spot', 'One degree', DISC.SATURN], ['The time around it', '2 or 3 years', LILAC]]).replace(' exrow', '')}</div>`),
+  put('Someone is born with Saturn at 18', onceOrThree()),
+  coinOn('Modern astrologers read the first', planet('SATURN')),
+  h => h.replace(/<ul>(?=\s*<li><strong>About 7:)([\s\S]*?)<\/ul>/, (_m, li: string) => { let n = 0; return `<ul class="coins lfdials">${li.replace(/<li>/g, () => `<li>${disc('#252C58', dial(++n))}`)}</ul>` }),
+  put('In traditional astrology Saturn', row([['Rules', 'Capricorn and Aquarius', LILAC], ['Exalted in', 'Libra', GROUP_COLOR.Air], ['In fall in', 'Aries', GROUP_COLOR.Fire]])),
+  h => h.replace(/<ul>(?=\s*<li><strong>(?:<a [^>]*>)?1st house)([\s\S]*?)<\/ul>/, (_m, li: string) => { let n = 0; return `<ul class="coins lfhouses">${li.replace(/<li>/g, () => `<li>${houseCoin(++n)}`)}</ul>` }),
+  coinOn('Around 59, Saturn comes home', planet('SATURN')),
+)
+
+// Lesson 40, "The Jupiter return": its three approved headings (until they are saved in the database), the 9 Virgo example as six real dates, and an age on each return.
+const JUPITER_HEADINGS = [heading('What astrologers read into it', 'What astrologers expect from it'), heading('Each return lands at a different point', 'The same return at different ages'), heading(`(?:<a [^>]*>)?Jupiter(?:</a>)? is retrograde for about four months`, 'When it happens')]
+const ageCoin = (n: number) => disc(DISC.JUPITER, `<b>${n}</b>`)
+const jupiterReturn = all(
+  h => /<h2/.test(h) ? h : JUPITER_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('Because the cycle is a little shorter', 'An ephemeris, a table of', 'So the Jupiter return is commonly', 'Without a birth time, you still', 'At 12, the return sits', 'At 24, it falls in', 'At 36, it arrives a few', 'At 48, 59, and 71', 'The planet makes the same trip'),
+  put('A worked example', sixReturns()),
+  put('What astrologers read into it', row([['Rules', 'Sagittarius and Pisces', LILAC], ['Exalted in', 'Cancer', GROUP_COLOR.Water], ['In fall in', 'Capricorn', GROUP_COLOR.Earth]])),
+  put('Houses need a birth time', `<div class="fatwo">${row([['1st house', 'Yourself', LILAC], ['4th house', 'Home and family', LILAC], ['7th house', 'Partners', LILAC], ['10th house', 'Work', LILAC]]).replace(' exrow', '')}</div>`),
+  coinOn('The traditional caution is excess', planet('JUPITER')),
+  coinOn('At 12, the return sits', ageCoin(12)), coinOn('At 24, it falls in', ageCoin(24)), coinOn('At 36, it arrives a few', ageCoin(36)), coinOn('At 48, 59, and 71', ageCoin(48)),
+)
+
+// Lesson 41, "The Saturn opposition": its three approved headings (until they are saved), the 10 Taurus example as three real days, and the house pairs.
+const OPPOSITION_HEADINGS = [heading('As with the return, the exact hit', 'How long it lasts'), heading('Astrologers read the opposition as', 'A look back at what you built'), heading('Houses need a birth time', 'The two houses involved')]
+const saturnOpposition = all(
+  h => /<h2/.test(h) ? h : OPPOSITION_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('The second, the one most people', 'Someone with natal Saturn at 10', 'The Saturn return calculator', 'Common questions in astrological', 'In Placidus houses, which', 'Natal Saturn in the 10th', 'Natal Saturn in the 2nd', 'Natal Saturn in the 7th', 'It is not a minor transit'),
+  put('Someone with natal Saturn at 10', threeCrossings()),
+  put('Common questions in astrological', `<div class="fatwo">${row([['Return, 29.5', 'You build', DISC.SATURN], ['Opposition, 44', 'You look it over', HARD]]).replace(' exrow', '')}</div>`),
+  put('Natal Saturn in the 10th', facing([[10, 'Career', 4, 'Private life'], [2, 'Your money', 8, 'Shared money'], [7, 'Partners', 1, 'Yourself']], houseCoin)),
+  coinOn('The opposition is generally', disc('#252C58', dial(2))),
+)
+
+// Lesson 43, "Your progressed Moon": its four approved headings (until they are saved), the count as a calendar, and the example's next three sign changes.
+const PROGRESSED_HEADINGS = [heading('That pace is why astrologers', 'A new chapter every two and a half years'), heading('How to find yours', 'Working out your own'), heading('The sign changes are the moments', 'When it changes sign'), heading('The progressed lunar return comes', 'When it comes back around')]
+const IN_SCORPIO = '(?:In <a [^>]*>Scorpio</a>|In Scorpio), astrologers'
+const duo = (cells: [string, string, string][]) => `<div class="fatwo">${row(cells).replace(' exrow', '')}</div>`
+const progressedMoon = all(
+  h => /<h2/.test(h) ? h : PROGRESSED_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('It spends roughly two and', 'A progressed Moon in', 'When it moves into', 'Someone born at 8:00', 'From there, it moves', 'Birth Chart Library does not', 'Astrologers often describe the change', 'The first one falls a year'),
+  put('It spends roughly two and', duo([['Sun', 'A degree a year', DISC.SUN], ['Moon', 'A degree a month', DISC.MOON]])),
+  h => h.replace(new RegExp(` (?=${IN_SCORPIO})`), '</p><p>'),
+  coinOn('A progressed Moon in', signCoin('Aries')), coinOn('When it moves into', signCoin('Taurus')), coinOn(IN_SCORPIO, signCoin('Scorpio')),
+  put('Someone born at 8:00', thirtyDays()),
+  put('A birth time matters more', duo([['The Moon in an hour', 'Half a degree', DISC.MOON], ['Which stands for', 'Two weeks', LILAC]])),
+  put('Astrologers often describe the change', `<figure class="fathree"><figcaption>Born June 5, 1995: the age when each new chapter starts</figcaption>${row([['Libra', 'Age 29', GROUP_COLOR.Air], ['Scorpio', 'Age 31', GROUP_COLOR.Water], ['Sagittarius', 'Age 33', GROUP_COLOR.Fire]])}</figure>`),
+  put('The first one falls a year', duo([['Progressed Moon', '27 to 28', DISC.MOON], ['Saturn return', 'Around 29.5', DISC.SATURN]])),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'saturn-return-explained': saturnReturn,
+  'the-jupiter-return': jupiterReturn,
+  'the-saturn-opposition': saturnOpposition,
+  'your-progressed-moon': progressedMoon,
   'north-node-astrology-meaning': northNode,
   'moon-phases-meaning': moonPhases,
   'eclipse-season-what-eclipses-mean': eclipses,

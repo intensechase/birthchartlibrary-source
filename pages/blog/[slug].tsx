@@ -1,6 +1,8 @@
 import { ogBlog } from '@/lib/share/og-url'
 import type { ComponentProps, ComponentType } from 'react'
 import type Ring from '@/components/redesign/SignRing'
+import type Life from '@/components/redesign/LifeRing'
+import { JUPITER, OPPOSITION } from '@/lib/life-cycle'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { GetStaticPaths, GetStaticProps } from 'next'
@@ -21,6 +23,9 @@ const SignRing = dynamic<ComponentProps<typeof Ring>>(() => import('@/components
 const madeOf = (element: number, name: string) => function ElementRing() {
   return <SignRing element={element} say={`Three signs are made of ${name}. Pick how it moves, or tap one of the three.`} />
 }
+const LifeRing = dynamic<ComponentProps<typeof Life>>(() => import('@/components/redesign/LifeRing'))
+function JupiterRing() { return <LifeRing cycle={JUPITER} /> }
+function OppositionRing() { return <LifeRing cycle={OPPOSITION} /> }
 const PICTURES: Record<string, ComponentType> = {
   'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
@@ -28,6 +33,10 @@ const PICTURES: Record<string, ComponentType> = {
   'retrograde-planet-in-birth-chart': dynamic(() => import('@/components/redesign/PassingSky')),
   'outer-planets-uranus-neptune-pluto': dynamic(() => import('@/components/redesign/OuterSigns')),
   'north-node-astrology-meaning': dynamic(() => import('@/components/redesign/NodeFinder')),
+  'saturn-return-explained': dynamic(() => import('@/components/redesign/LifeRing')),
+  'the-jupiter-return': JupiterRing,
+  'the-saturn-opposition': OppositionRing,
+  'your-progressed-moon': dynamic(() => import('@/components/redesign/MoonChapters')),
   'moon-phases-meaning': dynamic(() => import('@/components/redesign/MoonPhases')),
   'eclipse-season-what-eclipses-mean': dynamic(() => import('@/components/redesign/EclipseYear')),
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
