@@ -10,6 +10,7 @@ import type { Span } from '@/lib/day-span'
 import { ADB_URL_SQL } from '@/lib/celebrities'
 import { tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
+import type { HouseOverlay } from '@/lib/swisseph/overlays'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
 import SynastryView, { YOU, type SynSide } from '@/components/redesign/SynastryView'
 import { NextLinks } from '@/components/redesign/Learn'
@@ -35,6 +36,7 @@ interface Reading {
   chartA: BirthChartData
   chartB: BirthChartData
   aspects: SynastryAspect[]
+  overlays: HouseOverlay[]
   score: SynastryScore
   relationshipType: string
   createdAt: string
@@ -74,7 +76,7 @@ export default function SynastryReadingPage({ reading, mine = false }: { reading
       <main className="rdp"><div className="lrn">
         <SynastryView
           a={side(reading.signsA, reading.personA, nameA, reading.adbA)} b={side(reading.signsB, reading.personB, nameB, reading.adbB)}
-          score={reading.score} aspects={reading.aspects}
+          score={reading.score} aspects={reading.aspects} overlays={reading.overlays}
           crumbs={[{ label: 'Calculators', href: '/calculators' }, { label: 'Compare two charts', href: '/calculators/synastry' }]}
           kicker={`${rel} comparison`}
         >
@@ -139,7 +141,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, req, res 
   const side = async (chart: BirthChartData, p: Person): Promise<Side> =>
     ({ chart, timed: p.timeKnown === true, day: p.timeKnown === true ? undefined : p.day ? dayCharts(chart, p.day) : await dayOf(chart) })
   const [a, b] = await Promise.all([side(row.chart_a, row.person_a), side(row.chart_b, row.person_b)])
-  const { aspects, score, signsA, signsB } = comparePair(await compareTexts(), a, b, row.relationship_type as RelationshipType)
+  const { aspects, overlays, score, signsA, signsB } = comparePair(await compareTexts(), a, b, row.relationship_type as RelationshipType)
   // A celebrity's birth data needs its link back to Astro-Databank.
   const adbOf = async (p: Person) => (p.slug && p.timeKnown
     ? (await queryOne<{ adb: string | null }>(`SELECT ${ADB_URL_SQL} FROM celebrities WHERE slug = $1`, [p.slug]))?.adb ?? null : null)
@@ -155,7 +157,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, req, res 
         personB: shown(row.person_b),
         chartA: row.chart_a,
         chartB: row.chart_b,
-        aspects, score, signsA, signsB, adbA, adbB,
+        aspects, overlays, score, signsA, signsB, adbA, adbB,
         relationshipType: row.relationship_type,
         createdAt: row.created_at,
       },
