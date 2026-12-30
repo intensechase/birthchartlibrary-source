@@ -5,7 +5,7 @@ import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { roundedCount } from '@/lib/count-label'
 
-const DESCRIPTION = 'Birth Chart Library is a free natal chart calculator and celebrity chart archive that shows where each birth time came from. Run by one independent developer.'
+const DESCRIPTION = 'Birth Chart Library is a free natal chart calculator and celebrity chart archive that shows where each birth time came from. Built and run by Chase Hendrickson.'
 
 export default function AboutPage({ libraryCount }: { libraryCount: string }) {
   return (
@@ -31,10 +31,14 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
           <section>
             <h2 className="text-xl font-semibold text-slate-800 mb-3">Who runs this site</h2>
             <p>
-              Birth Chart Library is built and run by one independent developer with a longtime interest in astrology.
+              Birth Chart Library is built and run by Chase Hendrickson, an independent developer with a longtime interest in astrology.
               There&apos;s no editorial team or company behind it. Our{' '}
               <Link href="/method" className="underline hover:text-slate-800 transition-colors">method page</Link> explains how charts
               and bios are checked.
+            </p>
+            <p className="mt-3">
+              You can write to Chase at{' '}
+              <a href="mailto:chase@birthchartlibrary.com" className="underline hover:text-slate-800 transition-colors">chase@birthchartlibrary.com</a>.
             </p>
           </section>
 

@@ -26,6 +26,7 @@ export function organizationSchema() {
     name: 'Birth Chart Library',
     url: 'https://birthchartlibrary.com',
     logo: LOGO_URL,
+    founder: { '@type': 'Person', name: 'Chase Hendrickson', url: 'https://birthchartlibrary.com/about' },
   }
 }
 
