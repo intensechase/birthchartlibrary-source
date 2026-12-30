@@ -17,6 +17,7 @@ import { longDate } from '@/lib/reviewed'
 const PICTURES: Record<string, ReturnType<typeof dynamic>> = {
   'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
+  'what-to-do-without-birth-time': dynamic(() => import('@/components/redesign/NoTime')),
 }
 
 interface RelatedPost {

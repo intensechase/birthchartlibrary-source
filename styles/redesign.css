@@ -1824,3 +1824,18 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .art .fatwo { max-width: 440px; margin: 16px 0 18px; }
 .rdp .fatwo .dstiles { grid-template-columns: 1fr 1fr; margin: 0; }
 .rdp .fatwo figcaption { margin-bottom: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+
+/* The no birth time lesson (components/redesign/NoTime.tsx): the switch sits above the wheel on a phone, beside it on a desktop. */
+.rdp .ntsky { margin-bottom: 32px; }
+@media (min-width: 900px) {
+  .rdp .ntsky { grid-template-rows: auto 1fr auto auto 1fr; row-gap: 0; }
+  .rdp .ntsky .dspic { grid-column: 1; grid-row: 2 / span 4; margin-top: 16px; }
+  .rdp .ntsky .ntswitch { grid-column: 2; grid-row: 3; } .rdp .ntsky .dsside { grid-column: 2; grid-row: 4; }
+}
+.rdp .ntswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--panel); }
+.rdp .ntswitch button { min-height: 44px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--fg); }
+.rdp .ntswitch [aria-pressed=true] { background: var(--link); color: #12162E; }
+.rdp .ntlist { margin: 14px 0 18px; }
+.rdp .ntlist > div { display: grid; grid-template-columns: 64px 1fr; padding: 8px 0; }
+.rdp .ntlist dt { font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 18px; line-height: 1.4; font-weight: 700; color: var(--fg); }
+.rdp .ntlist dd { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }

@@ -20,6 +20,9 @@ export const DAY: [number, number, number][] = [
 export const LAST = DAY.length - 1   // 11:30 p.m.
 export const BORN = 17               // 8:30 a.m., her recorded birth time (AA)
 
+/** Where the Moon was at midnight and at the next midnight (half an hour past the last reading). */
+export const MOON_DAY: [number, number] = [DAY[0][1], DAY[LAST][1] + 0.25]
+
 const mod = (x: number, n: number) => ((x % n) + n) % n
 export const signAt = (lon: number) => Math.floor(mod(lon, 360) / 30)
 

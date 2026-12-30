@@ -41,9 +41,21 @@ function birthChart(html: string): string {
     .replace(/<p>(?=Put the three layers together)/, row([['Planet', 'Venus', DISC.VENUS], ['Sign', 'Taurus', GROUP_COLOR.Earth], ['House', '10th', '#9AA8FF']]) + '<p>')
 }
 
+// "No birth time?": what a rough time still gives you, next to the paragraph about family memory.
+function noTime(html: string): string {
+  return html
+    .replace('<h2>What you can still read', `<h2 class="coined">${disc(DISC.MERCURY, icon('mercury'))}What you can still read`)
+    .replace('<h2>How to find your birth time', `<h2 class="coined">${coin('Rising')}How to find your birth time`)
+    .replace('<h2>What to read first', `<h2 class="coined">${LAYER.signs}What to read first`)
+    .replace(/<p>(?=The Moon is the exception)/, `<p class="layer">${coin('Moon')}`)
+    .replace(/<p>(?=The Moon isn.t the only case)/, `<p class="layer">${coin('Sun')}`)
+    .replace(/<p>(?=Family memory is the next source)/, `<figure class="fatwo"><figcaption>If all we knew was that Frida Kahlo was born between 7 and 10 in the morning</figcaption>${row([['A rough time', '7 to 10 a.m.', LILAC], ['Rising sign', 'Leo or Virgo', LILAC]]).replace(' exrow', '')}</figure><p>`)
+}
+
 const DECOR: Record<string, (html: string) => string> = {
   'the-big-three-astrology-sun-moon-rising': bigThree,
   'what-is-a-birth-chart': birthChart,
+  'what-to-do-without-birth-time': noTime,
 }
 
 /** Run last, after the automatic links, so the tiles' sign names are never turned into links. */
