@@ -52,8 +52,12 @@ export default function FourAngles() {
   }
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect(), z = 360 / box.width
-    const x = (e.clientX - box.left) * z - CX, y = (e.clientY - box.top) * z - CY
-    pick(Math.abs(x) > Math.abs(y) ? (x < 0 ? 0 : 2) : (y < 0 ? 1 : 3))
+    const x = (e.clientX - box.left) * z, y = (e.clientY - box.top) * z
+    const far = ANGLES.map((g, n) => {   // to the nearest of its label, its words, and its place on the Sun's path
+      const spots = [g.pill, [g.word[0] + (g.word[2] === 'end' ? -24 : n ? 40 : 14), g.word[1] - 5], spot(n, R)]
+      return Math.min(...spots.map(p => Math.hypot(p[0] - x, p[1] - y)))
+    })
+    pick(far.indexOf(Math.min(...far)))
   }
 
   const m = mod(v), i = Math.floor(m) % 4, t = m - Math.floor(m), j = (i + 1) % 4
