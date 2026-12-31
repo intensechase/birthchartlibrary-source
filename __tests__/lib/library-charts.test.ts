@@ -24,6 +24,18 @@ describe('library charts', () => {
     expect(api.indexOf('await getLibraryPerson(slug)')).toBeGreaterThan(0)
     expect(api.indexOf('await getLibraryPerson(slug)')).toBeLessThan(api.indexOf('await libraryView(p)'))
   })
+  it('no server code reaches the browser (12/30: the page arrived whole, then broke in every real browser)', () => {
+    const SERVER = /import \{([^}]*)\} from '@\/lib\/(?:library-charts|library-view|library-limits|db|rate-limit|request)'\n/g
+    for (const f of [PAGE, 'pages/method.tsx', 'pages/celebrity-birth-charts/index.tsx']) {
+      const src = read(f).replace(/\r\n/g, '\n').replace(/^\s*\/\/.*$/gm, '')
+      const names = [...src.matchAll(SERVER)].flatMap(m => m[1].split(',').map(n => n.trim()).filter(n => !n.startsWith('type ')))
+      expect(names.length).toBeGreaterThan(0)
+      // Next removes these two functions, and what only they use, from the browser's copy. Nothing else may use a server import.
+      const browser = src.replace(/^import .*\n/gm, '').replace(/export const get(?:ServerSide|Static)Props[\s\S]*?\n(?:\}|\}\))\n/, '')
+      expect(browser).not.toMatch(/get(ServerSide|Static)Props/)
+      expect(names.filter(n => new RegExp(`(?<![.\\w])${n}\\b`).test(browser)).map(n => `${f}: ${n}`)).toEqual([])
+    }
+  })
   it('is built on request, never saved to disk', () => {
     expect(page).toContain('getServerSideProps')
     expect(page).not.toMatch(/getStaticProps|revalidate/)

@@ -6,9 +6,7 @@ import { query } from '@/lib/db'
 import { calculateBirthChart } from '@/lib/swisseph/calculate'
 import { getBirthTimeSource } from '@/lib/birth-time-source'
 import type { CelebView } from '@/lib/redesign/celeb-view'
-import type { SearchHit } from '@/lib/search-hit'
-
-export const LIBRARY_PATH = '/celebrity-birth-charts/'
+import { LIBRARY_PATH, type SearchHit } from '@/lib/search-hit'
 
 export interface LibraryPerson {
   adb_id: string; slug: string; name: string; rating: string; jd_ut: number; birth_date: string; calendar: string

@@ -10,4 +10,7 @@ export interface SearchHit {
   place?: string
 }
 
-export const hitHref = (h: SearchHit) => h.href ?? `/celebrity-birth-charts/${h.slug}`
+/** Where every person's chart lives. Kept here because the page needs it in the browser, and the file that reads the charts is server only. */
+export const LIBRARY_PATH = '/celebrity-birth-charts/'
+
+export const hitHref = (h: SearchHit) => h.href ?? LIBRARY_PATH + h.slug
