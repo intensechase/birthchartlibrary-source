@@ -33,6 +33,9 @@ RUN chmod -R a+rX .next/standalone .next/static public data
 FROM node:22.24.0-alpine3.25 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+# Longer than the 90 seconds the Cloudflare connector keeps idle connections. At the default 5 seconds it can reuse one
+# the site has just closed, and that visitor gets an error (12/31/2026).
+ENV KEEP_ALIVE_TIMEOUT=100000
 
 COPY --from=base /app/.next/standalone ./
 COPY --from=base /app/.next/static ./.next/static
