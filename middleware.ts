@@ -117,8 +117,8 @@ async function siteMiddleware(request: NextRequest): Promise<NextResponse> {
   // Case-insensitive URL canonicalization: external links sometimes
   // arrive title-cased (e.g. /Zodiac-Signs/Leo) and used to hard-404.
   // Redirect to the lowercase canonical so backlink equity isn't lost.
-  // Skip API routes, _next, and explicit case-sensitive paths.
-  if (pathname !== pathname.toLowerCase() && !pathname.startsWith('/api/') && !pathname.startsWith('/_next/')) {
+  // Skip API routes, _next, and explicit case-sensitive paths. Bing asks for its proof file by this exact name.
+  if (pathname !== pathname.toLowerCase() && pathname !== '/BingSiteAuth.xml' && !pathname.startsWith('/api/') && !pathname.startsWith('/_next/')) {
     const url = request.nextUrl.clone()
     url.pathname = pathname.toLowerCase()
     return NextResponse.redirect(url, 308)
