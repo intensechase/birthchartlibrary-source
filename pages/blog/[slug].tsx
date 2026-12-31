@@ -46,6 +46,7 @@ const PICTURES: Record<string, ComponentType> = {
   'eclipse-season-what-eclipses-mean': dynamic(() => import('@/components/redesign/EclipseYear')),
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
   'planetary-dignity-rulership-exaltation': dynamic(() => import('@/components/redesign/DignityRing')),
+  'finding-your-dominant-planet': dynamic(() => import('@/components/redesign/DominantTally')),
   'stellium-meaning-astrology': dynamic(() => import('@/components/redesign/StelliumStack')),
   'intercepted-signs-in-birth-chart': dynamic(() => import('@/components/redesign/SkippedSigns')),
   'what-to-do-without-birth-time': dynamic(() => import('@/components/redesign/NoTime')),

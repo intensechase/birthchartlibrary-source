@@ -13,6 +13,7 @@ import { thirtyDays } from '@/lib/progressed-moon'
 import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
 import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
 import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
+import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -554,7 +555,37 @@ const stellium = all(
   put('To find yours', duo([['Birth date only', 'Count by sign', LILAC], ['With a birth time', 'Count by house too', LILAC]])),
 )
 
+// Lesson 22 (owner 12/31). Headings approved 12/29; skipped once the database has them.
+const DOMINANT_HEADINGS = [
+  heading('Start with the chart ruler\\.', 'Four things that give a planet weight'),
+  heading('Here is one way to organize all of this\\.', 'Add up the points'),
+  heading('For a worked example', 'One chart, scored'),
+  heading('Once you have a likely dominant planet', 'What to do with your answer'),
+]
+const points = (n: number) => disc('#9AA8FF', `<b>${n}</b>`)
+const dominant = all(
+  h => /<h2/.test(h) ? h : DOMINANT_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('What they agree on is', 'The planet that collects the most', 'Astrologers give it extra weight', 'For Scorpio, Aquarius, and Pisces rising', 'A planet within a few degrees', 'Someone with Saturn a couple', 'Mars in Aries or Capricorn', 'The full table is in', 'A Mercury making four', 'This also works from the date', 'Mercury also makes three', 'An astrologer would read this chart', 'In this example Mercury would', 'Astrologers read a dominant Saturn', 'Those are tendencies'),
+  coinOn('The dominant planet is not automatically', planet('SUN')),
+  put('Start with the chart ruler', duo([['Sagittarius rising', 'Jupiter', DISC.JUPITER], ['Virgo rising', 'Mercury', DISC.MERCURY]])),
+  put('For Scorpio, Aquarius', row([['Scorpio', 'Mars or Pluto', DISC.MARS], ['Aquarius', 'Saturn or Uranus', DISC.SATURN], ['Pisces', 'Jupiter or Neptune', DISC.JUPITER]])),
+  coinOn('This factor needs a birth time', planet('RISING')),
+  put('A planet within a few degrees', fourAngles()),
+  coinOn('Someone with Saturn', planet('SATURN')),
+  put('Mars in Aries or Capricorn', duo([['Mars', 'Aries, Capricorn', DISC.MARS], ['Venus', 'Taurus, Libra, Pisces', DISC.VENUS]])),
+  put('A Mercury making four', manyOrNone()),
+  coinOn('This also works from the date', planet('MOON')),
+  coinOn('Chart ruler: 3', points(3)), coinOn('Within about 5 degrees of', points(3)), coinOn('In its own sign or its', points(2)),
+  coinOn('Rules the sign your Sun', points(1)), coinOn('Each major aspect', points(1)),
+  put('For a worked example', row([['Rising', 'Virgo', GROUP_COLOR.Earth], ['Sun', 'Libra', GROUP_COLOR.Air], ['Moon', 'Gemini', GROUP_COLOR.Air]])),
+  coinOn('Mercury: chart ruler', planet('MERCURY')), coinOn('Saturn: on the Midheaven', planet('SATURN')), coinOn('Venus: rules the', planet('VENUS')),
+  put('Mercury leads by a wide', exampleTally()),
+  put('Without a birth time, the first two', withAndWithout()),
+  put('Astrologers read a dominant Saturn', row([['Saturn', 'Structure', DISC.SATURN], ['Venus', 'Taste', DISC.VENUS], ['Mars', 'Drive', DISC.MARS]])),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'finding-your-dominant-planet': dominant,
   'stellium-meaning-astrology': stellium,
   'synastry-relationship-astrology': synastry,
   'composite-chart-explained': composite,
