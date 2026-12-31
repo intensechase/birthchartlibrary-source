@@ -2108,3 +2108,20 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 /* Everyone else born on a day (12/30) */
 .rdp .morebday .note { margin-top: 12px; } .rdp .morebday .hits { margin-top: 12px; }
 @media (min-width: 900px) { .rdp .morebday .hsearch { max-width: none; } .rdp .morebday .bdaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } }
+
+/* The box lists: people by what they did, with the Moon and Born menus (12/30). */
+.rdp .boxpick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 640px; margin-top: 12px; }
+.rdp .boxpick label { color: var(--sub); font-size: 13px; }
+.rdp .boxpick select { display: block; width: 100%; min-width: 0; min-height: 48px; margin-top: 4px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); font-size: 16px; }
+.rdp .boxlist .hsearch { margin-top: 12px; }
+.rdp .boxlist .hits a > span:last-child { min-width: 0; }
+.rdp .boxlist .one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdp .boxlist .one em { font-style: normal; color: var(--linkhi); }
+.rdp .shelf[hidden] { display: none; }
+@media (min-width: 900px) { .rdp .boxlist .hsearch { max-width: none; } .rdp .boxlist .bdaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } }
+@media (max-width: 480px) { .rdp .lst .signtile, .rdp .lib .signtile { padding-left: 8px; padding-right: 6px; gap: 5px; font-size: 14px; } }
+@media (max-width: 599px) { .rdp .boxpick label:last-child { grid-column: 1 / -1; } }
+@media (min-width: 600px) { .rdp .boxpick { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rdp .boxlist .note { margin-top: 10px; } .rdp .boxlist abbr { text-decoration: none; }
+/* The library page's boxes come in eights: four across, never a short second row. */
+@media (min-width: 700px) { .rdp .shelves.by4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -227,11 +227,14 @@ export async function buildHomeView(now = new Date()): Promise<HomeView> {
 
   // Shelves: written pages by what people are known for, best known faces first.
   const all = await query<{ name: string; slug: string; category: string | null; y: number; ok: boolean }>(`SELECT name, slug, category, EXTRACT(YEAR FROM birth_date)::int AS y, (${FRONT_PAGE_OK_SQL}) AS ok FROM celebrities WHERE ${QUALITY_BIO_SQL}`)
+  const seen = new Set<string>() // each shelf shows its own faces: someone on an earlier one moves back
   const shelves: HomeShelf[] = SHELVES.map(([title, sub, cat, re]) => {
     const list = all.filter(c => re.test(c.category ?? '')).sort((a, b) => rankOf(a.slug) - rankOf(b.slug))
     // Politics shows historical faces only (owner 11/20: don't look like taking sides).
     const faces = list.filter(c => c.ok && (cat !== 'politician' || c.y < 1930))
-    return { title, sub, href: `/celebrity-birth-charts/category/${cat}`, count: list.length, faces: faces.slice(0, 3).map(c => ({ name: c.name, slug: c.slug })) }
+      .sort((a, b) => Number(seen.has(a.slug)) - Number(seen.has(b.slug))).slice(0, 3)
+    faces.forEach(c => seen.add(c.slug))
+    return { title, sub, href: `/celebrity-birth-charts/category/${cat}`, count: list.length, faces: faces.map(c => ({ name: c.name, slug: c.slug })) }
   }).filter(s => s.count > 0)
 
   return {

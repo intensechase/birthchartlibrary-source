@@ -50,16 +50,30 @@ describe('library charts', () => {
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
     // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, the birthday pages (their button), and the two admin pages. lib/daily-names.ts puts names to the most opened, for the owner only.
-    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/celebrity-lookup.ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/synastry.ts', 'pages/api/written-profiles.ts', 'pages/born-on/[date].tsx', 'pages/born-today.tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx', 'pages/synastry/[hash].tsx'])
+    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/celebrity-lookup.ts', 'pages/api/search/birthday.ts', 'pages/api/search/box.ts', 'pages/api/search/celebrities.ts', 'pages/api/synastry.ts', 'pages/api/written-profiles.ts', 'pages/born-on/[date].tsx', 'pages/born-today.tsx', 'pages/celebrity-birth-charts/category/[category].tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx', 'pages/synastry/[hash].tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')
     const selects = lib.match(/FROM library_charts WHERE [^\n]*/g) ?? []
     expect(selects).toHaveLength(9)
     for (const s of selects) expect(s).toContain('${OPEN}')
-    expect(lib.match(/LIMIT \$\d/g)).toHaveLength(4)
+    expect(lib.match(/LIMIT \$\d/g)).toHaveLength(5)
     // The birthday pages: ten at a time, 50 at most for one decade.
     expect(read('pages/api/search/birthday.ts')).toMatch(/const LIMIT = 10[\s\S]*const MAX_SKIP = 40 [\s\S]*skip <= MAX_SKIP/)
+  })
+  it('the boxes: open batches only, ten at a time and 50 at most, inside the search limits, each with its credit', () => {
+    const lib = read('lib/library-charts.ts'), api = read('pages/api/search/box.ts')
+    expect(lib).toContain('const BOX_FROM = `FROM library_boxes b JOIN library_charts c ON c.adb_id = b.adb_id WHERE c.${OPEN}`')
+    expect(lib.match(/library_boxes/g)).toHaveLength(1) // so nothing reads the boxes without that rule
+    expect(api).toMatch(/const LIMIT = 10[\s\S]*const MAX_SKIP = 40[\s\S]*skip <= MAX_SKIP/)
+    expect(api.indexOf('await visitorMaySearch(ip)')).toBeGreaterThan(0)
+    expect(api.indexOf('await visitorMaySearch(ip)')).toBeLessThan(api.indexOf('await Promise.all([libraryBoxPage('))
+    expect(read('components/redesign/BoxList.tsx')).toContain('<AdbCredit url={h.adb}')
+  })
+  it('the new box pages stay out of Google, and no category page names a library person', () => {
+    const page = read('pages/celebrity-birth-charts/category/[category].tsx')
+    expect(page).toContain('{fresh ? <meta name="robots" content="noindex,follow" /> : null}')
+    expect(page).toMatch(/import \{ libraryBoxCounts \} from '@\/lib\/library-charts'/)
   })
   it('every chart says how to have it corrected or removed', () => {
     expect(read('components/redesign/CelebPage.tsx')).toMatch(/chartOnly \? <p className="note">[^\n]*correct or remove this chart[^\n]*librarian@birthchartlibrary\.com<\/a>/)

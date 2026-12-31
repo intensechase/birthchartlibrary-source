@@ -8,6 +8,7 @@ export interface SearchHit {
   href?: string
   born?: string // YYYY-MM-DD
   place?: string
+  job?: string // what they did, in our words; only in the box lists
   rating?: string // how good the evidence for the birth time is: AA, A, or B
 }
 

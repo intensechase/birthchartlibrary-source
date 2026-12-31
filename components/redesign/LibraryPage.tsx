@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { librarySize } from '@/lib/count-label'
+import { boxSize, LIBRARY_BOXES } from '@/lib/library-boxes'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import Icon from '@/components/Icon'
@@ -20,6 +22,7 @@ export interface LibraryView {
   total: number
   charts: number // open charts without a written profile
   shelves: HomeShelf[]
+  boxes: Record<string, { count: number; faces: { name: string; slug?: string }[] }> // empty until the boxes are filled: then the shelves show as before
   week: HomePerson[]
   weekLabel: string
   popular: FeaturedCeleb[]
@@ -30,6 +33,8 @@ const down = (n: number, to: number) => (Math.floor(n / to) * to).toLocaleString
 export default function LibraryPage({ view }: { view: LibraryView }) {
   // The big library's wording (owner 12/30) waits until it is open to more than the first hundred.
   const big = view.charts > 1000
+  const [all, setAll] = useState(false)
+  const boxes = LIBRARY_BOXES.filter(b => view.boxes[b.key]?.count)
   return (
     <div className="wrap wide hm lib">
       <div className="open">
@@ -42,14 +47,21 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
 
       <section className="band" aria-labelledby="shelves-h">
         <h2 id="shelves-h">Browse by what they do</h2>
-        <div className="shelves">
-          {view.shelves.map(s => (
+        <div className={boxes.length ? 'shelves by4' : 'shelves'}>
+          {boxes.map(b => (
+            <Link key={b.key} className="shelf" href={`/celebrity-birth-charts/category/${b.key}`} hidden={!b.front && !all}>
+              <span className="faces">{view.boxes[b.key].faces.map(p => <Face key={p.name} name={p.name} slug={p.slug} size={34} />)}</span>
+              <span><b>{b.title}</b><small>{boxSize(view.boxes[b.key].count)}+ charts</small></span>
+            </Link>
+          ))}
+          {boxes.length ? null : view.shelves.map(s => (
             <Link key={s.title} className="shelf" href={s.href}>
               <span className="faces">{s.faces.map(p => <Face key={p.slug} name={p.name} slug={p.slug} size={34} />)}</span>
               <span><b>{s.title}</b><small>{s.count} {big ? 'profiles' : 'charts'}</small></span>
             </Link>
           ))}
         </div>
+        {boxes.some(b => !b.front) ? <button type="button" className="ask" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'Show fewer' : 'More: royalty, internet, food, and others'}</button> : null}
       </section>
 
       <section className="band" aria-labelledby="signs-h">

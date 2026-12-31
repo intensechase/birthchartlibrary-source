@@ -6,7 +6,8 @@ import { getFeaturedCelebrities, type FeaturedCeleb } from '@/lib/celebrities'
 import { type PhotoCredit as PhotoCreditData } from '@/lib/photo-credit'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
-import { openLibraryCharts } from '@/lib/library-charts'
+import { libraryBoxCounts, libraryBoxFaces, openLibraryCharts } from '@/lib/library-charts'
+import { LIBRARY_BOXES } from '@/lib/library-boxes'
 import { roundedCount } from '@/lib/count-label'
 import LibraryPage, { type LibraryView } from '@/components/redesign/LibraryPage'
 
@@ -60,8 +61,21 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`),
     openLibraryCharts(),
   ])
-  const library: LibraryView = { total: n, charts, shelves: home.shelves, week: home.weekAll, weekLabel: home.weekLabel, popular: featuredCelebs }
-  return { props: JSON.parse(JSON.stringify({ spotlight: null, featuredCelebs, library })), revalidate: 21600 }
+  // The boxes: how many people, and three faces each. A box without written profiles shows initials.
+  const [counts, names, profiles] = await Promise.all([
+    libraryBoxCounts(), libraryBoxFaces(LIBRARY_BOXES.map(b => b.key)),
+    query<{ name: string; slug: string; category: string }>(`SELECT name, slug, category FROM celebrities WHERE ${QUALITY_BIO_SQL} AND category IS NOT NULL ORDER BY (metadata->>'monthly_views')::int DESC NULLS LAST, name`),
+  ])
+  const boxes: LibraryView['boxes'] = {}
+  for (const b of LIBRARY_BOXES) {
+    if (!counts?.[b.key]) continue
+    const written = b.isNew ? [] : profiles.filter(p => p.category.toLowerCase().includes(b.key))
+    const shelf = home.shelves.find(s => s.href.endsWith(`/${b.key}`))
+    const faces = shelf?.faces ?? written.slice(0, 3).map(p => ({ name: p.name, slug: p.slug }))
+    boxes[b.key] = { count: counts[b.key] + written.length, faces: faces.length ? faces : (names[b.key] ?? []).map(name => ({ name })) }
+  }
+  const library: LibraryView = { total: n, charts, boxes, shelves: home.shelves, week: home.weekAll, weekLabel: home.weekLabel, popular: featuredCelebs }
+  return { props: JSON.parse(JSON.stringify({ spotlight: null, featuredCelebs, library })), revalidate: counts ? 21600 : 60 }
 }
 
 export default function CelebrityPage({ spotlight, featuredCelebs, library }: Props) {

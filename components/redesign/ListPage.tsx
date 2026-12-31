@@ -41,7 +41,7 @@ export function SignIcon({ sign, size = 16 }: { sign: string; size?: number }) {
   return <span className={`el-${ELEMENT_OF[sign]}`}><Icon name={signIcon(sign)} size={size} /></span>
 }
 
-export default function ListPage({ crumbs, title, sub, extra, filterLabel, filters, groups, after }: {
+export default function ListPage({ crumbs, title, sub, extra, filterLabel, filters, groups, fold, below, after }: {
   crumbs: ListCrumb[]
   title: string
   sub: ReactNode
@@ -49,9 +49,13 @@ export default function ListPage({ crumbs, title, sub, extra, filterLabel, filte
   filterLabel?: string
   filters?: ListFilter[]
   groups: ListGroup[]
+  fold?: number // show this many first, the rest behind a button (their links stay in the page)
+  below?: ReactNode // straight after the list, before the ad
   after?: ReactNode
 }) {
   const [pick, setPick] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+  const folded = !!fold && !open && !pick
   const all = groups.flatMap(g => g.people)
   const count = (k: string) => all.filter(p => p.tags.includes(k)).length
   const shown = (p: ListPerson) => !pick || p.tags.includes(pick)
@@ -73,7 +77,8 @@ export default function ListPage({ crumbs, title, sub, extra, filterLabel, filte
         {extra}
       </div>
 
-      {chips.length > 1 ? (
+      {/* On a folded list the buttons wait for Show all: next to the box's own menus they read as filters for everyone. */}
+      {chips.length > 1 && (!fold || open) ? (
         <div className="fchips" role="group" aria-label={filterLabel ?? 'Filter the list'}>
           <button type="button" aria-pressed={!pick} onClick={() => setPick(null)}>All <small>{all.length}</small></button>
           {chips.map(f => (
@@ -91,12 +96,14 @@ export default function ListPage({ crumbs, title, sub, extra, filterLabel, filte
             {g.title ? <h2 id={`${g.id}-h`}>{g.title}</h2> : null}
             {g.lede ? <p className="lede">{g.lede}</p> : null}
             <ul className="popgrid">
-              {g.people.map(p => <li key={p.slug} hidden={!shown(p)}><PersonTile p={p} /></li>)}
+              {g.people.map((p, i) => <li key={p.slug} hidden={!shown(p) || (folded && i >= fold)}><PersonTile p={p} /></li>)}
             </ul>
+            {folded && g.people.length > fold ? <button type="button" className="ask" onClick={() => setOpen(true)}>Show all {g.people.length} profiles</button> : null}
           </section>
         )
       })}
 
+      {below}
       <AdSlot label="Ad 1: after the list" />
       {after}
     </div>

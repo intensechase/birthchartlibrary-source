@@ -128,6 +128,13 @@ export async function moonSignAt(julianDay: number): Promise<Sign | null> {
   return isFinite(lon) ? longitudeToSign(lon).sign : null
 }
 
+/** Only the Sun's sign, for the same lists. */
+export async function sunSignAt(julianDay: number): Promise<Sign | null> {
+  const s = await getSwe()
+  const lon: number = s.swe_calc_ut(julianDay, PLANET_IDS.SUN, 4 | 256)[0]
+  return isFinite(lon) ? longitudeToSign(lon).sign : null
+}
+
 export async function calculateBirthChart(
   julianDay: number,
   latitude: number,

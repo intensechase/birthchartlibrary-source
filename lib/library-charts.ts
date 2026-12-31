@@ -129,6 +129,41 @@ export async function libraryBirthdayDecades(monthDay: string): Promise<string[]
   return rows.map(r => r.d).sort((a, b) => (a === 'old' ? 1 : b === 'old' ? -1 : Number(b) - Number(a)))
 }
 
+// The boxes (lib/library-boxes.ts): best known first, a few at a time, by Moon sign or by when they were born.
+const ERA = "CASE WHEN c.birth_date < '1700' THEN 'old' WHEN c.birth_date < '1900' THEN substr(c.birth_date, 1, 2) || '00' ELSE substr(c.birth_date, 1, 3) || '0' END"
+const BOX_FROM = `FROM library_boxes b JOIN library_charts c ON c.adb_id = b.adb_id WHERE c.${OPEN}`
+
+/** Open charts in each box. Null when the table can't be read, which is not the same as nobody: the page then tries again soon. */
+export async function libraryBoxCounts(): Promise<Record<string, number> | null> {
+  try {
+    const rows = await q<{ box: string; n: number }>(`SELECT b.box, count(*)::int AS n ${BOX_FROM} GROUP BY b.box`, [])
+    return Object.fromEntries(rows.map(r => [r.box, r.n]))
+  } catch (err) { console.error('[library] boxes not counted', err); return null }
+}
+
+/** The first names in each box, for the initials on a box with no written profiles. */
+export async function libraryBoxFaces(boxes: string[]): Promise<Record<string, string[]>> {
+  try {
+    const out: Record<string, string[]> = {}
+    for (const r of await q<{ box: string; name: string }>(
+      `SELECT box, name FROM (SELECT b.box, c.name, row_number() OVER (PARTITION BY b.box ORDER BY b.place) AS k ${BOX_FROM} AND b.box = ANY($1::text[])) t WHERE k <= 3 ORDER BY box, k`, [boxes])) (out[r.box] ??= []).push(r.name)
+    return out
+  } catch (err) { console.error('[library] box faces not read', err); return {} }
+}
+
+export async function libraryBoxPage(box: string, pick: { sun: string | null; moon: string | null; era: string | null }, skip: number, limit: number): Promise<SearchHit[]> {
+  return (await q<Row & { sun_sign: string | null; moon_sign: string | null; label: string }>(
+    `SELECT c.slug, c.name, c.birth_date, c.place, c.link, c.rating, c.sun_sign, c.moon_sign, b.label ${BOX_FROM}
+        AND b.box = $1 AND ($2::text IS NULL OR c.moon_sign = $2) AND ($3::text IS NULL OR ${ERA} = $3) AND ($6::text IS NULL OR c.sun_sign = $6)
+      ORDER BY b.place LIMIT $4 OFFSET $5`, [box, pick.moon, pick.era, limit, skip, pick.sun])).map(r => ({ ...toHit(r), sun_sign: r.sun_sign, moon_sign: r.moon_sign, job: r.label }))
+}
+
+/** When people in a box were born, newest first, for the Born menu. */
+export async function libraryBoxEras(box: string): Promise<string[]> {
+  const rows = await q<{ e: string }>(`SELECT DISTINCT ${ERA} AS e ${BOX_FROM} AND b.box = $1`, [box])
+  return rows.map(r => r.e).sort((a, b) => (a === 'old' ? 1 : b === 'old' ? -1 : Number(b) - Number(a)))
+}
+
 // The same page view a written profile gets. The file gives the birth moment in UTC, so no time zone is looked up here.
 export async function buildLibraryView(p: LibraryPerson): Promise<CelebView> {
   const { buildCelebView } = await import('@/lib/redesign/celeb-view')
