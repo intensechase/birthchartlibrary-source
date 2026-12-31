@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { hitHref, type SearchHit } from '@/lib/search-hit'
 import { HitRow, Search } from './HomePage'
 
@@ -39,7 +40,7 @@ function Birthday() {
         {found && found !== 'err' ? (found.people.length ? (
           <>
             <div className="hits">{found.people.map(h => <HitRow key={hitHref(h)} hit={h} size={40} />)}</div>
-            {found.more ? <p className="none">{year ? `More people were born on ${date}. Search by name to find someone else.` : `More people were born on ${date}. Add a year to narrow it down.`}</p> : null}
+            {found.more ? <p className="none"><Link href={`/born-on/${MONTHS[month - 1].toLowerCase()}-${day}`}>See more people born on {MONTHS[month - 1]} {day}</Link>{year ? '' : ', or add a year to narrow it down'}</p> : null}
           </>
         ) : <p className="none">No one born on {date} in the library yet.</p>) : null}
       </div>

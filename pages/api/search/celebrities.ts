@@ -5,6 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
 import { searchKey, searchLibraryNames, searchLibraryTypos } from '@/lib/library-charts'
 import { visitorMaySearch } from '@/lib/library-limits'
+import { closeness } from '@/lib/closeness'
 import type { SearchHit } from '@/lib/search-hit'
 import { ADB_URL_SQL, QUALITY_BIO_SQL, RISING_SIGN_SQL } from '@/lib/celebrities'
 
@@ -39,6 +40,8 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   // If this part fails, the written profiles still come back.
   const charts = await searchLibraryNames(q, LIMIT).catch(warn)
   const typos = profiles.length || charts.length ? [] : await searchLibraryTypos(q, LIMIT).catch(warn)
-  // An exact name first, wherever it is; close spellings after.
-  return res.status(200).json([...profiles, ...charts, ...close, ...typos].slice(0, LIMIT))
+  // An exact name first, wherever it is; close spellings after, the closest on every typed word first ("stephen forrest" is
+  // Steven Forrest before Stephen Curry). Equal ones keep their order: written profiles first.
+  const near = [...close, ...typos].map(h => ({ h, c: closeness(key, searchKey(h.name)) })).sort((a, b) => b.c - a.c).map(x => x.h)
+  return res.status(200).json([...profiles, ...charts, ...near].slice(0, LIMIT))
 })
