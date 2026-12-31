@@ -20,6 +20,7 @@ import { PlanetRow, HouseRow, AspectRow } from './Rows'
 import SkyDiagram from './SkyDiagram'
 import WheelBox from './WheelBox'
 import AdSlot from './AdSlot'
+import { Face } from './HomePage'
 import { shortName, shortNames } from '@/lib/short-name'
 import { track } from '@/lib/track'
 import { chineseYearOf, getChineseZodiac, ANIMAL_CHAR } from '@/lib/chinese-zodiac'
@@ -34,7 +35,9 @@ export interface CelebPageProps {
   celeb: { name: string; slug: string; birth_date: string; birth_time: string | null; birth_city: string; image_proxy: string | null; photo_credit: Credit | null; category: string | null }
   bio: string
   bornSameDay: { name: string; slug: string; image_url: string | null; year: number }[]
-  chartTwins: { name: string; slug: string; image_url: string | null; matchLabel: string; adb?: string | null }[]
+  chartTwins: { name: string; slug: string; image_url: string | null; matchLabel: string; adb?: string | null; face?: { src?: string; sign: string } }[]
+  // The full list of people who share these signs (Celebrity twins). total = how many share all three.
+  twinsLink?: { href: string; total?: number } | null
   couplePairs: { href: string; otherName: string; otherSlug: string; otherSign: string | null }[]
   // A visitor's own chart (stage 'mine'): same reading, no bio, photo or people.
   // line = under the Big Three, foot = after the chart, plain = no sentences (an
@@ -127,7 +130,7 @@ function useActiveTab(ids: string[]) {
   return cur
 }
 
-export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornSameDay, chartTwins, couplePairs, personal, births: leanBirths, cardTexts, chartOnly }: CelebPageProps) {
+export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornSameDay, chartTwins, twinsLink, couplePairs, personal, births: leanBirths, cardTexts, chartOnly }: CelebPageProps) {
   const router = useRouter()
   const [wholeSign, setWholeSign] = useHouseSystem()
   const pageTexts = usePageTexts(cardTexts, typeof router.query.card === 'string' || wholeSign)
@@ -506,11 +509,12 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
                 <div className="people">
                   {chartTwins.map(p => (
                     <div className="mwrap" key={p.slug}><Link href={`/celebrity-birth-charts/${p.slug}`} className="person">
-                      <img src={`/api/img/${p.slug}`} alt="" width={48} height={48} loading="lazy" />
+                      {p.face ? <Face name={p.name} src={p.face.src} sign={p.face.sign} size={48} /> : <img src={`/api/img/${p.slug}`} alt="" width={48} height={48} loading="lazy" />}
                       <span><b>{p.name}</b><small>Same {p.matchLabel.replace(' & ', ' and ')}</small></span>
                     </Link>{p.adb ? <AdbCredit url={p.adb} name={p.name} /> : null}</div>
                   ))}
                 </div>
+                {twinsLink ? <p className="note twinsall"><Link className="tlink" prefetch={false} rel="nofollow" href={twinsLink.href}>{twinsLink.total ? `See all ${twinsLink.total.toLocaleString('en-US')} who share ${whose} Sun, Moon, and rising` : `See who shares ${whose} signs`}</Link></p> : null}
               </>
             ) : null}
             {bornSameDay.length ? (

@@ -6,6 +6,7 @@ import type { GetServerSideProps } from 'next'
 import CelebPage from '@/components/redesign/CelebPage'
 import type { CelebView } from '@/lib/redesign/celeb-view'
 import { getLibraryPerson } from '@/lib/library-charts'
+import { similarPeople, type SimilarPeople } from '@/lib/celebrity-twins'
 import { LIBRARY_PATH } from '@/lib/search-hit'
 import { libraryView } from '@/lib/library-view'
 import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
@@ -21,6 +22,7 @@ interface ChartProps {
   view: CelebView
   person: { name: string; slug: string; birth_date: string; birth_time: string; birth_city: string }
   dateNote: string | null
+  twins: SimilarPeople | null // Similar Big Three
   cardTexts: string // where the card texts load from, at the reader's first touch
 }
 type Props = ChartProps | { limited: Limited }
@@ -41,11 +43,13 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   if (!await siteMayOpen(p.daily_limit, crawler)) return rest(503, 'site')
   void tally(crawler ? 'library_crawl' : 'library_open') // how close each day came to the limit, for /admin/stats
   const { view, v } = await libraryView(p)
+  const twins = crawler ? null : await similarPeople(p, view).catch(err => { console.error('[library] similar people not found', err); return null })
   const today = p.calendar === 'j' ? julianToGregorian(p.birth_date) : null
   return {
     props: JSON.parse(JSON.stringify({
       view,
       person: { name: p.name, slug: p.slug, birth_date: p.birth_date, birth_time: p.birth_time, birth_city: p.place },
+      twins,
       cardTexts: `/api/card-texts/library/${p.slug}?v=${v}`,
       dateNote: today ? `This date is in the Julian calendar, the one in use there at the time. In today’s calendar it is ${formatBirthDate(today)}.` : null,
     })),
@@ -68,7 +72,7 @@ function Resting({ limited }: { limited: Limited }) {
 
 export default function LibraryChartPage(props: Props) {
   if ('limited' in props) return <Resting limited={props.limited} />
-  const { view, person, dateNote, cardTexts } = props
+  const { view, person, dateNote, cardTexts, twins } = props
   const sign = (id: string) => view.bodies.find(b => b.id === id)?.sign
   const rising = view.asc == null ? null : SIGN_ORDER[Math.floor(view.asc / 30) % 12]
   const signs = [`${sign('SUN')} Sun`, `${sign('MOON')} Moon`, rising && `${rising} Rising`].filter(Boolean).join(', ')
@@ -83,7 +87,7 @@ export default function LibraryChartPage(props: Props) {
         <meta property="og:title" content={title} />
       </Head>
       <CelebPage view={view} celeb={{ ...person, image_proxy: null, photo_credit: null, category: null }} bio=""
-        bornSameDay={[]} chartTwins={[]} couplePairs={[]} chartOnly={{ dateNote }} cardTexts={cardTexts} />
+        bornSameDay={[]} chartTwins={twins?.people ?? []} twinsLink={twins?.link} couplePairs={[]} chartOnly={{ dateNote }} cardTexts={cardTexts} />
     </main>
   )
 }

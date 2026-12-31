@@ -458,6 +458,7 @@ body.sheet-open { overflow: hidden; }
 .rdp .person:hover { background: var(--panel2); }
 .rdp .person img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; object-position: top; flex-shrink: 0; }
 .rdp .person b { display: block; font-size: 15px; font-weight: 600; }
+.rdp .twinsall .tlink { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; }
 .rdp .person small { display: block; font-size: 13px; color: var(--sub); }
 .rdp .invite.top { margin-top: 24px; }
 .rdp .invite { margin-top: 40px; padding: 20px; border-radius: 16px; background: var(--dome); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }

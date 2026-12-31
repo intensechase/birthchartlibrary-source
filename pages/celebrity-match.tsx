@@ -18,7 +18,7 @@ import { track } from '@/lib/track'
 
 interface Signs { sun: string; moon: string; rising: string; venus?: string; mars?: string; mercury?: string }
 interface Match { name: string; slug: string; sun: string; moon: string; rising: string | null; big: number; shares: string[]; adb?: string | null }
-interface Found { results: Match[]; people: MatchPerson[]; more: boolean; total: number | null }
+interface Found { results: Match[]; people: MatchPerson[]; more: boolean; total: number | null; checked?: number | null }
 interface Props { own: Signs | null }
 
 const KEY = 'bcl-f:match'
@@ -199,6 +199,8 @@ export default function CelebrityMatchPage({ own }: Props) {
   )
   const { results, people: listed, more, total } = found ?? { results: [], people: [], more: false, total: null }
   const everyone = shown?.rising ? 3 : 2
+  // "more than 46,000": down to the thousand, so it is always true.
+  const outOf = found?.checked && found.checked > 1000 ? `, out of more than ${(Math.floor((found.checked - 1) / 1000) * 1000).toLocaleString('en-US')}` : ''
   const matches = shown && found ? (
       <section className="lsec boxlist" aria-live="polite" ref={listRef}>
         <h2>{isMine ? 'Your celebrity twins' : 'Celebrity twins'}</h2>
@@ -208,7 +210,7 @@ export default function CelebrityMatchPage({ own }: Props) {
         {mine && !isMine ? <p><button type="button" className="tlink" onClick={() => find(mine)}>Back to your own chart</button></p> : null}
         <ShareTwins sun={shown.sun} moon={shown.moon} rising={shown.rising} results={results} />
         {total === null ? null : total > 0
-          ? <p><b>{total.toLocaleString('en-US')}</b> {total === 1 ? 'person' : 'people'} in the library {total === 1 ? 'shares' : 'share'} {shown.rising ? 'all three' : 'this Sun and Moon'}.{total > 10 ? ' The best known come first.' : ''}</p>
+          ? <p><b>{total.toLocaleString('en-US')}</b> {total === 1 ? 'person' : 'people'} in the library {total === 1 ? 'shares' : 'share'} {shown.rising ? 'all three' : 'this Sun and Moon'}{outOf}.{total > 10 ? ' Written profiles come first, then the best known.' : ''}</p>
           : <p>No one in the library shares {shown.rising ? 'all three' : 'this Sun and Moon'} yet.{listed.length ? ' These people come closest.' : ''}</p>}
         {GROUPS.map(([n, title]) => {
           const people = listed.filter(r => r.big === n)

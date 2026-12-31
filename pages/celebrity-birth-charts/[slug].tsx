@@ -22,6 +22,8 @@ import { getBirthTimeSource, type BirthTimeSource } from '@/lib/birth-time-sourc
 import { PHOTO_CREDIT_COLUMNS, toPhotoCredit, type PhotoCredit as PhotoCreditData } from '@/lib/photo-credit'
 import PhotoCredit from '@/components/PhotoCredit'
 import type { CelebView } from '@/lib/redesign/celeb-view'
+import { isFeaturable } from '@/lib/social-blocklist'
+import { matchPath } from '@/lib/match-list'
 import CelebPage, { type CelebBirths } from '@/components/redesign/CelebPage'
 import { bioDescription } from '@/lib/bio-description'
 import { profileTitle, profileDescription } from '@/lib/profile-meta'
@@ -675,7 +677,7 @@ export default function CelebrityChartPage({ celeb, birthTimeSource, chartData, 
     return (
       <main className="rdp">
         {seo}
-        <CelebPage view={view} celeb={celeb} bio={bio} bornSameDay={bornSameDay} chartTwins={chartTwins} couplePairs={couplePairs} births={births} cardTexts={cardTexts} />
+        <CelebPage view={view} celeb={celeb} bio={bio} bornSameDay={bornSameDay} chartTwins={chartTwins} twinsLink={sunSign && moonSign && isFeaturable(celeb.name) ? { href: matchPath({ sun: sunSign, moon: moonSign, rising: risingSign }) } : null} couplePairs={couplePairs} births={births} cardTexts={cardTexts} />
       </main>
     )
   }

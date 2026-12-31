@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { pickTwinsCard, type TwinsMatch } from '@/lib/share/twins-card'
 import { track } from '@/lib/track'
+import { matchPath } from '@/lib/match-list'
 
 // "Share your twins" under the Celebrity twins results (owner 12/1, plan
 // docs/2026-12-01-TWINS-SHARE-CARD-PLAN.md). The picture is drawn in the browser from the
 // results on screen. It is drawn as soon as results show, not on the tap: iPhone Safari only
 // opens the share sheet when share() runs straight from the tap, with no waiting in between.
-const LINK = 'https://birthchartlibrary.com/celebrity-match'
+const SITE = 'https://birthchartlibrary.com'
 const FILE = 'my-celebrity-twins.png'
 
 // Signs come in as plain strings so a re-render with equal values doesn't redraw the picture.
@@ -14,6 +15,7 @@ export default function ShareTwins({ sun, moon, rising, results }: { sun: string
   const card = useMemo(() => pickTwinsCard({ sun, moon, rising: rising || undefined }, results), [sun, moon, rising, results])
   const [file, setFile] = useState<File | null>(null)
   const [copied, setCopied] = useState(false)
+  const link = SITE + matchPath({ sun, moon, rising }) // opens on these same results
 
   useEffect(() => {
     setFile(null)
@@ -42,12 +44,12 @@ export default function ShareTwins({ sun, moon, rising, results }: { sun: string
   const share = () => {
     if (!file || !nav) return
     // Closing the share sheet is AbortError: leave it. Any other failure saves the picture instead.
-    nav.share({ files: [file], text: `${card.lead} ${card.top}`, url: LINK })
+    nav.share({ files: [file], text: `${card.lead} ${card.top}`, url: link })
       .then(() => track('share_card', 'shared'))
       .catch((e: unknown) => { if ((e as { name?: string })?.name !== 'AbortError') save() })
   }
   const copy = () => {
-    navigator.clipboard?.writeText(LINK).then(() => { setCopied(true); track('share_card', 'link_copied'); setTimeout(() => setCopied(false), 2000) }).catch(() => {})
+    navigator.clipboard?.writeText(link).then(() => { setCopied(true); track('share_card', 'link_copied'); setTimeout(() => setCopied(false), 2000) }).catch(() => {})
   }
 
   return (
