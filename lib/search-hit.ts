@@ -8,6 +8,7 @@ export interface SearchHit {
   href?: string
   born?: string // YYYY-MM-DD
   place?: string
+  rating?: string // how good the evidence for the birth time is: AA, A, or B
 }
 
 /** Where every person's chart lives. Kept here because the page needs it in the browser, and the file that reads the charts is server only. */

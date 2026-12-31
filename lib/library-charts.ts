@@ -38,12 +38,12 @@ export async function openLibraryCharts(): Promise<number> {
 }
 
 /** The open charts by birth time rating, for /method: its table and its wording follow whatever is open. Zeros when the table can't be read. */
-export async function openLibraryRatings(): Promise<{ AA: number; A: number }> {
+export async function openLibraryRatings(): Promise<{ AA: number; A: number; B: number }> {
   try {
     const rows = await q<{ rating: string; n: number }>(`SELECT rating, count(*)::int AS n FROM library_charts WHERE ${OPEN} GROUP BY rating`, [])
     const of = (r: string) => rows.find(x => x.rating === r)?.n ?? 0
-    return { AA: of('AA'), A: of('A') }
-  } catch (err) { console.error('[library] ratings not counted', err); return { AA: 0, A: 0 } }
+    return { AA: of('AA'), A: of('A'), B: of('B') }
+  } catch (err) { console.error('[library] ratings not counted', err); return { AA: 0, A: 0, B: 0 } }
 }
 
 /** For /admin/stats. Null when the table can't be read. */
@@ -73,9 +73,9 @@ export const searchKey = (s: string) => s.normalize('NFD').replace(/[\u0300-\u03
   .replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[đĐðÐ]/g, 'd')
   .toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-type Row = { slug: string; name: string; birth_date: string; place: string; link: string }
-const COLS = 'slug, name, birth_date, place, link'
-const toHit = (r: Row): SearchHit => ({ name: r.name, slug: r.slug, href: LIBRARY_PATH + r.slug, born: r.birth_date, place: r.place, sun_sign: null, moon_sign: null, adb: r.link })
+type Row = { slug: string; name: string; birth_date: string; place: string; link: string; rating: string }
+const COLS = 'slug, name, birth_date, place, link, rating'
+const toHit = (r: Row): SearchHit => ({ name: r.name, slug: r.slug, href: LIBRARY_PATH + r.slug, born: r.birth_date, place: r.place, rating: r.rating, sun_sign: null, moon_sign: null, adb: r.link })
 
 /** Every typed word somewhere in the name, in any order. Names that start with the typed text come first. */
 export async function searchLibraryNames(text: string, limit: number): Promise<SearchHit[]> {

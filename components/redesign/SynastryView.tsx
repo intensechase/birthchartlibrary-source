@@ -119,7 +119,7 @@ function AspectRow({ x, a, b, both = false, again = false, open = false }: { x: 
   const [hook, ...rest] = fillNames(x.interpretation, contactPeople(x, a, b)).split('\n\n')
   return (
     <Fold open={open} disc={[{ color: PA, icon: BODY_ICON[x.planet1] }, { color: PB, icon: BODY_ICON[x.planet2] }]}
-      title={again ? 'The same again, the other way round.' : hook}
+      title={again ? 'The same again, the other way around.' : hook}
       sub={`${poss(a, true, '’')} ${planet(x.planet1)}, ${poss(b, false, '’')} ${planet(x.planet2)}`}>
       <Thread x={x} a={a} b={b} />
       {again ? <p>{planet(x.planet1)} and {planet(x.planet2)} meet twice between these two charts, once each way. The reading above applies here too, with the parts traded.</p> : rest.map((t, i) => <p key={i}>{t}</p>)}

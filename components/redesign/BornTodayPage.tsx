@@ -60,12 +60,12 @@ async function myMoon(): Promise<string | null> {
   return !sign ? null : SIGN_NAMES.includes(sign as never) ? sign : 'unsure' // it can read "Aries or Taurus"
 }
 
-function Row({ name, href, slug, sign, born, place, moon, adb }: { name: string; href: string; slug?: string; sign?: string; born: string; place?: string; moon?: string | null; adb?: string | null }) {
+function Row({ name, href, slug, sign, born, place, moon, rating, adb }: { name: string; href: string; slug?: string; sign?: string; born: string; place?: string; moon?: string | null; rating?: string; adb?: string | null }) {
   return (
     <div className="mwrap">
       <Link prefetch={false} href={href}>
         <Face name={name} slug={slug} sign={sign} size={40} />
-        <span><b>{name}</b><small>{['Born ' + born, place].filter(Boolean).join(' · ')}</small>{moon ? <small>Moon in {moon}</small> : null}</span>
+        <span><b>{name}</b><small>{['Born ' + born, place].filter(Boolean).join(' · ')}</small>{moon || rating ? <small>{[moon && `Moon in ${moon}`, rating && `Birth time rated ${rating}`].filter(Boolean).join(' · ')}</small> : null}</span>
       </Link>
       {adb ? <AdbCredit url={adb} name={name} /> : null}
     </div>
@@ -113,7 +113,7 @@ function MoreCharts({ dateLabel, profiles, count }: { dateLabel: string; profile
         {page ? (above.length + page.people.length ? (
           <div className="hits bdaygrid">
             {above.map(p => <Row key={p.slug} name={p.name} href={`/celebrity-birth-charts/${p.slug}`} slug={p.photo === false ? undefined : p.slug} sign={p.sun} born={yearOf(p)} moon={p.moon} adb={p.adb} />)}
-            {page.people.map(h => <Row key={hitHref(h)} name={h.name} href={hitHref(h)} sign={profiles[0]?.sun} born={(h.born ?? '').slice(0, 4)} place={h.place} moon={h.moon_sign} adb={h.adb} />)}
+            {page.people.map(h => <Row key={hitHref(h)} name={h.name} href={hitHref(h)} sign={profiles[0]?.sun} born={(h.born ?? '').slice(0, 4)} place={h.place} moon={h.moon_sign} rating={h.rating} adb={h.adb} />)}
           </div>
         ) : <p className="none">{pick.moon ? `No one here born on ${dateLabel} has the Moon in ${pick.moon}.` : `No other charts for ${dateLabel} right now.`}</p>) : null}
         {state === 'err' ? <p className="none">That didn’t work. Please try again in a minute.</p> : null}

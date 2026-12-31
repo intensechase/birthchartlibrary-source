@@ -11,13 +11,13 @@ const n = (x: number) => x.toLocaleString('en-US')
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 const JUMPS = [['counts', 'The numbers'], ['times', 'Birth times'], ['calculated', 'Calculations'], ['sources', 'Readings and bios'], ['science', 'What astrology can tell you'], ['corrections', 'Corrections']]
 
-// Every count and every sentence about ratings follows the database (owner 12/30): AA today, AA and A once those charts open.
-export default function MethodContent({ coverage, library }: { coverage: ChartCoverage; library: { AA: number; A: number } }) {
-  const open = library.AA + library.A, total = open + coverage.total
+// Every count and every sentence about ratings follows the database (owner 12/30): AA, A, and B once those charts open.
+export default function MethodContent({ coverage, library }: { coverage: ChartCoverage; library: { AA: number; A: number; B: number } }) {
+  const open = library.AA + library.A + library.B, total = open + coverage.total
   const rows: { label: string; detail: string; library: number; written: number }[] = [
     { label: 'AA', detail: `${cap(RATING_MEANINGS.AA)}.`, library: library.AA, written: coverage.AA },
     { label: 'A', detail: `${cap(RATING_MEANINGS.A)}.`, library: library.A, written: coverage.A },
-    { label: 'B', detail: `${cap(RATING_MEANINGS.B)}.`, library: 0, written: coverage.B },
+    { label: 'B', detail: `${cap(RATING_MEANINGS.B)}.`, library: library.B, written: coverage.B },
     { label: 'C or DD', detail: 'The source is unknown, the time was adjusted, or reports conflict. Treat the rising sign and houses as a maybe.', library: 0, written: coverage.caution },
     { label: 'Not yet verified', detail: 'We show a time but haven’t recorded its source. These pages say so.', library: 0, written: coverage.unverified },
     { label: 'No birth time', detail: 'We leave out the rising sign and houses. If a planet changed sign that day, we show both signs.', library: 0, written: coverage.noTime },
@@ -67,8 +67,10 @@ export default function MethodContent({ coverage, library }: { coverage: ChartCo
           </p>
           {open ? <>
             <p className="mt-3">
-              A library chart needs a time rated {library.A ? 'AA or A' : 'AA'}. {library.A ? 'We use a B time' : 'We use an A or B time'} only with a written profile, where there is room to
-              explain it, and we don&apos;t add new charts rated C or DD.
+              {library.B
+                ? <>A library chart needs a time rated AA, A, or B. Each chart shows its rating, and we don&apos;t add new charts rated C or DD.</>
+                : <>A library chart needs a time rated {library.A ? 'AA or A' : 'AA'}. {library.A ? 'We use a B time' : 'We use an A or B time'} only with a written profile, where there is room to
+                  explain it, and we don&apos;t add new charts rated C or DD.</>}
             </p>
             <p className="mt-3">
               Not everyone is here. We add people who have {library.A ? 'a reliable birth time' : 'a reliable birth record'} and a public life of their own, and we leave some out for privacy.
@@ -137,6 +139,13 @@ export default function MethodContent({ coverage, library }: { coverage: ChartCo
         <section id="corrections">
           <h2 className={headingClass}>Corrections</h2>
           <dl className="space-y-3">
+            {library.B ? <div className="grid sm:grid-cols-[7.5rem_1fr] gap-x-4">
+              <dt className="text-sm tabular-nums text-slate-500 dark:text-slate-400">Dec 30, 2026</dt>
+              <dd>
+                Added birth charts for about 2,600 people whose birth time is rated B, from a biography or autobiography. Before this, a library
+                chart needed a time rated AA or A. Birthday lists now show each rating.
+              </dd>
+            </div> : null}
             <div className="grid sm:grid-cols-[7.5rem_1fr] gap-x-4">
               <dt className="text-sm tabular-nums text-slate-500 dark:text-slate-400">Dec 30, 2026</dt>
               <dd>
