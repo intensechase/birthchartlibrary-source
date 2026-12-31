@@ -50,7 +50,7 @@ describe('library charts', () => {
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
     // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, and the two admin pages. lib/daily-names.ts puts names to the most opened, for the owner only.
-    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx'])
+    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/celebrity-lookup.ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/synastry.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx', 'pages/synastry/[hash].tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')
@@ -62,8 +62,11 @@ describe('library charts', () => {
   it('every chart says how to have it corrected or removed', () => {
     expect(read('components/redesign/CelebPage.tsx')).toMatch(/chartOnly \? <p className="note">[^\n]*correct or remove this chart[^\n]*librarian@birthchartlibrary\.com<\/a>/)
   })
-  it('the compare calculator does not list them', () => {
-    expect(read('pages/calculators/synastry.tsx')).not.toContain('library=1')
+  it('the compare calculator finds them, under the same limits, with their credit', () => {
+    expect(read('pages/calculators/synastry.tsx')).toContain('library=1')
+    expect(read('pages/calculators/synastry.tsx')).toContain('href={c.adb!}')
+    expect(read('pages/api/celebrity-lookup.ts')).toMatch(/visitorMayOpen[\s\S]*getLibraryPerson\(slug\)[\s\S]*siteMayOpen/)
+    expect(read('pages/api/synastry.ts')).toContain('calculateBirthChart(p.jd_ut')
   })
   it('every chart and every search result carries its Astro-Databank link (the license asks for it)', () => {
     const lib = read('lib/library-charts.ts')

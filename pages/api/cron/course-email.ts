@@ -5,6 +5,7 @@ import { queryOne } from '@/lib/db'
 import { env } from '@/lib/env'
 import { apiHandler } from '@/lib/apiHandler'
 import { forgetOldNames } from '@/lib/daily-names'
+import { forgetOldMemberDays } from '@/lib/member-days'
 import { sendWeeklyReport } from '@/lib/weekly-report'
 import { dueSubscribers, sendNextLesson, COURSE_DAILY_CAP } from '@/lib/course'
 
@@ -54,8 +55,9 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     `UPDATE cron_runs SET finished_at = now(), sent = $2, failed = $3 WHERE job = 'course-email' AND run_date = $1`,
     [runDate, sent, failed],
   )
-  // Two small daily chores of our own. Neither may stop the lessons or change how the job is reported.
+  // Three small daily chores of our own. None may stop the lessons or change how the job is reported.
   await forgetOldNames().catch(err => Sentry.captureException(err))
+  await forgetOldMemberDays().catch(err => Sentry.captureException(err))
   await sendWeeklyReport().catch(err => Sentry.captureException(err))
   // A failed send stays due and goes out tomorrow. Only a run where nothing got through counts as a failure for Healthchecks.
   const status = failed > 0 && sent === 0 ? 500 : 200

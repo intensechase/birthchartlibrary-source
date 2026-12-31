@@ -10,6 +10,7 @@ import { AdbCredit } from '@/components/AdbCredit'
 import { RATING_SHORT } from '@/lib/birth-time-source'
 import { BODY_ORDER, BODY_NAME, BODY_ICON, SIGN_NAMES, GROUP_COLOR, DISC, ELEMENT_OF, interceptedIn, isWholeSignCusps } from '@/lib/redesign/astro'
 import CardSheet from './CardSheet'
+import FindPlacement from './FindPlacement'
 import { withExtras, type PageExtras } from '@/lib/redesign/card-texts'
 import { signLine } from '@/lib/redesign/sign-line'
 import ScrollRow from './ScrollRow'
@@ -198,13 +199,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
   // wheel, as well as the one at the end; each click is counted (B) by where it was. The top copy is
   // the compact one that plan asked for (one line, same buttons); design review #32, 12/10: it had
   // been the full box twice, word for word.
-  // A chart without a written profile isn't in the compare calculator yet, so it offers the reader's own chart instead.
-  const invite = (place: 'top' | 'bottom') => chartOnly ? (
-    <div className={`invite${place === 'top' ? ' slim' : ''}`}>
-      {place === 'top' ? <p>See the same reading for your own chart.</p> : <div><h2>What does your chart say?</h2><p>Every planet, sign and house, read the same way. Free.</p></div>}
-      <div className="invite-acts"><Link href="/birth-chart?ref=library" className="btn">Make my chart</Link></div>
-    </div>
-  ) : (
+  const invite = (place: 'top' | 'bottom') => (
     <div className={`invite${place === 'top' ? ' slim' : ''}`}>
       {place === 'top' ? (
         <p>How does your chart meet {celeb.name}’s?</p>
@@ -215,8 +210,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
         </div>
       )}
       <div className="invite-acts">
-        <Link href={`/calculators/synastry?celebrity=${celeb.slug}`} className="btn" onClick={() => track('compare_clicked', place)}>Compare our charts</Link>
-        <Link href="/birth-chart?ref=celeb" className="tlink">Or just make my chart</Link>
+        <Link href={`/calculators/synastry?celebrity=${celeb.slug}`} className="btn" onClick={() => track('compare_clicked', chartOnly ? `library-${place}` : place)}>Compare our charts</Link>
+        <Link href={`/birth-chart?ref=${chartOnly ? 'library' : 'celeb'}`} className="tlink">Or just make my chart</Link>
       </div>
     </div>
   )
@@ -277,6 +272,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
                 <CardLink card="birth-time">Why</CardLink>
               </p>
             ) : null}
+            {personal ? <FindPlacement view={view} /> : null}
             {personal?.line}
           </header>
           {view.hasTime && view.asc != null ? (

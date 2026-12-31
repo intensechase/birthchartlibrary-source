@@ -16,11 +16,11 @@ function ToolsHub() {
         </Head>
       }
       title="Free astrology calculators"
-      sub="The chart calculators all start from the same three things: the birth date, time and place. Enter them once and you get the whole chart, with the Sun, Moon and rising signs first. Free, no account."
+      sub="Pick one, or start with your whole birth chart below. All free, no account."
       submitText="See the chart"
       saveRef="calc-hub"
       focus="big3"
-      after={<ToolDoors title="Other tools" only={['/calculators/rising-sign', '/calculators/sun-moon-rising', '/calculators/synastry', '/calculators/saturn-return', '/calculators/chinese-zodiac', '/celebrity-match', '/love/celebrity-couples', '/embed']} />}
+      before={<><ToolDoors title="Pick a calculator" only={['/calculators/rising-sign', '/calculators/sun-moon-rising', '/calculators/synastry', '/calculators/saturn-return', '/calculators/chinese-zodiac', '/celebrity-match', '/love/celebrity-couples', '/embed']} /><h2 className="formhead">Your whole birth chart</h2><p className="sub">Enter the birth date, time and place once, and you get every planet, sign and house, with the Sun, Moon and rising signs first.</p></>}
     />
   )
 }

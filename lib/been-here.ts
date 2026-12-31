@@ -28,7 +28,7 @@ export function returnState(stored: string | null, now: number): 'none' | 'retur
 
 // Chart page loads and panel opens (12/8): a bare count, nothing stored, skipped if cookies were declined.
 // name: the chart's slug, the words of a search that found nobody, or the site a visit came from. Kept as daily totals (lib/daily-names.ts).
-export function countEvent(event: 'chart_view' | 'library_view' | 'panel_open' | 'miss' | 'from', name?: string) {
+export function countEvent(event: 'chart_view' | 'library_view' | 'panel_open' | 'miss' | 'from' | 'my_chart', name?: string) {
   if (cookiesDeclined()) return
   fetch('/api/tally', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(name ? { event, name: name.slice(0, 120) } : { event }) }).catch(() => {})
 }

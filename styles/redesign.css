@@ -1338,6 +1338,8 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .synlist button { display: block; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); color: var(--fg); }
 .rdp .synlist button:hover { border-color: var(--link); }
 .rdp .synlist b { display: block; font-weight: 600; font-size: 15px; }
+.rdp .findp { display: grid; gap: 8px; margin: 18px 0; text-align: left; } .rdp .findp .synlist { max-height: none; } .rdp .findp .synlist button { display: flex; align-items: center; gap: 12px; }
+.rdp .formhead { margin-top: 32px; font-size: 24px; font-weight: 650; }
 .rdp .synlist small { display: block; color: var(--sub); font-size: 13px; }
 .rdp #about h3 { margin-top: 16px; }
 /* Stage 'finish': daily horoscope. */

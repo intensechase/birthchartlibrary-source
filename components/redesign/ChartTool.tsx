@@ -95,7 +95,7 @@ export function ToolDoors({ title = 'More tools', only, skip }: { title?: string
   )
 }
 
-export default function ChartTool({ head, title, sub, submitText, submitTextOther, saveRef, top, after, focus, home }: {
+export default function ChartTool({ head, title, sub, submitText, submitTextOther, saveRef, top, after, before, focus, home }: {
   submitTextOther?: string
   head: ReactNode       // <Head> for the form view (the result view is noindex)
   title: string
@@ -104,6 +104,7 @@ export default function ChartTool({ head, title, sub, submitText, submitTextOthe
   saveRef: string       // signup ?ref= for attribution, e.g. "guest-chart"
   top?: ReactNode
   after?: ReactNode
+  before?: ReactNode    // between the intro and the form (the calculators page lists its tools first)
   focus?: ChartFocus    // calculators: say the answer first, above the chart
   home?: boolean        // /birth-chart: opens the reader's kept chart by itself
 }) {
@@ -217,7 +218,7 @@ export default function ChartTool({ head, title, sub, submitText, submitTextOthe
     <>
       {head}
       <div className="rdp">
-        <MineForm key={`${want}|${query.for ?? ''}`} title={title} sub={sub} submitText={submitText} submitTextOther={submitTextOther} onSubmit={submit} top={top} after={after} keptOwn={kept}
+        <MineForm key={`${want}|${query.for ?? ''}`} title={title} sub={sub} submitText={submitText} submitTextOther={submitTextOther} onSubmit={submit} top={top} after={after} before={before} keptOwn={kept}
           note={tabName ? <p className="hint still">{tabName}’s chart is still open in this tab. <Link className="tlink" href={{ pathname: router.pathname, query: { chart: 'someone' } }} shallow>Open it</Link></p> : null} />
       </div>
     </>

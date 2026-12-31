@@ -8,6 +8,7 @@ import { comparePair, dayOf, type ShownSigns, type Side } from '@/lib/swisseph/c
 import { dayCharts } from '@/lib/swisseph/synastry-score'
 import type { Span } from '@/lib/day-span'
 import { ADB_URL_SQL } from '@/lib/celebrities'
+import { getLibraryPerson } from '@/lib/library-charts'
 import { tierText, type SynastryScore } from '@/lib/swisseph/synastry-score'
 import type { SynastryAspect } from '@/lib/swisseph/synastry'
 import type { HouseOverlay } from '@/lib/swisseph/overlays'
@@ -148,7 +149,7 @@ export const getServerSideProps: GetServerSideProps = async ({ params, req, res 
   const { aspects, overlays, score, signsA, signsB } = comparePair(await compareTexts(), a, b, row.relationship_type as RelationshipType)
   // A celebrity's birth data needs its link back to Astro-Databank.
   const adbOf = async (p: Person) => (p.slug && p.timeKnown
-    ? (await queryOne<{ adb: string | null }>(`SELECT ${ADB_URL_SQL} FROM celebrities WHERE slug = $1`, [p.slug]))?.adb ?? null : null)
+    ? (await queryOne<{ adb: string | null }>(`SELECT ${ADB_URL_SQL} FROM celebrities WHERE slug = $1`, [p.slug]))?.adb ?? (await getLibraryPerson(p.slug))?.link ?? null : null)
   const shown = ({ name, birthDate, birthCity, slug }: Person) => ({ name, birthDate, birthCity, ...(slug ? { slug } : {}) })
   const [adbA, adbB] = await Promise.all([adbOf(row.person_a), adbOf(row.person_b)])
 

@@ -12,8 +12,8 @@ import { OWN_CHART_EVENT, purgeKept } from '@/lib/kept-chart'
 // points to the matching sign, planet or term (structure notes, Issue 3).
 const PILLARS: { label: string; href: string; match: string[] }[] = [
   { label: 'Library', href: '/celebrity-birth-charts', match: ['/celebrity-birth-charts', '/born-today', '/born-on', '/celebrity-spotlight', '/celebrity-match', '/love/celebrity-couples'] },
-  { label: 'Learn', href: '/start', match: ['/start', '/learn', '/zodiac-signs', '/rising-signs', '/moon-signs', '/astrology-', '/interpretations', '/glossary', '/blog', '/compatibility', '/chinese-zodiac', '/horoscope', '/sky', '/reading-room', '/love', '/method', '/calculators'] },
-  { label: 'My chart', href: '/birth-chart', match: [] }, // lit only on the reader's own chart
+  { label: 'Learn', href: '/start', match: ['/start', '/learn', '/zodiac-signs', '/rising-signs', '/moon-signs', '/astrology-', '/interpretations', '/glossary', '/blog', '/compatibility', '/chinese-zodiac', '/horoscope', '/sky', '/reading-room', '/love', '/method'] },
+  { label: 'My chart', href: '/birth-chart', match: ['/calculators'] }, // also lit on the reader's own chart
 ]
 // What each one opens (owner 12/30). A link with no address opens the search. The same pages are in the footer.
 const MENUS: Record<string, [label: string, href: string | null][]> = {
@@ -139,7 +139,7 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
           {PILLARS.map(p => (
             <div key={p.label} className="pillar">
             {/* Still a link: before the page is ready, or in a new tab, it goes to the section's own page. */}
-            <Link href={p.href} aria-expanded={menu === p.label} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setOpen(false); setMenu(menu === p.label ? null : p.label) }} aria-current={(p.label === 'My chart' ? ownChart || guestOwn : top > 0 && reach(p.match) === top) ? 'page' : undefined}>{p.label}<svg className="chev" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3.5l3 3 3-3" /></svg></Link>
+            <Link href={p.href} aria-expanded={menu === p.label} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setOpen(false); setMenu(menu === p.label ? null : p.label) }} aria-current={((p.label === 'My chart' && (ownChart || guestOwn)) || (top > 0 && reach(p.match) === top)) ? 'page' : undefined}>{p.label}<svg className="chev" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3.5l3 3 3-3" /></svg></Link>
             {menu === p.label ? (
               <ul className="menu">
                 {MENUS[p.label].map(([label, href]) => (

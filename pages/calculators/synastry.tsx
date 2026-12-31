@@ -1,3 +1,5 @@
+import { LIBRARY_SIZE } from '@/lib/count-label'
+import type { SearchHit } from '@/lib/search-hit'
 import { formatBirthDate } from '@/lib/format-birth'
 import type { HouseOverlay } from '@/lib/swisseph/overlays'
 import { useState, useEffect, useRef } from 'react'
@@ -44,10 +46,7 @@ interface SavedChart {
   isPrimary: boolean
 }
 
-interface CelebResult {
-  name: string
-  slug: string
-}
+type CelebResult = Pick<SearchHit, 'name' | 'slug' | 'href' | 'born' | 'adb'>
 
 const emptyForm = (): PersonForm => ({
   name: '',
@@ -112,18 +111,20 @@ function CelebSearch({ onPick }: { onPick: (slug: string) => void }) {
     if (v.trim().length < 2) { setList([]); return }
     timer.current = setTimeout(async () => {
       setBusy(true)
-      try { const r = await fetch(`/api/search/celebrities?q=${encodeURIComponent(v)}`); setList(r.ok ? await r.json() : []) } catch { setList([]) } finally { setBusy(false) }
+      try { const r = await fetch(`/api/search/celebrities?q=${encodeURIComponent(v)}&library=1`); setList(r.ok ? await r.json() : []) } catch { setList([]) } finally { setBusy(false) }
     }, 200)
   }
   return (
     <div className="field">
-      <span>Search the library</span>
+      <span>Search {LIBRARY_SIZE} people</span>
       <input value={q} onChange={e => search(e.target.value)} placeholder="Type a name" autoComplete="off" />
       {list.length ? (
         <div className="synlist">
-          {list.slice(0, 8).map(c => <button key={c.slug} type="button" onClick={() => { onPick(c.slug); setQ(''); setList([]) }}><b>{c.name}</b></button>)}
+          {list.slice(0, 8).map(c => <button key={c.slug} type="button" onClick={() => { onPick(c.slug); setQ(''); setList([]) }}><b>{c.name}</b>{c.born ? <small>born {Number(c.born.slice(0, 4))}</small> : null}</button>)}
         </div>
       ) : q.trim().length >= 2 && !busy ? <p className="hint">Nobody by that name in the library yet.</p> : null}
+      {/* The license asks for a link to each person's own record. */}
+      {list.some(c => c.href && c.adb) ? <p className="hint">Birth data from Astro-Databank: {list.filter(c => c.href && c.adb).map((c, i) => <span key={c.slug}>{i ? ', ' : ''}<a className="tlink" href={c.adb!} target="_blank" rel="noopener">{c.name}</a></span>)}</p> : null}
     </div>
   )
 }
@@ -265,7 +266,7 @@ export default function SynastryPage() {
     if (!slug) return
     setCelebLoading(true)
     fetch(`/api/celebrity-lookup?slug=${encodeURIComponent(slug)}`)
-      .then(r => r.ok ? r.json() : null)
+      .then(async r => { if (r.ok) return r.json(); setError(r.status === 429 ? (await r.json()).error : 'That chart did not load. Try again in a moment.'); return null })
       .then(data => {
         if (!data) return
         setFormB({
@@ -303,8 +304,10 @@ export default function SynastryPage() {
   }
 
   async function applyCeleb(slug: string, modeSetter: React.Dispatch<React.SetStateAction<Mode>>, setter: React.Dispatch<React.SetStateAction<PersonForm>>, selectSetter: React.Dispatch<React.SetStateAction<boolean>>, isB: boolean) {
-    const data = await fetch(`/api/celebrity-lookup?slug=${encodeURIComponent(slug)}`).then(r => r.ok ? r.json() : null)
-    if (!data) return
+    setError(null)
+    const res = await fetch(`/api/celebrity-lookup?slug=${encodeURIComponent(slug)}`).catch(() => null)
+    const data = await res?.json().catch(() => null)
+    if (!res?.ok || !data) { setError(data?.error && res?.status === 429 ? data.error : 'That chart did not load. Try again in a moment.'); return }
     setter({
       name: data.name,
       birthDate: data.birthDate,

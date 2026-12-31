@@ -10,6 +10,8 @@ import { comparePair, dayOf, type Side } from '@/lib/swisseph/compare'
 import { queryOne } from '@/lib/db'
 import { ADB_URL_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { apiHandler } from '@/lib/apiHandler'
+import { getLibraryPerson } from '@/lib/library-charts'
+import { calculateBirthChart } from '@/lib/swisseph/calculate'
 import { compareTexts } from '@/lib/content/compare-texts'
 
 interface PersonInput {
@@ -31,6 +33,9 @@ async function side(person: PersonInput): Promise<Side & { adb: string | null }>
       const chart = (typeof r.chart_data === 'string' ? JSON.parse(r.chart_data) : r.chart_data) as BirthChartData
       return { chart, timed: !!r.timed, day: r.timed ? undefined : await dayOf(chart, r.d, r.lat, r.lng), adb: r.timed ? r.adb : null }
     }
+    // A library chart: from the recorded moment, the same as its page, so no time zone is looked up.
+    const p = r ? null : await getLibraryPerson(person.slug)
+    if (p) return { chart: await calculateBirthChart(p.jd_ut, Number(p.lat), Number(p.lng)), timed: true, day: undefined, adb: p.link }
   }
   const time = person.birthTime?.slice(0, 5)
   const chart = (await buildChart(person.birthDate, time, person.birthLat, person.birthLng)).chartData

@@ -9,7 +9,8 @@ import type { GetServerSidePropsContext } from 'next'
 
 const JWT_SECRET = env.jwtSecret
 const COOKIE_NAME = 'bcl_session'
-const TOKEN_EXPIRY = '7d'
+const SIGNED_IN_DAYS = 60 // was 7 (owner 12/30): readers come back to look one thing up. A password change still signs out every device.
+const TOKEN_EXPIRY = `${SIGNED_IN_DAYS}d` as const
 
 export interface AuthUser {
   id: string
@@ -63,7 +64,7 @@ export function setAuthCookie(res: NextApiResponse, token: string) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7, // 7 days
+    maxAge: 60 * 60 * 24 * SIGNED_IN_DAYS,
   })
   // Non-HttpOnly flag so client JS can detect login state
   const flagCookie = serialize('bcl_logged_in', '1', {
@@ -71,7 +72,7 @@ export function setAuthCookie(res: NextApiResponse, token: string) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * SIGNED_IN_DAYS,
   })
   const existing = res.getHeader('Set-Cookie') || []
   const current = Array.isArray(existing) ? existing : typeof existing === 'string' ? [existing] : []

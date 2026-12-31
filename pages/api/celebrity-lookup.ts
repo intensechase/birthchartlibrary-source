@@ -4,6 +4,8 @@ import { apiHandler } from '@/lib/apiHandler'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
+import { getLibraryPerson } from '@/lib/library-charts'
+import { siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 
 interface Row {
   name: string; birth_date: string; birth_time: string | null; birth_city: string
@@ -29,7 +31,16 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
      FROM celebrities WHERE slug = $1 AND ${QUALITY_BIO_SQL}`,
     [slug]
   )
-  if (!celeb || celeb.birth_lat === null || celeb.birth_lng === null) return res.status(404).json({ error: 'Not found' })
+  // No written profile: a library chart (owner 12/30), under the same limits as opening its page.
+  if (!celeb) {
+    const tooMany = 'You’ve opened as many library charts as we can show for now. Please try again later.'
+    if (!await visitorMayOpen(getClientIp(req))) return res.status(429).json({ error: tooMany })
+    const p = await getLibraryPerson(slug)
+    if (!p) return res.status(404).json({ error: 'Not found' })
+    if (!await siteMayOpen(p.daily_limit)) return res.status(429).json({ error: tooMany })
+    return res.status(200).json({ slug: p.slug, name: p.name, birthDate: p.birth_date, birthTime: p.birth_time, birthCity: p.place, birthLat: Number(p.lat), birthLng: Number(p.lng), hasBirthTime: true })
+  }
+  if (celeb.birth_lat === null || celeb.birth_lng === null) return res.status(404).json({ error: 'Not found' })
 
   return res.status(200).json({
     slug,

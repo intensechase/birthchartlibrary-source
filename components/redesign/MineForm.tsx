@@ -12,7 +12,7 @@ export interface MineFormValues {
   birthCity: string; birthLat: number; birthLng: number
 }
 
-export default function MineForm({ title, sub, submitText, submitTextOther, onSubmit, top, after, hasMain, keptOwn, note, edit }: {
+export default function MineForm({ title, sub, submitText, submitTextOther, onSubmit, top, before, after, hasMain, keptOwn, note, edit }: {
   title: string
   sub: string
   submitText: string
@@ -23,7 +23,7 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
   keptOwn?: boolean   // no account, but a chart of their own kept on this device
   note?: ReactNode    // under the title
   edit?: { form: MineFormValues; forSomeone: boolean } // correcting a saved chart: who it is for is settled, and no captcha (signed in)
-  after?: ReactNode   // below the form (what the tool is for, where to go next)
+  after?: ReactNode; before?: ReactNode   // below the form (what the tool is for, where to go next)
 }) {
   const editing = !!edit
   const [self, setSelf] = useState(edit ? !edit.forSomeone : !hasMain)
@@ -55,6 +55,7 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
       {top}
       <h1>{title}</h1>
       <p className="sub">{sub}</p>
+      {before}
       {note}
       <form className="mform" onSubmit={go}>
         {edit ? null : <div className="seg" role="radiogroup" aria-label="Who is this chart for?">

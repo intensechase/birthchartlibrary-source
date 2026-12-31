@@ -4,6 +4,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useEffect } from 'react'
 import { track } from '@/lib/track'
+import { countEvent } from '@/lib/been-here'
 import { getUser } from '@/lib/auth'
 import type { BirthChartData } from '@/lib/swisseph/calculate'
 import type { CelebView } from '@/lib/redesign/celeb-view'
@@ -100,7 +101,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async (context) => 
 }
 
 export default function ChartDetailPage({ noData, chartData, label, birthDate, birthTime, birthCity, isOwner, isPublic: initialIsPublic, chartId, sunSign, moonSign, risingSign, mercurySign, venusSign, marsSign, metaTitle, metaDescription, view, subjectName, own, cardTexts }: Props) {
-  useEffect(() => { if (own) track('my_chart_opened') }, [own, chartId])
+  useEffect(() => { if (own) { track('my_chart_opened'); countEvent('my_chart') } }, [own, chartId])
 
   const shareUrl = `https://birthchartlibrary.com/birth-chart/${chartId}`
 
