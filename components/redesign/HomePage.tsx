@@ -82,7 +82,7 @@ export function Search() {
     const ctl = new AbortController()
     const t = setTimeout(() => {
       fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}&library=1`, { signal: ctl.signal })
-        .then(r => (r.ok ? r.json() : [])).then(rows => setHits(Array.isArray(rows) ? rows : [])).catch(() => {})
+        .then(r => (r.ok ? r.json() : null)).then(rows => setHits(Array.isArray(rows) ? rows : null)).catch(() => {})
     }, 200)
     return () => { clearTimeout(t); ctl.abort() }
   }, [q])

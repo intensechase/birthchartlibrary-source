@@ -7,6 +7,7 @@ import { libraryStatus } from '@/lib/library-charts'
 import { libraryOpenedToday } from '@/lib/library-limits'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import DashboardLayout from '@/components/DashboardLayout'
+import DayBars from '@/components/admin/DayBars'
 
 // The owner's front page (12/30): what needs him, whether readers are coming, whether the site is well, then the tools.
 // Every number has its own page behind it. Daily counts are the same ones as /admin/stats.
@@ -15,6 +16,7 @@ interface Member { id: string; email: string; created_at: string; hasChart: bool
 interface Props {
   needs: { text: string; href: string }[]
   readers: { label: string; today: number; week: number; before: number }[]
+  bars: { day: string; n: number }[]
   site: { label: string; value: string; note: string; ok: boolean }[]
   coming: { id: string; title: string; date: string }[]
   totals: { profiles: number; library: number | null; articles: number; members: number; charts: number; course: number; newsletter: number }
@@ -26,7 +28,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 
 
 export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async () => {
   const BOISE = `(now() AT TIME ZONE 'America/Boise')::date`
-  const [counts, requests, lessons, coming, members, profiles, articles, memberCount, charts, course, newsletter, library, opened] = await Promise.all([
+  const [counts, requests, lessons, coming, members, profiles, articles, memberCount, charts, course, newsletter, library, opened, bars] = await Promise.all([
     query<{ event: string; today: number; week: number; before: number }>(
       `SELECT event, coalesce(sum(n) FILTER (WHERE day = ${BOISE}), 0)::int AS today,
               coalesce(sum(n) FILTER (WHERE day > ${BOISE} - 7), 0)::int AS week,
@@ -52,6 +54,11 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
     queryCount('SELECT count(*) FROM guest_subscribers WHERE unsubscribed_at IS NULL'),
     libraryStatus(),
     libraryOpenedToday(),
+    // Every day since the first one counted (Dec 8, 2026), 30 at most; a day with none is a zero.
+    query<{ day: string; n: number }>(
+      `SELECT to_char(d, 'YYYY-MM-DD') AS day, coalesce(c.n, 0)::int AS n
+         FROM generate_series(greatest(${BOISE} - 29, (SELECT min(day) FROM daily_counts WHERE event = 'chart_view')), ${BOISE}, interval '1 day') d
+         LEFT JOIN daily_counts c ON c.day = d::date AND c.event = 'chart_view' ORDER BY d`),
   ])
 
   const readers = ([
@@ -87,7 +94,7 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
 
   return {
     props: {
-      needs, readers, site, coming,
+      needs, readers, bars, site, coming,
       totals: { profiles, library: library?.open ?? null, articles, members: memberCount, charts, course, newsletter },
       members: members.map(m => ({ id: m.id, email: m.email || 'Unknown', created_at: new Date(m.created_at).toISOString(), hasChart: m.has_chart })),
     },
@@ -102,7 +109,7 @@ const TOOLS: [string, [string, string][]][] = [
 
 const HEAD = 'font-semibold text-lg mb-3'
 
-export default function AdminPage({ needs, readers, site, coming, totals, members }: Props) {
+export default function AdminPage({ needs, readers, bars, site, coming, totals, members }: Props) {
   const facts: [string, number | null][] = [
     ['Written profiles', totals.profiles], ['Library charts', totals.library], ['Articles', totals.articles], ['Members', totals.members],
     ['Saved charts', totals.charts], ['Course readers', totals.course], ['Newsletter', totals.newsletter],
@@ -141,6 +148,7 @@ export default function AdminPage({ needs, readers, site, coming, totals, member
               </div>
             ))}
           </div>
+          <div className="mt-3"><DayBars label="Chart pages viewed each day" days={bars} /></div>
           <p className="text-slate-500 text-sm mt-2">Large numbers are the last 7 days. Some bots are counted, so read them as a trend.</p>
         </section>
 

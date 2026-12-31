@@ -6,7 +6,7 @@ import { getClientIp } from '@/lib/request'
 import { buildChart } from '@/lib/swisseph/buildChart'
 import { apiHandler } from '@/lib/apiHandler'
 import { UNDER_AGE_MESSAGE, isUnderAge } from '@/lib/age'
-import { getUser } from '@/lib/auth'
+import { isOwnVisit } from '@/lib/own-visits'
 import { tally, type TallyEvent } from '@/lib/tally'
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -62,9 +62,8 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   const { teaserOf } = await import('@/lib/reading/teaser')
   teaser = teaserOf(buildReading(view, { date: birthDate, time: birthTime || null, city: birthCity }, subjectName, aspectSummary, await youTexts()))
   // Counted here because it is past the bot check. Numbers only (lib/tally.ts),
-  // and never the owner's own charts.
-  const user = await getUser({ req, res })
-  if (!user?.is_admin) {
+  // and never the owner's own charts, or the family's (lib/own-visits.ts).
+  if (!await isOwnVisit(req, res)) {
     const made: TallyEvent = req.body.tool !== 'chart' ? 'chart_calculator' : forSomeone ? 'chart_someone' : 'chart_self'
     await tally(...(made !== 'chart_calculator' && req.body.first === true ? [made, 'first_chart'] as TallyEvent[] : [made]))
   }

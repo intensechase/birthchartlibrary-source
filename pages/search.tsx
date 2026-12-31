@@ -70,7 +70,7 @@ export default function SearchPage({ terms }: { terms: Term[] }) {
   useEffect(() => {
     if (words.length < 2) { setPeople([]); setArticles([]); setDone(''); return }
     const ctl = new AbortController()
-    const get = (path: string) => fetch(`/api/search/${path}?q=${encodeURIComponent(words)}&library=1`, { signal: ctl.signal }).then(r => (r.ok ? r.json() : [])).then(x => (Array.isArray(x) ? x : []))
+    const get = (path: string) => fetch(`/api/search/${path}?q=${encodeURIComponent(words)}&library=1`, { signal: ctl.signal }).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json() }).then(x => (Array.isArray(x) ? x : []))
     const t = setTimeout(() => {
       Promise.all([get('celebrities'), get('blog-articles')]).then(([p, a]) => { setPeople(p); setArticles(a); setDone(words) }).catch(() => {})
     }, 200)

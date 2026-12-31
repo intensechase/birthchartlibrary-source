@@ -416,3 +416,22 @@ export async function sendCourseLessonEmail(email: string, l: CourseLessonEmail)
   `
   return sendEmail(email, `Lesson ${l.n} of ${l.total}: ${l.title}`, emailLayout(body, { subtitle: 'The learning path' }), courseHeaders(l.unsubApiUrl))
 }
+
+/** Monday's numbers, to the owner only (lib/weekly-report.ts). Search words come from readers, so everything is escaped. */
+export async function sendOwnerWeekly(r: {
+  numbers: { label: string; week: number; before: number }[]
+  lists: { title: string; rows: { name: string; n: number }[] }[]
+  waiting: number
+}): Promise<boolean> {
+  const n = (x: number) => x.toLocaleString('en-US')
+  const row = (a: string, b: string) => `<tr><td style="padding:6px 16px 6px 0;">${a}</td><td style="padding:6px 0;text-align:right;">${b}</td></tr>`
+  return sendEmail(env.adminEmail, `Your week at the library: ${n(r.numbers[0]?.week ?? 0)} chart pages viewed`, emailLayout(`
+    <div style="padding: 24px;">
+      <h2 style="font-size: 18px;">Last week, with the week before in brackets</h2>
+      <table style="border-collapse: collapse; width: 100%;">${r.numbers.map(x => row(esc(x.label), `<b>${n(x.week)}</b> (${n(x.before)})`)).join('')}</table>
+      ${r.lists.map(l => `<h3 style="font-size: 15px; margin-top: 24px;">${esc(l.title)}</h3>${l.rows.length
+        ? `<table style="border-collapse: collapse; width: 100%;">${l.rows.map(x => row(esc(x.name), n(x.n))).join('')}</table>` : '<p>None last week.</p>'}`).join('')}
+      <p style="margin-top: 24px;">${r.waiting ? `${n(r.waiting)} waiting on the Requests page.` : 'No requests are waiting.'} Some bots are counted, so read these as a trend.</p>
+      <p><a href="${env.appUrl}/admin">Open the front desk</a></p>
+    </div>`))
+}

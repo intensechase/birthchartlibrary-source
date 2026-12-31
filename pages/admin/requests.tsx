@@ -1,92 +1,80 @@
+import { useState } from 'react'
 import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
 import { withAdminAuth } from '@/lib/ssr'
 import { query } from '@/lib/db'
 import DashboardLayout from '@/components/DashboardLayout'
+import AdminBreadcrumb from '@/components/AdminBreadcrumb'
 
-interface CelebRequest {
-  id: string
-  name: string
-  status: string
-  created_at: string
-}
+interface CelebRequest { id: string; name: string; status: string; date: string }
 
-interface Props {
-  pending: CelebRequest[]
-  handled: CelebRequest[]
-}
+export const getServerSideProps: GetServerSideProps<{ requests: CelebRequest[] }> = withAdminAuth(async () => ({
+  props: {
+    requests: await query<CelebRequest>(
+      `SELECT id, name, coalesce(status, 'pending') AS status, to_char(created_at AT TIME ZONE 'America/Boise', 'FMMon FMDD, YYYY') AS date
+         FROM celebrity_requests ORDER BY created_at DESC`),
+  },
+}))
 
-export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async () => {
+const BTN = 'btn-outline text-sm py-2 px-4 disabled:opacity-50'
 
-  const requests = await query<CelebRequest>(
-    'SELECT id, name, status, created_at FROM celebrity_requests ORDER BY created_at DESC'
-  )
+export default function AdminRequestsPage({ requests }: { requests: CelebRequest[] }) {
+  const [rows, setRows] = useState(requests)
+  const [busy, setBusy] = useState<string | null>(null)
+  const [error, setError] = useState('')
+  const waiting = rows.filter(r => r.status === 'pending'), settled = rows.filter(r => r.status !== 'pending')
 
-  const pending = (requests || []).filter(r => r.status === 'pending')
-  const handled = (requests || []).filter(r => r.status !== 'pending')
+  async function settle(id: string, status: string) {
+    setBusy(id); setError('')
+    try {
+      const r = await fetch(`/api/admin/requests/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) })
+      if (!r.ok) throw new Error(String(r.status))
+      setRows(all => all.map(x => (x.id === id ? { ...x, status } : x)))
+    } catch { setError('That did not save. Reload the page and try again.') } finally { setBusy(null) }
+  }
 
-  return { props: { pending, handled } }
-})
-
-export default function AdminRequestsPage({ pending, handled }: Props) {
   return (
     <DashboardLayout>
       <Head>
-        <title>Celebrity Requests | Admin | Birth Chart Library</title>
+        <title>Requests | Admin | Birth Chart Library</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
+      <main className="max-w-3xl mx-auto px-4 py-10">
+        <AdminBreadcrumb crumbs={[{ label: 'Admin', href: '/admin' }, { label: 'Requests' }]} />
+        <h1 className="font-display text-3xl tracking-wide mb-2">Requests</h1>
+        <p className="text-slate-500 mb-8">People readers have asked us to add. Settling one takes it off your front desk, and you can always put it back. The reader isn&apos;t told.</p>
+        <p role="alert" className={error ? 'mb-4 text-red-500' : 'sr-only'}>{error}</p>
 
-      <main className="max-w-3xl mx-auto px-4 py-12">
-        <nav className="text-xs text-slate-400 mb-6">
-          <Link href="/admin" className="hover:text-slate-800 transition-colors">Admin</Link>
-          <span className="mx-2">&rsaquo;</span>
-          <span className="text-slate-800">Celebrity Requests</span>
-        </nav>
-
-        <h1 className="font-display text-3xl tracking-wide mb-8">Celebrity Requests</h1>
-
-        {/* Pending */}
-        <h2 className="text-sm font-semibold text-slate-500 mb-3">Pending ({pending.length})</h2>
-        {pending.length > 0 ? (
-          <div className="space-y-2 mb-10">
-            {pending.map(req => (
-              <div key={req.id} className="card flex items-center justify-between">
-                <div>
-                  <p className="font-medium">{req.name}</p>
-                  <p className="text-xs text-slate-400">{req.created_at ? new Date(req.created_at).toLocaleDateString() : ''}</p>
+        <h2 className="font-semibold text-lg mb-3">Waiting ({waiting.length})</h2>
+        {waiting.length ? (
+          <ul className="space-y-3 mb-10">
+            {waiting.map(r => (
+              <li key={r.id} className="card">
+                <p className="font-semibold break-words">{r.name}</p>
+                <p className="text-sm text-slate-500 mb-4">Asked {r.date}. <Link className="underline" href={`/search?q=${encodeURIComponent(r.name)}`}>Search the library</Link></p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className={BTN} disabled={busy === r.id} onClick={() => settle(r.id, 'added')}>In the library</button>
+                  <button type="button" className={BTN} disabled={busy === r.id} onClick={() => settle(r.id, 'declined')}>Not adding</button>
                 </div>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">Pending</span>
-              </div>
+              </li>
             ))}
-          </div>
-        ) : (
-          <div className="card text-center py-6 mb-10">
-            <p className="text-slate-400 text-sm">No pending requests.</p>
-          </div>
-        )}
+          </ul>
+        ) : <p className="card mb-10">Nothing is waiting.</p>}
 
-        {/* Handled */}
-        {handled.length > 0 && (
+        {settled.length ? (
           <>
-            <h2 className="text-sm font-semibold text-slate-500 mb-3">Handled ({handled.length})</h2>
-            <div className="space-y-2">
-              {handled.map(req => (
-                <div key={req.id} className="card flex items-center justify-between opacity-60">
-                  <div>
-                    <p className="font-medium">{req.name}</p>
-                    <p className="text-xs text-slate-400">{req.created_at ? new Date(req.created_at).toLocaleDateString() : ''}</p>
-                  </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${
-                    req.status === 'added' ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'
-                  }`}>
-                    {req.status === 'added' ? 'Added' : 'Declined'}
-                  </span>
-                </div>
+            <h2 className="font-semibold text-lg mb-3">Settled ({settled.length})</h2>
+            <ul className="space-y-3">
+              {settled.map(r => (
+                <li key={r.id} className="card flex items-center justify-between gap-4">
+                  <div className="min-w-0"><p className="break-words">{r.name}</p><p className="text-sm text-slate-500">{r.status === 'added' ? 'In the library' : 'Not adding'}. Asked {r.date}.</p></div>
+                  <button type="button" className={`${BTN} shrink-0`} disabled={busy === r.id} onClick={() => settle(r.id, 'pending')}>Put back</button>
+                </li>
               ))}
-            </div>
+            </ul>
           </>
-        )}
+        ) : null}
       </main>
     </DashboardLayout>
   )

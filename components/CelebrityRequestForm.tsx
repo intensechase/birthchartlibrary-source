@@ -1,13 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { plainError, OFFLINE_MESSAGE } from '@/lib/plain-error'
+import { countEvent } from '@/lib/been-here'
 
 // initialName: what the reader searched for, on an empty search (design review #27, 12/10).
 export default function CelebrityRequestForm({ initialName = '' }: { initialName?: string }) {
   const [name, setName] = useState(initialName)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // An empty search on /search, once the reader stops typing (the search boxes do the same in AskToAdd).
+  useEffect(() => { if (!initialName) return; const t = setTimeout(() => countEvent('miss', initialName), 1500); return () => clearTimeout(t) }, [initialName])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

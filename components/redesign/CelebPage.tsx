@@ -144,7 +144,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
     io.observe(el)
     return () => io.disconnect()
   }, [baseCeleb.slug])
-  useEffect(() => { countEvent(chartOnly ? 'library_view' : 'chart_view') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- game plan 2d: chart pages viewed (once per load)
+  useEffect(() => { countEvent(chartOnly ? 'library_view' : 'chart_view', baseCeleb.slug) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- game plan 2d: chart pages viewed (once per load)
   // The registered chart is the default tab; ?birth=<key> opens another account.
   const [tab, setTab] = useState('main')
   useEffect(() => {

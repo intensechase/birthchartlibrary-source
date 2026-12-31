@@ -91,8 +91,8 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
     const ctl = new AbortController()
     const t = setTimeout(() => {
       fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}&library=1`, { signal: ctl.signal })
-        .then(r => (r.ok ? r.json() : []))
-        .then((rows: SearchHit[]) => setHits(Array.isArray(rows) ? rows : []))
+        .then(r => (r.ok ? r.json() : null))
+        .then((rows: SearchHit[] | null) => setHits(Array.isArray(rows) ? rows : null))
         .catch(() => {})
     }, 200)
     return () => { clearTimeout(t); ctl.abort() }

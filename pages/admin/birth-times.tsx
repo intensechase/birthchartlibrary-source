@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState, useRef } from 'react'
 import { withAdminAuth } from '@/lib/ssr'
 import { query } from '@/lib/db'
+import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import DashboardLayout from '@/components/DashboardLayout'
 
 interface Celeb {
@@ -127,18 +128,16 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
   const limit = 50
   const offset = (page - 1) * limit
 
-  const where = search
-    ? `WHERE birth_time IS NULL AND name ILIKE $3`
-    : `WHERE birth_time IS NULL`
-  const params = search ? [limit, offset, `%${search}%`] : [limit, offset]
+  // Only the profiles readers can open (owner 12/30); the old hidden records made this list 4,480 long.
+  const missing = `WHERE birth_time IS NULL AND ${QUALITY_BIO_SQL}`
 
   const [celebs, total] = await Promise.all([
     query<Celeb>(
-      `SELECT id, name, birth_date, birth_city, birth_name FROM celebrities ${where} ORDER BY name LIMIT $1 OFFSET $2`,
-      params
+      `SELECT id, name, birth_date, birth_city, birth_name FROM celebrities ${missing} ${search ? 'AND name ILIKE $3' : ''} ORDER BY name LIMIT $1 OFFSET $2`,
+      search ? [limit, offset, `%${search}%`] : [limit, offset]
     ),
     query<{ count: string }>(
-      `SELECT COUNT(*)::text as count FROM celebrities ${where.replace('LIMIT $1 OFFSET $2', '')}`,
+      `SELECT COUNT(*)::text as count FROM celebrities ${missing} ${search ? 'AND name ILIKE $1' : ''}`,
       search ? [`%${search}%`] : []
     ).then(r => parseInt(r[0]?.count || '0')),
   ])
@@ -173,7 +172,7 @@ export default function BirthTimesPage({ celebs: initial, total, page, search }:
         <div className="flex items-center justify-between mb-4">
           <div>
             <h1 className="font-display text-3xl tracking-wide">Birth Times</h1>
-            <p className="text-slate-400 text-sm">{total} celebrities missing birth time{savedCount > 0 && ` · ${savedCount} saved this session`}</p>
+            <p className="text-slate-400 text-sm">{total} written profiles have no birth time, so they show no rising sign or houses{savedCount > 0 && ` · ${savedCount} saved this session`}</p>
           </div>
         </div>
 

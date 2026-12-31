@@ -13,6 +13,7 @@ interface Article {
   slug: string
   publish_date: string
   published: boolean
+  scheduled: boolean
   category: string
 }
 
@@ -23,7 +24,9 @@ interface Props {
 export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async () => {
 
   const articles = await query<Article>(
-    'SELECT id, title, slug, publish_date, published, category FROM blog_articles ORDER BY publish_date DESC'
+    `SELECT id, title, slug, to_char(publish_date AT TIME ZONE 'UTC', 'FMMon FMDD, YYYY') AS publish_date, published, category,
+            coalesce(published AND publish_date > now(), false) AS scheduled
+       FROM blog_articles ORDER BY blog_articles.publish_date DESC`
   )
 
   return { props: { articles: articles || [] } }
@@ -55,8 +58,8 @@ export default function AdminArticlesPage({ articles }: Props) {
                 href={`/admin/articles/${article.id}`}
                 title={article.title}
                 subtitle={`${article.publish_date} · ${article.category} · /blog/${article.slug}`}
-                meta={<span className={`px-2 py-0.5 rounded-full ${article.published ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
-                  {article.published ? 'Published' : 'Draft'}
+                meta={<span className={`px-2 py-0.5 rounded-full ${article.scheduled ? 'bg-amber-50 text-amber-600' : article.published ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {article.scheduled ? 'Scheduled' : article.published ? 'Published' : 'Draft'}
                 </span>}
               />
             ))}

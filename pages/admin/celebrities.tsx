@@ -35,7 +35,7 @@ export default function AdminCelebritiesPage({ count }: Props) {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="font-display text-3xl tracking-wide">Celebrities</h1>
-            <p className="text-slate-400 text-sm">{count} total</p>
+            <p className="text-slate-400 text-sm">{Number(count).toLocaleString('en-US')} records, most of them not public</p>
           </div>
         </div>
 

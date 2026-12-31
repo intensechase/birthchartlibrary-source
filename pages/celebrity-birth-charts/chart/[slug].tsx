@@ -11,6 +11,7 @@ import { libraryView } from '@/lib/library-view'
 import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
 import { isCrawler, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 import { getClientIp } from '@/lib/request'
+import { tally } from '@/lib/tally'
 import { julianToGregorian } from '@/lib/julian-date'
 import { formatBirthDate } from '@/lib/format-birth'
 
@@ -33,6 +34,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({ params, re
   const p = await getLibraryPerson(String(params?.slug ?? ''))
   if (!p) return { notFound: true }
   if (!await siteMayOpen(p.daily_limit, crawler)) return rest(503, 'site')
+  void tally(crawler ? 'library_crawl' : 'library_open') // how close each day came to the limit, for /admin/stats
   const { view, v } = await libraryView(p)
   const today = p.calendar === 'j' ? julianToGregorian(p.birth_date) : null
   return {

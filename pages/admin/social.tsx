@@ -108,11 +108,10 @@ What does today's sky mean for your chart? Get your free birth chart at birthcha
 
 ${signTag} #DailyMoon #MoonSign #Astrology #AstrologyDaily #BirthChart ${elementTag} #NatalChart #AstrologyMemes`
 
-  const twitter = `${symbol} Moon in ${moonSign} today
-
-${weather.length > 160 ? weather.slice(0, 157) + '...' : weather}${retroNote}
-
-${url}`
+  // X allows 280 characters. The weather line gives way first, cut at a word.
+  const xPost = (line: string) => `${symbol} Moon in ${moonSign} today\n\n${line}${retroNote}\n\n${url}`
+  const room = 280 - xPost('').length
+  const twitter = xPost(weather.length <= room ? weather : `${weather.slice(0, Math.max(0, room - 3)).replace(/\s+\S*$/, '')}...`)
 
   const threads = `${symbol} Moon in ${moonSign} — ${dateStr}
 

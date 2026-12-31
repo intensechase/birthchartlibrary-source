@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { verifyPassword, createToken, setAuthCookie } from '@/lib/auth'
 import { queryOne } from '@/lib/db'
+import { markIfOwn } from '@/lib/own-visits'
 import { rateLimit } from '@/lib/rate-limit'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { apiHandler } from '@/lib/apiHandler'
@@ -44,6 +45,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
 
   const token = createToken({ id: user.id, email: user.email })
   setAuthCookie(res, token)
+  await markIfOwn(res, user.id) // the owner's browsers stay out of the visitor counts
 
   await logAuthEvent({ type: 'login_success', req, userId: user.id, email: user.email })
 

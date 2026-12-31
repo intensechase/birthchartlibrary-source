@@ -27,9 +27,20 @@ export function returnState(stored: string | null, now: number): 'none' | 'retur
 }
 
 // Chart page loads and panel opens (12/8): a bare count, nothing stored, skipped if cookies were declined.
-export function countEvent(event: 'chart_view' | 'library_view' | 'panel_open') {
+// name: the chart's slug, the words of a search that found nobody, or the site a visit came from. Kept as daily totals (lib/daily-names.ts).
+export function countEvent(event: 'chart_view' | 'library_view' | 'panel_open' | 'miss' | 'from', name?: string) {
   if (cookiesDeclined()) return
-  fetch('/api/tally', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event }) }).catch(() => {})
+  fetch('/api/tally', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(name ? { event, name: name.slice(0, 120) } : { event }) }).catch(() => {})
+}
+
+// The site a visit came from: its name only, never the page. Once per arrival, not on reloads or the back button.
+export function countFrom() {
+  if ((performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined)?.type !== 'navigate') return
+  let host = ''
+  try { host = document.referrer ? new URL(document.referrer).hostname : '' } catch { /* not an address */ }
+  if (host === window.location.hostname) return
+  const from = host || new URLSearchParams(window.location.search).get('utm_source') // apps often send no address, but our own links are tagged
+  if (from) countEvent('from', from)
 }
 
 export function countReturn() {

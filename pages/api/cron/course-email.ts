@@ -4,6 +4,8 @@ import * as Sentry from '@sentry/nextjs'
 import { queryOne } from '@/lib/db'
 import { env } from '@/lib/env'
 import { apiHandler } from '@/lib/apiHandler'
+import { forgetOldNames } from '@/lib/daily-names'
+import { sendWeeklyReport } from '@/lib/weekly-report'
 import { dueSubscribers, sendNextLesson, COURSE_DAILY_CAP } from '@/lib/course'
 
 // Daily at 15:00 UTC (deploy/cron/birthchartlibrary.cron): send the next lesson
@@ -52,6 +54,9 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     `UPDATE cron_runs SET finished_at = now(), sent = $2, failed = $3 WHERE job = 'course-email' AND run_date = $1`,
     [runDate, sent, failed],
   )
+  // Two small daily chores of our own. Neither may stop the lessons or change how the job is reported.
+  await forgetOldNames().catch(err => Sentry.captureException(err))
+  await sendWeeklyReport().catch(err => Sentry.captureException(err))
   // A failed send stays due and goes out tomorrow. Only a run where nothing got through counts as a failure for Healthchecks.
   const status = failed > 0 && sent === 0 ? 500 : 200
   return res.status(status).json({ due: due.length, sent, failed, skipped, ...(status === 500 ? { result: 'FAILED' } : {}) })
