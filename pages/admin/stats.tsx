@@ -13,7 +13,7 @@ import { LEVELS } from '@/lib/learn-path'
 const LABELS: Record<string, string> = {
   chart_self: 'Charts (own)', chart_someone: 'Charts (someone else)', chart_calculator: 'Calculator charts',
   first_chart: 'First chart in a browser', returned: 'Came back within 30 days', returned_7: 'Came back within 7 days',
-  chart_view: 'Chart pages viewed', panel_open: 'Panels opened',
+  chart_view: 'Chart pages viewed', library_view: 'Of those, without a profile', panel_open: 'Panels opened',
   course_signup: 'Course signups', course_confirmed: 'Course confirms', course_stopped: 'Course stops',
 }
 

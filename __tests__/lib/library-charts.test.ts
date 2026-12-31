@@ -1,0 +1,73 @@
+// Charts without a written profile (owner 12/30/2026) stay out of Google and are built on request.
+import { readFileSync, readdirSync, statSync } from 'fs'
+import { join } from 'path'
+import { searchKey } from '@/lib/library-charts'
+
+const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8')
+const PAGE = 'pages/celebrity-birth-charts/chart/[slug].tsx'
+const files = (dir: string): string[] => readdirSync(join(process.cwd(), dir)).flatMap(f => {
+  const p = `${dir}/${f}`
+  return statSync(join(process.cwd(), p)).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []
+})
+
+describe('library charts', () => {
+  const page = read(PAGE)
+  it('always says noindex, in the page and in the header, with no condition', () => {
+    expect(page).toContain('        <meta name="robots" content="noindex,follow" />')
+    expect(page).toContain("res.setHeader('X-Robots-Tag', 'noindex, follow')")
+    expect(page.indexOf('X-Robots-Tag')).toBeLessThan(page.indexOf('visitorMayOpen(getClientIp'))
+  })
+  it('the page is light: card texts come later, and only for a person in an open batch', () => {
+    expect(page).toContain('await libraryView(p)')
+    expect(page).not.toContain('buildLibraryView')
+    const api = read('pages/api/card-texts/library/[slug].ts')
+    expect(api.indexOf('await getLibraryPerson(slug)')).toBeGreaterThan(0)
+    expect(api.indexOf('await getLibraryPerson(slug)')).toBeLessThan(api.indexOf('await libraryView(p)'))
+  })
+  it('is built on request, never saved to disk', () => {
+    expect(page).toContain('getServerSideProps')
+    expect(page).not.toMatch(/getStaticProps|revalidate/)
+  })
+  it('only shows people in an open batch', () => {
+    expect(read('lib/library-charts.ts')).toContain('batch <= (SELECT open_batch FROM library_settings)')
+  })
+  it('is not in any sitemap, and nothing else builds links to it', () => {
+    const users = [...files('pages'), ...files('components'), ...files('lib')]
+      .filter(f => f !== PAGE && f !== 'lib/library-charts.ts' && f !== 'lib/library-view.ts')
+      .filter(f => /library-charts|library_charts|celebrity-birth-charts\/chart\//.test(read(f)))
+      .filter(f => f !== 'components/redesign/CelebPage.tsx')
+    // Our own search is the one door in: two of these answer it, and every link comes from them.
+    // The others: one chart's card texts, and whether a batch is open, and /method's count of them.
+    expect(users.sort()).toEqual(['pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/method.tsx'])
+  })
+  it('search asks only for people in an open batch, a few at a time', () => {
+    const lib = read('lib/library-charts.ts')
+    const selects = lib.match(/FROM library_charts WHERE [^\n]*/g) ?? []
+    expect(selects).toHaveLength(5)
+    for (const s of selects) expect(s).toContain('${OPEN}')
+    expect(lib.match(/LIMIT \$\d/g)).toHaveLength(3)
+  })
+  it('every chart says how to have it corrected or removed', () => {
+    expect(read('components/redesign/CelebPage.tsx')).toMatch(/chartOnly \? <p className="note">[^\n]*correct or remove this chart[^\n]*librarian@birthchartlibrary\.com<\/a>/)
+  })
+  it('the compare calculator does not list them', () => {
+    expect(read('pages/calculators/synastry.tsx')).not.toContain('library=1')
+  })
+  it('every chart and every search result carries its Astro-Databank link (the license asks for it)', () => {
+    const lib = read('lib/library-charts.ts')
+    expect(lib).toContain('adb: r.link')
+    expect(read('components/redesign/SiteHeader.tsx')).toContain('href={h.adb!}')
+    expect(read('components/redesign/HomePage.tsx')).toContain('<AdbCredit url={h.adb}')
+    expect(lib).toContain('adb_url: p.link, adb_collector: p.collector')
+    expect(read('migrations/0027_library_charts.sql')).toMatch(/link +TEXT +NOT NULL/)
+  })
+  it('are counted apart from written profiles', () => {
+    expect(read('components/redesign/CelebPage.tsx')).toContain("countEvent(chartOnly ? 'library_view' : 'chart_view')")
+    expect(read('pages/api/tally.ts')).toContain("tally('chart_view', 'library_view')")
+  })
+  it('names compare without accents or punctuation', () => {
+    expect(['Björk', "Sinéad O'Connor", 'Jean-Claude  Van Damme', 'F. Scott Fitzgerald', 'Łukasz Søren'].map(searchKey))
+      .toEqual(['bjork', 'sinead oconnor', 'jean claude van damme', 'f scott fitzgerald', 'lukasz soren'])
+    expect(searchKey('100%_')).toBe('100')
+  })
+})

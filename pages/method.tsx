@@ -2,16 +2,17 @@ import Head from 'next/head'
 import type { GetStaticProps } from 'next'
 import MethodContent from '@/components/MethodContent'
 import { getChartCoverage, type ChartCoverage } from '@/lib/celebrities'
+import { openLibraryCharts } from '@/lib/library-charts'
 
 const TITLE = 'How Charts Are Made | Birth Chart Library'
 const DESCRIPTION = 'Where Birth Chart Library gets its birth data, how many charts have a rated birth time, how charts are calculated, how bios are written, and what has been corrected.'
 
-export const getStaticProps: GetStaticProps<{ coverage: ChartCoverage }> = async () => ({
-  props: { coverage: await getChartCoverage() },
-  revalidate: 86400,
+export const getStaticProps: GetStaticProps<{ coverage: ChartCoverage; libraryCharts: number }> = async () => ({
+  props: { coverage: await getChartCoverage(), libraryCharts: await openLibraryCharts() },
+  revalidate: 3600, // the count of open library charts changes with one setting
 })
 
-export default function MethodPage({ coverage }: { coverage: ChartCoverage }) {
+export default function MethodPage({ coverage, libraryCharts }: { coverage: ChartCoverage; libraryCharts: number }) {
   return (
     <>
       <Head>
@@ -23,7 +24,7 @@ export default function MethodPage({ coverage }: { coverage: ChartCoverage }) {
         <meta property="og:url" content="https://birthchartlibrary.com/method" />
         <meta property="og:type" content="article" />
       </Head>
-      <MethodContent coverage={coverage} />
+      <MethodContent coverage={coverage} libraryCharts={libraryCharts} />
     </>
   )
 }

@@ -1,0 +1,42 @@
+// SERVER ONLY. Limits on opening charts without a written profile (owner 12/30/2026). The birth data is licensed: we may
+// show one person at a time, never let the collection be copied. A real reader opens a handful.
+import { rateLimit } from '@/lib/rate-limit'
+import { sendLibraryAlert } from '@/lib/emails'
+
+const MIN = 60 * 1000, DAY = 24 * 60 * MIN
+export const PER_VISITOR = { short: 20, shortMs: 10 * MIN, day: 60 }
+
+// At most one email a day for each kind, however long it goes on. Never sent from the owner's PC.
+async function alertOnce(kind: 'visitor' | 'site' | 'crawler', limit: number) {
+  if (!await rateLimit(`library-alert:${kind}`, 1, DAY)) return
+  if (process.env.NODE_ENV === 'development') return console.warn(`[library] ${kind} limit reached (${limit})`)
+  try { await sendLibraryAlert(kind, limit) } catch (err) { console.error('[library] alert email failed', err) }
+}
+
+// Search engines recheck the old addresses (Bing about 950 a day, 12/29). They get their own number, so they can never use up the
+// readers' day or be turned away for opening too many. The name can be faked, so there is still a limit.
+export const CRAWLERS_PER_DAY = 1500
+export const isCrawler = (userAgent?: string) => /bingbot|googlebot|duckduckbot|duckassistbot|applebot|yandexbot|baiduspider|slurp/i.test(userAgent ?? '')
+
+/** Before looking anyone up, so wrong guesses count too. False = this visitor has opened enough for now. */
+export async function visitorMayOpen(ip: string): Promise<boolean> {
+  if (!await rateLimit(`library-chart:${ip}`, PER_VISITOR.short, PER_VISITOR.shortMs)) return false
+  if (await rateLimit(`library-chart-day:${ip}`, PER_VISITOR.day, DAY)) return true
+  await alertOnce('visitor', PER_VISITOR.day)
+  return false
+}
+
+/** Searches that may also list library charts. Past it the search still works, with written profiles only. */
+export const visitorMaySearch = (ip: string) => rateLimit(`library-search-day:${ip}`, 300, DAY)
+
+/** Only for a chart that exists, so made-up names can't use up everyone's day. False = these charts rest for a while. */
+export async function siteMayOpen(dailyLimit: number, crawler = false): Promise<boolean> {
+  if (crawler) {
+    if (await rateLimit('library-chart-crawlers', CRAWLERS_PER_DAY, DAY)) return true
+    await alertOnce('crawler', CRAWLERS_PER_DAY)
+    return false
+  }
+  if (await rateLimit('library-chart-site', dailyLimit, DAY)) return true
+  await alertOnce('site', dailyLimit)
+  return false
+}

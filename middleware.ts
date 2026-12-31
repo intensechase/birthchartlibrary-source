@@ -83,6 +83,34 @@ export async function middleware(request: NextRequest) {
   return siteMiddleware(request)
 }
 
+// A person without a written profile keeps the address /celebrity-birth-charts/<slug>, but their chart is built on request by
+// pages/celebrity-birth-charts/chart/[slug].tsx (owner 12/30: one address per person). This list says who has a profile.
+// No batch open, or the list can't be read: every address behaves as if library charts didn't exist.
+const PERSON = /^\/celebrity-birth-charts\/([a-z0-9-]+)$/
+const CHART = '/celebrity-birth-charts/chart/'
+const NOT_PEOPLE = ['rated-birth-times', 'category', 'sign', 'compare', 'chart']
+let written: { at: number; slugs: Set<string> | null } = { at: 0, slugs: null }
+let asking: Promise<void> | null = null
+
+async function askWritten(request: NextRequest) {
+  const base = process.env.NODE_ENV === 'development' ? request.nextUrl.origin : `http://127.0.0.1:${process.env.PORT || 3000}`
+  try {
+    const r = await fetch(`${base}/api/written-profiles`, { signal: AbortSignal.timeout(process.env.NODE_ENV === 'development' ? 20000 : 1500) })
+    if (!r.ok) throw new Error(String(r.status))
+    const { open, slugs } = await r.json() as { open: boolean; slugs: string[] }
+    written = { at: Date.now(), slugs: open && slugs.length ? new Set(slugs) : null }
+  } catch (err) {
+    console.error('[library] written profiles list not read', err)
+    written = { at: Date.now() - 50 * 1000, slugs: written.slugs } // keep what we had, ask again in ten seconds
+  }
+}
+
+async function chartOnly(request: NextRequest, slug: string): Promise<boolean> {
+  if (NOT_PEOPLE.includes(slug)) return false
+  if (Date.now() - written.at > 60 * 1000) await (asking ??= askWritten(request).finally(() => { asking = null }))
+  return written.slugs !== null && !written.slugs.has(slug)
+}
+
 async function siteMiddleware(request: NextRequest): Promise<NextResponse> {
   const pathname = request.nextUrl.pathname
 
@@ -94,6 +122,19 @@ async function siteMiddleware(request: NextRequest): Promise<NextResponse> {
     const url = request.nextUrl.clone()
     url.pathname = pathname.toLowerCase()
     return NextResponse.redirect(url, 308)
+  }
+
+  const person = PERSON.exec(pathname)
+  if (person && await chartOnly(request, person[1])) {
+    const url = request.nextUrl.clone()
+    url.pathname = CHART + person[1]
+    return NextResponse.rewrite(url)
+  }
+  // The inner address is never public: one address per person.
+  if (pathname.startsWith(CHART)) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/celebrity-birth-charts/' + pathname.slice(CHART.length)
+    return NextResponse.redirect(url, 307)
   }
 
   const needsAuth = PROTECTED_ROUTES.some((route) => pathname.startsWith(route))

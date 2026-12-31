@@ -27,7 +27,7 @@ export function returnState(stored: string | null, now: number): 'none' | 'retur
 }
 
 // Chart page loads and panel opens (12/8): a bare count, nothing stored, skipped if cookies were declined.
-export function countEvent(event: 'chart_view' | 'panel_open') {
+export function countEvent(event: 'chart_view' | 'library_view' | 'panel_open') {
   if (cookiesDeclined()) return
   fetch('/api/tally', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event }) }).catch(() => {})
 }

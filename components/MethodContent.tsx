@@ -22,7 +22,7 @@ function CoverageRow({ label, detail, count, total, fill }: { label: string; det
   )
 }
 
-export default function MethodContent({ coverage }: { coverage: ChartCoverage }) {
+export default function MethodContent({ coverage, libraryCharts }: { coverage: ChartCoverage; libraryCharts: number }) {
   return (
     <TextPage title="How charts are made" lead={<>A birth chart is only as good as the birth time behind it, and a lot of what gets repeated online has no traceable
         source. This page shows where our data comes from, how much of it has been checked, and what we&apos;ve had to fix.</>}>
@@ -43,6 +43,13 @@ export default function MethodContent({ coverage }: { coverage: ChartCoverage })
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-5">
           <Link href="/celebrity-birth-charts/rated-birth-times" className={linkClass}>Browse the charts with a rated birth time</Link>
         </p>
+        {/* Charts without a written profile (owner 12/30): shown only while some are open. */}
+        {libraryCharts ? (
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed mt-5">
+            The library also has {libraryCharts.toLocaleString('en-US')} more birth {libraryCharts === 1 ? 'chart' : 'charts'} without a written profile, which you can find by
+            searching for a name or a birthday. Every one has a birth time rated AA by Astro-Databank, and links to its entry there.
+          </p>
+        ) : null}
       </section>
 
       <div className="space-y-10 text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -58,8 +65,14 @@ export default function MethodContent({ coverage }: { coverage: ChartCoverage })
           <p className="mt-3">
             Not everything has been through that process, which is why the counts above include times we haven&apos;t verified.
             We used to publish tens of thousands more celebrity pages that had a chart but only templated text. In November 2026
-            we took those down. A person comes back only once they have a researched bio.
+            we took those down. {libraryCharts
+              ? 'Now a person comes back in one of two ways: with a researched bio, or as a birth chart alone, worked out again from the licensed record. We don’t ask search engines to list the charts that have no bio.'
+              : 'A person comes back only once they have a researched bio.'}
           </p>
+          {libraryCharts ? <p className="mt-3">
+            If a chart is about you and you would like it corrected or removed, write to{' '}
+            <a href="mailto:librarian@birthchartlibrary.com" className={linkClass}>librarian@birthchartlibrary.com</a>. We remove it if you ask.
+          </p> : null}
         </section>
 
         <section>
@@ -69,6 +82,11 @@ export default function MethodContent({ coverage }: { coverage: ChartCoverage })
               <strong className="font-medium text-slate-800 dark:text-slate-100">Positions:</strong> Swiss Ephemeris software, using its
               built-in Moshier ephemeris. Its authors state a precision better than 0.1 arcseconds for planets and about 3 arcseconds for the Moon.
             </li>
+            {libraryCharts ? <li>
+              <strong className="font-medium text-slate-800 dark:text-slate-100">Old dates:</strong> some births were recorded in the
+              Julian calendar, used in Europe before today&apos;s calendar and in some countries into the 1900s. Those charts are worked out from the
+              actual day, and the page gives the date in both calendars.
+            </li> : null}
             <li>
               <strong className="font-medium text-slate-800 dark:text-slate-100">Source code:</strong> because the site uses the Swiss
               Ephemeris under the GNU AGPL, all of its code is public, including every part that calculates a chart (the{' '}

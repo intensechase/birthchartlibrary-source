@@ -1,0 +1,81 @@
+// A birth chart without a written profile (lib/library-charts.ts). Readers see it at /celebrity-birth-charts/<slug>; middleware.ts
+// sends that address here when there is no profile. Built on each visit, so limits and closing a batch work. ALWAYS noindex, in the page and in the header (owner 12/30).
+import Head from 'next/head'
+import Link from 'next/link'
+import type { GetServerSideProps } from 'next'
+import CelebPage from '@/components/redesign/CelebPage'
+import type { CelebView } from '@/lib/redesign/celeb-view'
+import { getLibraryPerson, LIBRARY_PATH } from '@/lib/library-charts'
+import { libraryView } from '@/lib/library-view'
+import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
+import { isCrawler, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
+import { getClientIp } from '@/lib/request'
+import { julianToGregorian } from '@/lib/julian-date'
+import { formatBirthDate } from '@/lib/format-birth'
+
+type Limited = 'visitor' | 'site'
+interface ChartProps {
+  view: CelebView
+  person: { name: string; slug: string; birth_date: string; birth_time: string; birth_city: string }
+  dateNote: string | null
+  cardTexts: string // where the card texts load from, at the reader's first touch
+}
+type Props = ChartProps | { limited: Limited }
+
+export const getServerSideProps: GetServerSideProps<Props> = async ({ params, req, res }) => {
+  res.setHeader('X-Robots-Tag', 'noindex, follow')
+  // Not kept by Cloudflare: closing a batch or deleting a record has to take effect at once.
+  res.setHeader('Cache-Control', 'private, no-store')
+  const rest = (status: number, limited: Limited) => { res.statusCode = status; res.setHeader('Retry-After', '3600'); return { props: { limited } } }
+  const crawler = isCrawler(req.headers['user-agent'])
+  if (!crawler && !await visitorMayOpen(getClientIp(req))) return rest(429, 'visitor')
+  const p = await getLibraryPerson(String(params?.slug ?? ''))
+  if (!p) return { notFound: true }
+  if (!await siteMayOpen(p.daily_limit, crawler)) return rest(503, 'site')
+  const { view, v } = await libraryView(p)
+  const today = p.calendar === 'j' ? julianToGregorian(p.birth_date) : null
+  return {
+    props: JSON.parse(JSON.stringify({
+      view,
+      person: { name: p.name, slug: p.slug, birth_date: p.birth_date, birth_time: p.birth_time, birth_city: p.place },
+      cardTexts: `/api/card-texts/library/${p.slug}?v=${v}`,
+      dateNote: today ? `This date is in the Julian calendar, the one in use there at the time. In today’s calendar it is ${formatBirthDate(today)}.` : null,
+    })),
+  }
+}
+
+// Shown instead of a chart when a limit is reached (lib/library-limits.ts).
+function Resting({ limited }: { limited: Limited }) {
+  return (
+    <main className="max-w-xl mx-auto px-5 py-20 text-center">
+      <Head><title>Please try again later</title><meta name="robots" content="noindex,follow" /></Head>
+      <h1 className="text-3xl sm:text-4xl mb-4">{limited === 'site' ? 'These charts are resting' : 'That’s a lot of charts'}</h1>
+      <p className="text-lg mb-6">{limited === 'site'
+        ? 'They’ve been opened more than usual today. Please try again tomorrow.'
+        : 'You’ve opened as many as we can show for now. Please try again later.'}</p>
+      <p><Link href="/celebrity-birth-charts" className="font-bold underline">See the charts with full profiles</Link></p>
+    </main>
+  )
+}
+
+export default function LibraryChartPage(props: Props) {
+  if ('limited' in props) return <Resting limited={props.limited} />
+  const { view, person, dateNote, cardTexts } = props
+  const sign = (id: string) => view.bodies.find(b => b.id === id)?.sign
+  const rising = view.asc == null ? null : SIGN_ORDER[Math.floor(view.asc / 30) % 12]
+  const signs = [`${sign('SUN')} Sun`, `${sign('MOON')} Moon`, rising && `${rising} Rising`].filter(Boolean).join(', ')
+  const title = `${person.name} Birth Chart: ${signs}`
+  return (
+    <main className="rdp">
+      <Head>
+        <title>{title}</title>
+        <meta name="description" content={`${title}. Every planet, sign and house, from a recorded birth time.`} />
+        <meta name="robots" content="noindex,follow" />
+        <link rel="canonical" href={`https://birthchartlibrary.com${LIBRARY_PATH}${person.slug}`} />
+        <meta property="og:title" content={title} />
+      </Head>
+      <CelebPage view={view} celeb={{ ...person, image_proxy: null, photo_credit: null, category: null }} bio=""
+        bornSameDay={[]} chartTwins={[]} couplePairs={[]} chartOnly={{ dateNote }} cardTexts={cardTexts} />
+    </main>
+  )
+}

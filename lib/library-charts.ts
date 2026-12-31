@@ -1,0 +1,99 @@
+// SERVER ONLY. Charts without a written profile (owner 12/30/2026): the library_charts table (migration 0027), shown at
+// /celebrity-birth-charts/<slug>, the address a written profile would have; middleware.ts hands it to pages/.../chart/[slug].tsx. Never indexed, never in a sitemap, never linked from another page except our
+// own search. A person shows only when their batch is at or below library_settings.open_batch (0 = nobody).
+import { Pool } from 'pg'
+import { query } from '@/lib/db'
+import { calculateBirthChart } from '@/lib/swisseph/calculate'
+import { getBirthTimeSource } from '@/lib/birth-time-source'
+import type { CelebView } from '@/lib/redesign/celeb-view'
+import type { SearchHit } from '@/lib/search-hit'
+
+export const LIBRARY_PATH = '/celebrity-birth-charts/'
+
+export interface LibraryPerson {
+  adb_id: string; slug: string; name: string; rating: string; jd_ut: number; birth_date: string; calendar: string
+  birth_time: string; place: string; lat: number; lng: number; link: string; collector: string | null
+  daily_limit: number
+}
+
+// On the owner's PC the table lives in a local test database, not the live one. Ignored in production.
+const local = process.env.NODE_ENV !== 'production' && process.env.LIBRARY_DATABASE_URL
+  ? new Pool({ connectionString: process.env.LIBRARY_DATABASE_URL, max: 1, idleTimeoutMillis: 1000 }) : null // the test database hangs up at 5 seconds
+async function q<T>(text: string, params: unknown[]): Promise<T[]> {
+  return local ? (await local.query(text, params)).rows as T[] : query<T>(text, params)
+}
+
+const OPEN = 'batch <= (SELECT open_batch FROM library_settings)' // a null batch is never open
+
+/** Is any batch open? */
+export async function libraryOpen(): Promise<boolean> {
+  const [s] = await q<{ open_batch: number }>('SELECT open_batch FROM library_settings', [])
+  return !!s && s.open_batch > 0
+}
+
+/** How many charts are open now, for /method. 0 when none are, or when the table can't be read (it may not exist yet during a build). */
+export async function openLibraryCharts(): Promise<number> {
+  try {
+    const [r] = await q<{ n: number }>(`SELECT count(*)::int AS n FROM library_charts WHERE ${OPEN}`, [])
+    return r?.n ?? 0
+  } catch (err) { console.error('[library] open charts not counted', err); return 0 }
+}
+
+export async function getLibraryPerson(slug: string): Promise<LibraryPerson | null> {
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null
+  const [p] = await q<LibraryPerson>(
+    `SELECT adb_id, slug, name, rating, jd_ut, birth_date, calendar, birth_time, place, lat, lng, link, collector,
+            (SELECT daily_limit FROM library_settings) AS daily_limit
+       FROM library_charts WHERE slug = $1 AND ${OPEN}`, [slug])
+  return p ?? null
+}
+
+// Search (the one door in). A few people at a time, never a list. ------------------------------------------------------
+
+/** How names are compared: lowercase, no accents, no punctuation. The loader fills search_name the same way. */
+export const searchKey = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/ß/g, 'ss').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[æÆ]/g, 'ae').replace(/[œŒ]/g, 'oe').replace(/[đĐðÐ]/g, 'd')
+  .toLowerCase().replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+
+type Row = { slug: string; name: string; birth_date: string; place: string; link: string }
+const COLS = 'slug, name, birth_date, place, link'
+const toHit = (r: Row): SearchHit => ({ name: r.name, slug: r.slug, href: LIBRARY_PATH + r.slug, born: r.birth_date, place: r.place, sun_sign: null, moon_sign: null, adb: r.link })
+
+/** Every typed word somewhere in the name, in any order. Names that start with the typed text come first. */
+export async function searchLibraryNames(text: string, limit: number): Promise<SearchHit[]> {
+  const key = searchKey(text)
+  if (key.length < 2) return []
+  return (await q<Row>(
+    `SELECT ${COLS} FROM library_charts WHERE ${OPEN} AND search_name LIKE ALL($1::text[])
+      ORDER BY search_name LIKE $2 || '%' DESC, ' ' || search_name LIKE '% ' || $2 || '%' DESC, length(search_name), search_name, birth_date
+      LIMIT $3`, [key.split(' ').map(w => `%${w}%`), key, limit])).map(toHit)
+}
+
+/** Misspelled names (pg_trgm), for when nothing contains the typed words. */
+export async function searchLibraryTypos(text: string, limit: number): Promise<SearchHit[]> {
+  const key = searchKey(text)
+  if (key.length < 4) return []
+  return (await q<Row>(
+    `SELECT ${COLS} FROM library_charts WHERE ${OPEN} AND word_similarity($1, search_name) >= 0.5
+      ORDER BY word_similarity($1, search_name) DESC, similarity($1, search_name) DESC, search_name LIMIT $2`, [key, limit])).map(toHit)
+}
+
+/** monthDay is MM-DD, in whichever calendar the record uses. */
+export async function searchLibraryBirthday(monthDay: string, year: number | null, limit: number): Promise<SearchHit[]> {
+  return (await q<Row>(
+    `SELECT ${COLS} FROM library_charts WHERE ${OPEN} AND substr(birth_date, 6) = $1 AND ($2::text IS NULL OR substr(birth_date, 1, 4) = $2)
+      ORDER BY position NULLS LAST, name LIMIT $3`, [monthDay, year === null ? null : String(year).padStart(4, '0'), limit])).map(toHit)
+}
+
+// The same page view a written profile gets. The file gives the birth moment in UTC, so no time zone is looked up here.
+export async function buildLibraryView(p: LibraryPerson): Promise<CelebView> {
+  const { buildCelebView } = await import('@/lib/redesign/celeb-view')
+  return buildCelebView({
+    name: p.name, slug: p.slug, birthDate: p.birth_date, birthTime: p.birth_time, birthCity: p.place, birthName: null,
+    chart: await calculateBirthChart(p.jd_ut, p.lat, p.lng),
+    tierSource: getBirthTimeSource(p.birth_time, { rodden_rating: p.rating, adb_url: p.link, adb_collector: p.collector }),
+    frontPageSkip: false, lat: p.lat, lng: p.lng,
+    // The file is often late with deaths, so no card about the current year on any of these charts.
+    died: true,
+  })
+}

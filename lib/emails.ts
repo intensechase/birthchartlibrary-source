@@ -317,6 +317,23 @@ export async function sendErrorAlert(method: string, url: string, message: strin
   await sendEmail(env.adminEmail, `⚠ API Error: ${method} ${url}`, html)
 }
 
+// Someone is opening library charts far faster than readers do (lib/library-limits.ts). No visitor details in the email.
+export async function sendLibraryAlert(kind: 'visitor' | 'site' | 'crawler', limit: number) {
+  const what = kind === 'crawler'
+    ? `Search engines reached ${limit} library chart openings in a day, so they were asked to come back later. Readers are unaffected.`
+    : kind === 'site'
+    ? `The whole site reached ${limit} library chart openings in a day, so those charts are resting until the day is up. The written profiles still work.`
+    : `One visitor reached ${limit} library charts in a day and was asked to come back later. Everyone else is unaffected.`
+  await sendEmail(env.adminEmail, `Library charts: ${kind === 'site' ? 'site-wide' : kind === 'crawler' ? 'search engine' : 'visitor'} limit reached`, `
+    <div style="font-family: sans-serif; padding: 20px;">
+      <h2>Library chart limit reached</h2>
+      <p>${what}</p>
+      <p>The site-wide number is library_settings.daily_limit. Setting library_settings.open_batch to 0 closes these charts.</p>
+      <p style="color: #718096; font-size: 12px;">Sent at most once a day.</p>
+    </div>
+  `)
+}
+
 export async function sendAdminAlert(sent: number, failed: number, total: number) {
   const failureRate = total > 0 ? failed / total : 0
   const html = `

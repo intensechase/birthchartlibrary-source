@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import Icon from '@/components/Icon'
+import { formatBirthDate } from '@/lib/format-birth'
 import { safeSessionSet } from '@/lib/safe-storage'
 import type { HomeView, HomePerson } from '@/lib/redesign/home-view'
 import { DISC, ELEMENT_OF, signIcon, BODY_ICON, HOUSE_KEYS, SIGN_NAMES } from '@/lib/redesign/astro'
 import SkyDiagram from './SkyDiagram'
 import AdSlot from './AdSlot'
 import { AdbCredit } from '@/components/AdbCredit'
+import { hitHref, type SearchHit } from '@/lib/search-hit'
+import AskToAdd from './AskToAdd'
 
 // The home page as an app screen (Issue 17, model docs/redesign/models/home-model.html):
 // message and search, chart of the day, today's sky, born this week, you, shelves,
@@ -27,6 +30,21 @@ export function Face({ name, slug, sign, size }: { name: string; slug?: string; 
       {name === 'You' ? 'You' : initials(name)}
       {ok && slug ? <img ref={img} src={`/api/img/${slug}`} alt="" width={size} height={size} loading="lazy" onError={() => setOk(false)} /> : null}
     </span>
+  )
+}
+
+// One person in a search list. A chart without a written profile shows the birth date and place, which also tells two people with
+// the same name apart, and the credit link our license asks for.
+export function HitRow({ hit: h, size }: { hit: SearchHit; size: number }) {
+  const signs = h.sun_sign ? `${h.sun_sign} Sun${h.moon_sign ? `, ${h.moon_sign} Moon` : ''}` : null
+  return (
+    <div className="mwrap">
+      <Link prefetch={false} href={hitHref(h)}>
+        <Face name={h.name} slug={h.href ? undefined : h.slug} sign={h.sun_sign ?? undefined} size={size} />
+        <span><b>{h.name}</b>{h.born ? <small>{[formatBirthDate(h.born), h.place].filter(Boolean).join(' · ')}</small> : signs ? <small>{signs}</small> : null}</span>
+      </Link>
+      {h.adb ? <AdbCredit url={h.adb} name={h.name} /> : null}
+    </div>
   )
 }
 
@@ -58,32 +76,27 @@ async function getTwins(date: string): Promise<Twins | null> {
 
 export function Search() {
   const [q, setQ] = useState('')
-  const [hits, setHits] = useState<{ name: string; slug: string; sun_sign: string | null; moon_sign: string | null }[] | null>(null)
+  const [hits, setHits] = useState<SearchHit[] | null>(null)
   useEffect(() => {
     if (q.trim().length < 2) { setHits(null); return }
     const ctl = new AbortController()
     const t = setTimeout(() => {
-      fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}`, { signal: ctl.signal })
+      fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}&library=1`, { signal: ctl.signal })
         .then(r => (r.ok ? r.json() : [])).then(rows => setHits(Array.isArray(rows) ? rows : [])).catch(() => {})
     }, 200)
     return () => { clearTimeout(t); ctl.abort() }
   }, [q])
   return (
-    <form className="hsearch" role="search" action="/search" onSubmit={e => { if (hits?.length) { e.preventDefault(); window.location.href = `/celebrity-birth-charts/${hits[0].slug}` } }}>
+    <form className="hsearch" role="search" action="/search" onSubmit={e => { if (hits?.length) { e.preventDefault(); window.location.href = hitHref(hits[0]) } }}>
       <label htmlFor="home-q" className="sr-only">Find anyone’s chart</label>
       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
       <input id="home-q" name="q" type="search" autoComplete="off" placeholder="Find anyone’s chart" value={q} onChange={e => setQ(e.target.value)} />
       {hits && hits.length ? (
         <div className="hits">
-          {hits.map(h => (
-            <Link key={h.slug} prefetch={false} href={`/celebrity-birth-charts/${h.slug}`}>
-              <Face name={h.name} slug={h.slug} sign={h.sun_sign ?? undefined} size={40} />
-              <span><b>{h.name}</b>{h.sun_sign ? <small>{h.sun_sign} Sun{h.moon_sign ? `, ${h.moon_sign} Moon` : ''}</small> : null}</span>
-            </Link>
-          ))}
+          {hits.map(h => <HitRow key={hitHref(h)} hit={h} size={40} />)}
         </div>
       ) : null}
-      {hits && !hits.length ? <p className="none">No one by that name in the library yet.</p> : null}
+      {hits && !hits.length ? <div className="none"><p>No one by that name in the library yet.</p><AskToAdd key={q.trim()} name={q.trim()} /></div> : null}
     </form>
   )
 }

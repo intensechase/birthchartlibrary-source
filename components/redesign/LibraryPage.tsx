@@ -4,7 +4,8 @@ import Icon from '@/components/Icon'
 import type { HomePerson, HomeShelf } from '@/lib/redesign/home-view'
 import type { FeaturedCeleb } from '@/lib/celebrities'
 import { ELEMENT_OF, signIcon, SIGN_NAMES } from '@/lib/redesign/astro'
-import { Face, Search, PersonCard } from './HomePage'
+import { Face, PersonCard } from './HomePage'
+import LibrarySearch from './LibrarySearch'
 import AdSlot from './AdSlot'
 
 // The library front page (stage 'library'): find someone first, then ways to
@@ -28,7 +29,7 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
       <div className="open">
         <h1>Celebrity birth charts</h1>
         <p className="sub">{view.total.toLocaleString('en-US')} celebrity birth charts, each with a sourced birth date and a written reading. Find someone, or browse.</p>
-        <Search />
+        <LibrarySearch />
       </div>
 
       <section className="band" aria-labelledby="shelves-h">

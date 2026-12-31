@@ -13,8 +13,9 @@ import { query } from '@/lib/db'
 // The app measures (game plan 2d, 12/8): sent from the browser, numbers only, nothing kept on the device.
 //   returned_7                  'returned', and it was within 7 days
 //   chart_view                  a chart page loaded (celebrity or saved chart), once per load
+//   library_view                that chart page was one without a written profile (12/30); it is counted in chart_view too
 //   panel_open                  a card opened on a chart page, once per card per load
-export const TALLY_EVENTS = ['chart_self', 'chart_someone', 'chart_calculator', 'first_chart', 'returned', 'returned_7', 'chart_view', 'panel_open', 'course_signup', 'course_confirmed', 'course_stopped'] as const
+export const TALLY_EVENTS = ['chart_self', 'chart_someone', 'chart_calculator', 'first_chart', 'returned', 'returned_7', 'chart_view', 'library_view', 'panel_open', 'course_signup', 'course_confirmed', 'course_stopped'] as const
 export type TallyEvent = typeof TALLY_EVENTS[number]
 
 // Never fails the request it is counting.

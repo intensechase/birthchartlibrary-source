@@ -11,7 +11,7 @@ import type { NextApiRequest } from 'next'
 // different fake X-Forwarded-For value on every request. Falls back to
 // x-forwarded-for only for local/non-Cloudflare traffic (e.g. health
 // checks hitting the container directly).
-export function getClientIp(req: NextApiRequest): string {
+export function getClientIp(req: Pick<NextApiRequest, 'headers'>): string {
   const cfIp = req.headers['cf-connecting-ip']
   if (typeof cfIp === 'string' && cfIp) return cfIp
   return (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || 'unknown'

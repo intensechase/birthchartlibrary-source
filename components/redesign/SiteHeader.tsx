@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import Icon from '@/components/Icon'
+import { hitHref, type SearchHit } from '@/lib/search-hit'
+import AskToAdd from './AskToAdd'
 import { OWN_CHART_EVENT, purgeKept } from '@/lib/kept-chart'
 
 // Site header for the redesign: three pillars, Library · Learn · My chart (owner,
@@ -63,8 +65,6 @@ function PersonIcon() {
   return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8" /></svg>
 }
 
-interface Hit { name: string; slug: string; sun_sign: string | null }
-
 export default function SiteHeader({ ownChart = false }: { ownChart?: boolean }) {
   const { asPath } = useRouter()
   const [guestOwn, setGuestOwn] = useState(false)
@@ -77,7 +77,7 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
   useEffect(() => { purgeKept() }, [asPath])
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
-  const [hits, setHits] = useState<Hit[] | null>(null)
+  const [hits, setHits] = useState<SearchHit[] | null>(null)
   const input = useRef<HTMLInputElement>(null)
   // Client-visible flag cookie set at sign in (same one the old header read).
   // Not proof of a valid session; /account re-checks and sends to /login.
@@ -90,9 +90,9 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
     if (q.trim().length < 2) { setHits(null); return }
     const ctl = new AbortController()
     const t = setTimeout(() => {
-      fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}`, { signal: ctl.signal })
+      fetch(`/api/search/celebrities?q=${encodeURIComponent(q.trim())}&library=1`, { signal: ctl.signal })
         .then(r => (r.ok ? r.json() : []))
-        .then((rows: Hit[]) => setHits(Array.isArray(rows) ? rows : []))
+        .then((rows: SearchHit[]) => setHits(Array.isArray(rows) ? rows : []))
         .catch(() => {})
     }, 200)
     return () => { clearTimeout(t); ctl.abort() }
@@ -138,19 +138,23 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
       </div>
       {open ? (
         <div className="search">
-          <form className="box" role="search" action="/search" onSubmit={e => { if (hits?.length) { e.preventDefault(); window.location.href = `/celebrity-birth-charts/${hits[0].slug}` } }}>
+          <form className="box" role="search" action="/search" onSubmit={e => { if (hits?.length) { e.preventDefault(); window.location.href = hitHref(hits[0]) } }}>
             <label htmlFor="rdp-q" className="sr-only">Find anyone’s chart</label>
             <input id="rdp-q" ref={input} name="q" type="search" autoComplete="off" placeholder="Find anyone’s chart" value={q} onChange={e => setQ(e.target.value)} />
             {hits && hits.length ? (
               <div className="results">
                 {hits.map(h => (
-                  <Link key={h.slug} href={`/celebrity-birth-charts/${h.slug}`}>
+                  <Link key={hitHref(h)} href={hitHref(h)} prefetch={h.href ? false : undefined}>
                     <span>{h.name}</span>
+                    {h.born ? <small>born {Number(h.born.slice(0, 4))}</small> : null}
                     {h.sun_sign ? <small><span style={{ display: 'inline-flex', verticalAlign: '-3px', marginRight: 4 }}><Icon name="sun" size={16} /></span>{h.sun_sign}</small> : null}
                   </Link>
                 ))}
               </div>
             ) : null}
+            {/* The license asks for a link to each person's own record, not one for the list. */}
+            {hits?.some(h => h.href && h.adb) ? <p className="hint">Birth data from Astro-Databank: {hits.filter(h => h.href && h.adb).map((h, i) => <span key={h.slug}>{i ? ', ' : ''}<a className="tlink" href={h.adb!} target="_blank" rel="noopener">{h.name}</a></span>)}</p> : null}
+            {hits && !hits.length && !fb ? <AskToAdd key={q.trim()} name={q.trim()} /> : null}
             {hits && !hits.length ? (
               <p className="hint">
                 {fb ? <Link className="tlink" href={fb.href}>{fb.text}</Link> : <>No one by that name in the library yet.</>}

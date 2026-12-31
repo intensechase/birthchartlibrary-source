@@ -5,8 +5,8 @@ import Link from 'next/link'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import { dbGetGlossary } from '@/lib/interpretations/db'
-import { Face } from '@/components/redesign/HomePage'
-import { AdbCredit } from '@/components/AdbCredit'
+import { HitRow } from '@/components/redesign/HomePage'
+import { hitHref, type SearchHit } from '@/lib/search-hit'
 import { LearnHero } from '@/components/redesign/Learn'
 
 // Loaded only when a search comes up empty (design review #27, 12/10).
@@ -58,7 +58,7 @@ export default function SearchPage({ terms }: { terms: Term[] }) {
   const allPages = useMemo(() => [...STATIC_PAGES, ...terms.map(g => ({ title: g.term, href: g.link || '/glossary', category: 'Glossary' }))], [terms])
   const { isReady, query: params } = useRouter()
   const [q, setQ] = useState('')
-  const [people, setPeople] = useState<{ name: string; slug: string; sun_sign: string | null; moon_sign: string | null; adb?: string | null }[]>([])
+  const [people, setPeople] = useState<SearchHit[]>([])
   const [articles, setArticles] = useState<{ title: string; slug: string }[]>([])
   const [done, setDone] = useState('') // the words the lists on screen are for
 
@@ -70,7 +70,7 @@ export default function SearchPage({ terms }: { terms: Term[] }) {
   useEffect(() => {
     if (words.length < 2) { setPeople([]); setArticles([]); setDone(''); return }
     const ctl = new AbortController()
-    const get = (path: string) => fetch(`/api/search/${path}?q=${encodeURIComponent(words)}`, { signal: ctl.signal }).then(r => (r.ok ? r.json() : [])).then(x => (Array.isArray(x) ? x : []))
+    const get = (path: string) => fetch(`/api/search/${path}?q=${encodeURIComponent(words)}&library=1`, { signal: ctl.signal }).then(r => (r.ok ? r.json() : [])).then(x => (Array.isArray(x) ? x : []))
     const t = setTimeout(() => {
       Promise.all([get('celebrities'), get('blog-articles')]).then(([p, a]) => { setPeople(p); setArticles(a); setDone(words) }).catch(() => {})
     }, 200)
@@ -97,12 +97,7 @@ export default function SearchPage({ terms }: { terms: Term[] }) {
         <div aria-live="polite">
           {people.length ? (
             <section className="lsec"><h2>People</h2><div className="matches">
-              {people.map(p => (
-                <div className="mwrap" key={p.slug}><Link href={`/celebrity-birth-charts/${p.slug}`}>
-                  <Face name={p.name} slug={p.slug} sign={p.sun_sign ?? undefined} size={44} />
-                  <span><b>{p.name}</b>{p.sun_sign ? <small>{p.sun_sign} Sun{p.moon_sign ? `, ${p.moon_sign} Moon` : ''}</small> : null}</span>
-                </Link>{p.adb ? <AdbCredit url={p.adb} name={p.name} /> : null}</div>
-              ))}
+              {people.map(p => <HitRow key={hitHref(p)} hit={p} size={44} />)}
             </div></section>
           ) : null}
           {pages.length ? (

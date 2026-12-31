@@ -44,6 +44,9 @@ export interface CelebPageProps {
   births?: CelebBirths | null
   // Celebrity pages: where the card texts load from (lib/redesign/card-texts.ts); absent when the view carries them.
   cardTexts?: string | null
+  // A chart without a written profile (pages/celebrity-birth-charts/chart/[slug].tsx).
+  // dateNote: a line under the birth date (old-calendar births).
+  chartOnly?: { dateNote: string | null }
 }
 
 // Card texts on demand (game plan 3b, 12/11): fetched once, at the reader's first sign of life (a mouse move, a touch,
@@ -123,7 +126,7 @@ function useActiveTab(ids: string[]) {
   return cur
 }
 
-export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornSameDay, chartTwins, couplePairs, personal, births: leanBirths, cardTexts }: CelebPageProps) {
+export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornSameDay, chartTwins, couplePairs, personal, births: leanBirths, cardTexts, chartOnly }: CelebPageProps) {
   const router = useRouter()
   const [wholeSign, setWholeSign] = useHouseSystem()
   const pageTexts = usePageTexts(cardTexts, typeof router.query.card === 'string' || wholeSign)
@@ -141,7 +144,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
     io.observe(el)
     return () => io.disconnect()
   }, [baseCeleb.slug])
-  useEffect(() => { countEvent('chart_view') }, []) // game plan 2d: chart pages viewed (once per load)
+  useEffect(() => { countEvent(chartOnly ? 'library_view' : 'chart_view') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- game plan 2d: chart pages viewed (once per load)
   // The registered chart is the default tab; ?birth=<key> opens another account.
   const [tab, setTab] = useState('main')
   useEffect(() => {
@@ -195,7 +198,13 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
   // wheel, as well as the one at the end; each click is counted (B) by where it was. The top copy is
   // the compact one that plan asked for (one line, same buttons); design review #32, 12/10: it had
   // been the full box twice, word for word.
-  const invite = (place: 'top' | 'bottom') => (
+  // A chart without a written profile isn't in the compare calculator yet, so it offers the reader's own chart instead.
+  const invite = (place: 'top' | 'bottom') => chartOnly ? (
+    <div className={`invite${place === 'top' ? ' slim' : ''}`}>
+      {place === 'top' ? <p>See the same reading for your own chart.</p> : <div><h2>What does your chart say?</h2><p>Every planet, sign and house, read the same way. Free.</p></div>}
+      <div className="invite-acts"><Link href="/birth-chart?ref=library" className="btn">Make my chart</Link></div>
+    </div>
+  ) : (
     <div className={`invite${place === 'top' ? ' slim' : ''}`}>
       {place === 'top' ? (
         <p>How does your chart meet {celeb.name}’s?</p>
@@ -226,7 +235,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
                 {celeb.image_proxy && !personal ? <PhotoCredit credit={celeb.photo_credit} className="credit hcredit" /> : null}
               </div>
             </div>
-            <h1>{personal ? personal.title : view.hasTime ? `The moment ${celeb.name} was born` : `${celeb.name}’s birth chart`}</h1>
+            <h1>{personal ? personal.title : view.hasTime && !chartOnly ? `The moment ${celeb.name} was born` : `${celeb.name}’s birth chart`}</h1>
             <p className="when">
               <span>{when}</span>
               <span>{celeb.birth_city}</span>
@@ -238,6 +247,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
               ) : null}
               {view.tier?.url && !personal ? <AdbCredit url={view.tier.url} collector={view.tier.collector} /> : null}
             </p>
+            {chartOnly?.dateNote ? <p className="note">{chartOnly.dateNote}</p> : null}
             {births && !personal ? (
               <div className="births" role="group" aria-label={`Accounts of ${first}’s birth`}>
                 <p>There is more than one account of {first}’s birth. Each one gives a different chart.</p>
@@ -300,7 +310,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
       <nav className="tabs" aria-label="Chart sections">
         <div className="tabin">
           {tabs.map(([id, label]) => <a key={id} href={`#${id}`} onClick={jump(id)} aria-current={active === id ? 'true' : undefined}>{label}</a>)}
-          {personal ? null : <a href="#profile" onClick={jump('profile')} aria-current={active === 'profile' ? 'true' : undefined}>Profile</a>}
+          {personal || !paras.length ? null : <a href="#profile" onClick={jump('profile')} aria-current={active === 'profile' ? 'true' : undefined}>Profile</a>}
         </div>
       </nav>
 
@@ -476,7 +486,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
         </div>
 
         {personal ? null : (<>
-        <section id="profile">
+        {/* A chart with no written profile yet has no section for one (owner 12/30). */}
+        {paras.length ? <section id="profile">
           <h2>{lead ? `More about ${celeb.name}` : `About ${celeb.name}`}</h2>
           <div className="bio">
             {/* The first paragraph already sits under the name, so the profile picks up from the second. */}
@@ -486,7 +497,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             {/* One line where the story ends (owner 12/29); counted apart from the two boxes. */}
             <p><Link href={`/calculators/synastry?celebrity=${celeb.slug}`} className="tlink" onClick={() => track('compare_clicked', 'bio')}>Compare your chart with {celeb.name}’s</Link></p>
           </div>
-        </section>
+        </section> : null}
 
         <AdSlot label="Ad 4: before Read next" off={view.noAds} />
 
@@ -539,6 +550,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
         </>)}
         {personal?.foot}
         <p className="note">Planet positions from the Swiss Ephemeris. <Link className="tlink" href="/method">How charts are made</Link></p>
+        {/* Every removal request is honored (owner 12/30). The address is written out for readers with no mail app set up. */}
+        {chartOnly ? <p className="note">Is something wrong here, or is this you? We’ll correct or remove this chart if you ask: <a className="tlink" href={`mailto:librarian@birthchartlibrary.com?subject=${encodeURIComponent(`Correct or remove a chart: ${celeb.name}`)}`}>librarian@birthchartlibrary.com</a></p> : null}
         </div>
 
         {/* Desktop only: the chart stays in view while the reading scrolls, with one tall ad under it.
