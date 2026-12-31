@@ -32,9 +32,10 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const day = parseInt(match[2])
   if (m === -1 || day < 1 || day > MONTH_DAYS[m]) return { notFound: true }
 
-  // A leap year, so February 29 has a date to look around.
+  // A leap year, so February 29 has a date to look around. Midday, because buildHomeView reads the day in
+  // Eastern time: midnight UTC is still the day before there (12/20 to 12/30 every page named the wrong people).
   const { buildHomeView } = await import('@/lib/redesign/home-view')
-  const home = await buildHomeView(new Date(Date.UTC(2024, m, day)))
+  const home = await buildHomeView(new Date(Date.UTC(2024, m, day, 12)))
   const { sign, other } = sunSignOf(m + 1, day)
   const { libraryBirthdayCount } = await import('@/lib/library-charts')
   const moreCount = await libraryBirthdayCount(`${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
