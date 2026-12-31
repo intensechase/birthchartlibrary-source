@@ -232,11 +232,13 @@ export default function SynastryPage() {
         if (restored.current) return // a finished comparison is on screen
         // Person A: the chart the reader came from (?chart=id, from "Compare
         // with someone" on a chart page), else their own chart.
-        const fromChart = typeof router.query.chart === 'string' ? charts.find(c => c.id === router.query.chart) : undefined
+        // From the address itself: router.query is still empty here when the page is opened fresh or refreshed.
+        const asked = new URLSearchParams(window.location.search), celebrity = asked.has('celebrity')
+        const fromChart = charts.find(c => c.id === asked.get('chart'))
         const mine = charts.find(c => c.isPrimary)
         if (mine && !mine.subjectName) setMe({ label: mine.label, birthDate: mine.birthDate })
         // "Compare" on someone else's chart means with me: me first, them second.
-        const them = fromChart && mine && fromChart.id !== mine.id && !router.query.celebrity ? fromChart : undefined
+        const them = fromChart && mine && fromChart.id !== mine.id && !celebrity ? fromChart : undefined
         const primary = them ? mine : fromChart ?? mine ?? charts[0]
         if (primary) {
           setFormA({
@@ -252,7 +254,7 @@ export default function SynastryPage() {
         }
         // Second person: their saved people first, when there are any. A
         // celebrity link (?celebrity=) keeps its own choice.
-        if (!router.query.celebrity && charts.length > 1) setModeB('library')
+        if (!celebrity && charts.length > 1) setModeB('library')
         if (them) {
           setFormB({ name: them.subjectName || them.label, birthDate: them.birthDate, birthTime: them.birthTime || '', birthCity: them.birthCity, birthLat: them.birthLat, birthLng: them.birthLng })
           setSelectedB(true)

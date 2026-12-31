@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import type { AppProps } from 'next/app'
 import Head from 'next/head'
 import { OG_HOME } from '@/lib/share/og-url'
@@ -6,6 +7,7 @@ import { Figtree, Outfit } from 'next/font/google'
 import Analytics from '@/components/Analytics'
 import CookieConsent from '@/components/CookieConsent'
 import { useKeepPlace } from '@/lib/use-keep-place'
+import { putBackEarlyTyping } from '@/lib/early-typing'
 import { ThemeProvider } from '@/lib/theme'
 import '@/styles/globals.css'
 import '@/styles/redesign.css'
@@ -25,6 +27,8 @@ const headingFont = Outfit({ subsets: ['latin'], variable: '--font-heading', pre
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter()
   useKeepPlace(router)
+  // A beat later: some forms redraw once as they wake up.
+  useEffect(() => { const t = setTimeout(putBackEarlyTyping, 0); return () => clearTimeout(t) }, [])
   const canonicalPath = router.asPath.split('?')[0].split('#')[0]
   const canonicalUrl = `https://birthchartlibrary.com${canonicalPath === '/' ? '' : canonicalPath}`
 

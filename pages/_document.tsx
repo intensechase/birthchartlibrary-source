@@ -1,5 +1,6 @@
 import { Html, Head, Main, NextScript } from 'next/document'
 import { COOKIE_CHOICE_SCRIPT } from '@/lib/cookie-choice'
+import { EARLY_TYPING_SCRIPT } from '@/lib/early-typing'
 
 const ADSENSE_CLIENT = 'ca-pub-3785592967844957'
 const ADSENSE_LATER = `(function(){var E=['scroll','pointerdown','keydown','touchstart'],o={passive:true,capture:true},done=false;
@@ -26,6 +27,7 @@ export default function Document() {
             whole time, which is why it kept shipping after the first fix. */}
         <meta name="p:domain_verify" content="1cf83f790a224968cb7cf7271e152b6e" />
         <script dangerouslySetInnerHTML={{ __html: COOKIE_CHOICE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: EARLY_TYPING_SCRIPT }} />
         {/* AdSense (owner 12/10, DR-13 option 3). The meta tag connects the site to the account for review
             (an official method: support.google.com/adsense/answer/12169212). The ~420 kB ad script itself
             loads AFTER the page: on the first scroll, tap or key, or 4 s after load, whichever comes first. */}
