@@ -69,7 +69,9 @@ docker rm -f birthchartlibrary-next >/dev/null
 
 # Swap: the checked image becomes :latest and compose recreates the live container.
 docker tag birthchartlibrary:next birthchartlibrary:latest
-cd /root && docker compose up -d --no-deps birthchartlibrary-app
+# -t 3: the old container gets 3 seconds to finish its open requests. The Cloudflare connector keeps its connections open, so it
+# never exits by itself, and the default 10 seconds were spent with the site down (12 seconds in all, measured 12/31/2026).
+cd /root && docker compose up -d --no-deps -t 3 birthchartlibrary-app
 cd /root/bcl
 
 # Scheduled jobs (deploy/cron/): reinstalled every deploy so the schedule stays in git.

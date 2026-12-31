@@ -15,10 +15,8 @@ const pool = new Pool({
   connectionTimeoutMillis: 5000,
 })
 
-if (typeof process !== 'undefined') {
-  process.once('SIGTERM', () => pool.end())
-  process.once('SIGINT', () => pool.end())
-}
+// Don't close the pool on SIGTERM. At each update Next answers its open requests first and then exits, which closes the connections;
+// closing them here made those last requests fail with "Cannot use a pool after calling end" (12/31/2026).
 
 export async function query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]> {
   const result = await pool.query(text, params)

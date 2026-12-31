@@ -10,6 +10,7 @@ async function sendEmail(
   subject: string,
   html: string,
   extraHeaders?: Record<string, string>,
+  replyTo?: string,
 ): Promise<boolean> {
   try {
     const res = await fetch('https://api.resend.com/emails', {
@@ -24,6 +25,7 @@ async function sendEmail(
         subject,
         html,
         ...(extraHeaders ? { headers: extraHeaders } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     })
     // A refused send used to vanish (12/13: a reader waited on a reset email with no trace). Report it; never the address.
@@ -321,6 +323,18 @@ export async function sendGuestDailyHoroscopeEmail(
 }
 
 // The address and the message can hold text a visitor typed, so both are escaped.
+/** A message from the contact page, to librarian@. Pressing Reply answers the reader. Everything in it comes from the reader, so it's escaped. */
+export async function sendContactMessage(m: { name: string; email: string; topic: string; message: string }): Promise<boolean> {
+  const html = `
+    <div style="font-family: sans-serif; padding: 20px;">
+      <p><strong>From:</strong> ${esc(m.name)} (${esc(m.email)})</p>
+      <p><strong>About:</strong> ${esc(m.topic)}</p>
+      <p style="white-space: pre-wrap; border-top: 1px solid #E2E8F0; padding-top: 16px;">${esc(m.message)}</p>
+    </div>
+  `
+  return sendEmail('librarian@birthchartlibrary.com', `Contact form: ${m.topic}`, html, undefined, m.email)
+}
+
 export async function sendErrorAlert(method: string, url: string, message: string) {
   const html = `
     <div style="font-family: sans-serif; padding: 20px;">
