@@ -1,4 +1,4 @@
-FROM node:22.13.1-alpine3.20 AS base
+FROM node:22.24.0-alpine3.25 AS base
 
 WORKDIR /app
 
@@ -26,9 +26,11 @@ ARG NEXT_PUBLIC_APP_URL
 RUN --mount=type=secret,id=bcl_env,required=true \
     DATABASE_URL="$(sed -n 's/^DATABASE_URL=//p' /run/secrets/bcl_env)" \
     npm run build
+# The server's checkout has folders only root can open; the site below runs as "node" and must be able to read them.
+RUN chmod -R a+rX .next/standalone .next/static public data
 
 # Production
-FROM node:22.13.1-alpine3.20 AS runner
+FROM node:22.24.0-alpine3.25 AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -36,6 +38,11 @@ COPY --from=base /app/.next/standalone ./
 COPY --from=base /app/.next/static ./.next/static
 COPY --from=base /app/public ./public
 COPY --from=base /app/data ./data
+
+# Runs as the image's own "node" user, not root (security check 12/30/2026). The code stays owned by root, so the
+# running site cannot change it. The one folder it writes to is the cache of resized images.
+RUN mkdir -p .next/cache && chown node:node .next/cache
+USER node
 
 EXPOSE 3000
 CMD ["node", "server.js"]
