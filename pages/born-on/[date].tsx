@@ -18,6 +18,7 @@ interface Props {
   sign: string
   other: string | null
   people: HomePerson[]
+  moreCount: number | null
   prev: { slug: string; label: string }
   next: { slug: string; label: string }
 }
@@ -35,18 +36,20 @@ export const getStaticProps: GetStaticProps<Props> = async ({ params }) => {
   const { buildHomeView } = await import('@/lib/redesign/home-view')
   const home = await buildHomeView(new Date(Date.UTC(2024, m, day)))
   const { sign, other } = sunSignOf(m + 1, day)
+  const { libraryBirthdayCount } = await import('@/lib/library-charts')
+  const moreCount = await libraryBirthdayCount(`${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`)
 
   const step = (delta: number) => {
     const d = new Date(Date.UTC(2024, m, day + delta))
     return { slug: `${MONTHS[d.getUTCMonth()]}-${d.getUTCDate()}`, label: `${MONTH_LABELS[d.getUTCMonth()]} ${d.getUTCDate()}` }
   }
   return {
-    props: { slug: `${MONTHS[m]}-${day}`, dateLabel: `${MONTH_LABELS[m]} ${day}`, sign, other, people: home.weekAll, prev: step(-1), next: step(1) },
+    props: { slug: `${MONTHS[m]}-${day}`, dateLabel: `${MONTH_LABELS[m]} ${day}`, sign, other, people: home.weekAll, moreCount, prev: step(-1), next: step(1) },
     revalidate: 604800,
   }
 }
 
-export default function BornOnDatePage({ slug, dateLabel, sign, other, people, prev, next }: Props) {
+export default function BornOnDatePage({ slug, dateLabel, sign, other, people, moreCount, prev, next }: Props) {
   const url = `https://birthchartlibrary.com/born-on/${slug}`
   const today = people.filter(p => p.offset === 0).length
   const title = `Born on ${dateLabel}: ${sign} Birthdays and Famous Charts`
@@ -71,7 +74,7 @@ export default function BornOnDatePage({ slug, dateLabel, sign, other, people, p
         { name: dateLabel, url },
       ])) }} />
       <main className="rdp">
-        <RedesignBornToday dateLabel={dateLabel} people={people} when={`on ${dateLabel}`}>
+        <RedesignBornToday dateLabel={dateLabel} people={people} moreCount={moreCount} when={`on ${dateLabel}`}>
           <p className="sub">
             Most people born on {dateLabel} have the Sun in <Link href={`/zodiac-signs/${sign.toLowerCase()}`}>{sign}</Link>.
             {other ? <> The Sun changes sign around this day, so some years it was still (or already) in <Link href={`/zodiac-signs/${other.toLowerCase()}`}>{other}</Link>: the year and birth time decide it. <Link href="/birth-chart">Check your own chart</Link>.</> : null}

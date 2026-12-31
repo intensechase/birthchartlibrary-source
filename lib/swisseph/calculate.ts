@@ -113,6 +113,13 @@ export function houseForLongitude(longitude: number, cusps: number[]): number {
   return 1
 }
 
+/** Only the Moon's sign, for lists: the same calculation as a full chart, without the other planets and the houses. */
+export async function moonSignAt(julianDay: number): Promise<Sign | null> {
+  const s = await getSwe()
+  const lon: number = s.swe_calc_ut(julianDay, PLANET_IDS.MOON, 4 | 256)[0]
+  return isFinite(lon) ? longitudeToSign(lon).sign : null
+}
+
 export async function calculateBirthChart(
   julianDay: number,
   latitude: number,

@@ -19,6 +19,7 @@ interface Props {
   celebrities: Celebrity[]
   dateStr: string
   people: HomePerson[]
+  moreCount: number | null
 }
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
@@ -29,17 +30,19 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   // Stage 'library': today's birthdays as person cards, the week filling in.
   const { buildHomeView } = await import('@/lib/redesign/home-view')
   const home = await buildHomeView(now)
-  return { props: { celebrities: [], dateStr, people: home.weekAll }, revalidate: 3600 }
+  const { libraryBirthdayCount } = await import('@/lib/library-charts')
+  const monthDay = now.toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).slice(5)
+  return { props: { celebrities: [], dateStr, people: home.weekAll, moreCount: await libraryBirthdayCount(monthDay) }, revalidate: 3600 }
 }
 
-export default function BornTodayPage({ celebrities, dateStr, people }: Props) {
+export default function BornTodayPage({ celebrities, dateStr, people, moreCount }: Props) {
   return (
     <>
       <Head>
         <title>Born Today: Celebrity Birthdays</title>
         <meta name="description" content="See which celebrities and famous people were born on today's date. Explore their birth charts, Sun signs, and astrological profiles." />
       </Head>
-      <main className="rdp"><RedesignBornToday dateLabel={dateStr} people={people} /></main>
+      <main className="rdp"><RedesignBornToday dateLabel={dateStr} people={people} moreCount={moreCount} /></main>
     </>
   )
 }

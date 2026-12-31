@@ -6,8 +6,8 @@ export function roundedCount(n: number): string {
   return `${Math.floor(n / 10) * 10}+`
 }
 
-// The one count typed by hand: the header is on every page and loads no data. Raise it when more charts open (45,000+ with the A-rated ones).
-export const LIBRARY_SIZE = '38,000+'
+// The one count typed by hand: the header is on every page and loads no data. Raise it when more charts open.
+export const LIBRARY_SIZE = '45,000+'
 
 // The size of the whole library, for "more than N": down to the thousand, and past 45,000 to the five thousand, so it
 // stays true if some people come out (owner 12/30: "more than 45,000" once the A-rated charts open).

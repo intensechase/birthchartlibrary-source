@@ -140,8 +140,9 @@ export default function MethodContent({ coverage, library }: { coverage: ChartCo
             <div className="grid sm:grid-cols-[7.5rem_1fr] gap-x-4">
               <dt className="text-sm tabular-nums text-slate-500 dark:text-slate-400">Dec 30, 2026</dt>
               <dd>
-                Added birth charts for about 38,000 people who don&apos;t have a written profile here. Each uses a birth time rated AA by Astro-Databank
-                and links to its entry there.
+                Added birth charts for about 46,800 people who don&apos;t have a written profile here. About 38,000 use a birth time rated AA by
+                Astro-Databank, from a birth record. About 8,800 use a time rated A, which comes from memory, and their charts say so. Each links to its
+                entry there.
               </dd>
             </div>
             <div className="grid sm:grid-cols-[7.5rem_1fr] gap-x-4">

@@ -3,7 +3,7 @@
 // own search. A person shows only when their batch is at or below library_settings.open_batch (0 = nobody).
 import { Pool } from 'pg'
 import { query } from '@/lib/db'
-import { calculateBirthChart } from '@/lib/swisseph/calculate'
+import { calculateBirthChart, moonSignAt } from '@/lib/swisseph/calculate'
 import { getBirthTimeSource } from '@/lib/birth-time-source'
 import type { CelebView } from '@/lib/redesign/celeb-view'
 import { LIBRARY_PATH, type SearchHit } from '@/lib/search-hit'
@@ -101,6 +101,32 @@ export async function searchLibraryBirthday(monthDay: string, year: number | nul
   return (await q<Row>(
     `SELECT ${COLS} FROM library_charts WHERE ${OPEN} AND substr(birth_date, 6) = $1 AND ($2::text IS NULL OR substr(birth_date, 1, 4) = $2)
       ORDER BY position NULLS LAST, name LIMIT $3`, [monthDay, year === null ? null : String(year).padStart(4, '0'), limit])).map(toHit)
+}
+
+// The birthday pages: best known first, a few at a time, by decade. Everyone before 1900 shares one button ('old').
+const DECADE = "CASE WHEN birth_date < '1900' THEN 'old' ELSE substr(birth_date, 1, 3) || '0' END"
+
+export async function libraryBirthdayPage(monthDay: string, decade: string | null, moon: string | null, skip: number, limit: number): Promise<SearchHit[]> {
+  const rows = await q<Row & { jd_ut: number }>(
+    `SELECT ${COLS}, jd_ut FROM library_charts WHERE ${OPEN} AND substr(birth_date, 6) = $1 AND ($2::text IS NULL OR ${DECADE} = $2)
+      ORDER BY position NULLS LAST, name, adb_id LIMIT $3 OFFSET $4`, [monthDay, decade, moon ? 1000 : limit, moon ? 0 : skip])
+  // The Moon isn't stored, so a Moon sign is found by working out everyone born that day (about 130 people, no houses).
+  const hits = await Promise.all(rows.map(async r => ({ ...toHit(r), moon_sign: await moonSignAt(r.jd_ut) })))
+  return moon ? hits.filter(h => h.moon_sign === moon).slice(skip, skip + limit) : hits
+}
+
+/** How many are open for a day, for the button. Null when the table can't be read: the button then says no number. */
+export async function libraryBirthdayCount(monthDay: string): Promise<number | null> {
+  try {
+    const [r] = await q<{ n: number }>(`SELECT count(*)::int AS n FROM library_charts WHERE ${OPEN} AND substr(birth_date, 6) = $1`, [monthDay])
+    return r?.n ?? null
+  } catch (err) { console.error('[library] birthday not counted', err); return null }
+}
+
+/** Which decades have someone that day, newest first, 'old' last. */
+export async function libraryBirthdayDecades(monthDay: string): Promise<string[]> {
+  const rows = await q<{ d: string }>(`SELECT DISTINCT ${DECADE} AS d FROM library_charts WHERE ${OPEN} AND substr(birth_date, 6) = $1`, [monthDay])
+  return rows.map(r => r.d).sort((a, b) => (a === 'old' ? 1 : b === 'old' ? -1 : Number(b) - Number(a)))
 }
 
 // The same page view a written profile gets. The file gives the birth moment in UTC, so no time zone is looked up here.

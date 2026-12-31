@@ -2104,3 +2104,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .ask:hover { border-color: var(--link); color: var(--fg); } .rdp .asked { margin-top: 8px; font-size: 15px; color: var(--sub); }
 .rdp .hits .mwrap { flex-direction: row; align-items: center; border-radius: 14px; background: var(--panel); } .rdp .hits .mwrap > a:first-child { flex: 1; min-width: 0; }
 .rdp .hits .mwrap .adbc { align-self: stretch; display: inline-flex; align-items: center; flex: none; min-height: 44px; background: none; }
+
+/* Everyone else born on a day (12/30) */
+.rdp .morebday .note { margin-top: 12px; } .rdp .morebday .hits { margin-top: 12px; }
+@media (min-width: 900px) { .rdp .morebday .hsearch { max-width: none; } .rdp .morebday .bdaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } }
