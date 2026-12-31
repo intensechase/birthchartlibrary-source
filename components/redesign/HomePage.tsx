@@ -183,7 +183,7 @@ function YourChart() {
   )
 }
 
-export default function HomePage({ view, size }: { view: HomeView; size: { charts: number; profiles: number } | null }) {
+export default function HomePage({ view, size }: { view: HomeView; size: { charts: string; profiles: number } | null }) {
   const c = view.cotd
   return (
     <div className="wrap wide hm">
@@ -193,7 +193,7 @@ export default function HomePage({ view, size }: { view: HomeView; size: { chart
           <h1>Real people’s charts, read plainly. Then yours.</h1>
           <p className="sub">Celebrity birth charts with sourced birth times, explained in plain words. Find someone, learn as you read, then add your own.</p>
           <Search />
-          {size ? <p className="sub">Search more than {size.charts.toLocaleString('en-US')} birth charts by name, or <Link prefetch={false} href="/celebrity-birth-charts">browse over {size.profiles} written profiles</Link>.</p> : null}
+          {size ? <p className="sub">Search more than {size.charts} birth charts by name, or <Link prefetch={false} href="/celebrity-birth-charts">browse over {size.profiles} written profiles</Link>.</p> : null}
           {view.week.length ? (
             <div className="picks" aria-label="Born this week">
               <span>Born this week</span>

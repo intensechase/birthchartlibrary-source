@@ -4,6 +4,7 @@ import { useRouter } from 'next/router'
 import Icon from '@/components/Icon'
 import { hitHref, type SearchHit } from '@/lib/search-hit'
 import AskToAdd from './AskToAdd'
+import { LIBRARY_SIZE } from '@/lib/count-label'
 import { OWN_CHART_EVENT, purgeKept } from '@/lib/kept-chart'
 
 // Site header for the redesign: three pillars, Library · Learn · My chart (owner,
@@ -14,6 +15,12 @@ const PILLARS: { label: string; href: string; match: string[] }[] = [
   { label: 'Learn', href: '/start', match: ['/start', '/learn', '/zodiac-signs', '/rising-signs', '/moon-signs', '/astrology-', '/interpretations', '/glossary', '/blog', '/compatibility', '/chinese-zodiac', '/horoscope', '/sky', '/reading-room', '/love', '/method', '/calculators'] },
   { label: 'My chart', href: '/birth-chart', match: [] }, // lit only on the reader's own chart
 ]
+// What each one opens (owner 12/30). A link with no address opens the search. The same pages are in the footer.
+const MENUS: Record<string, [label: string, href: string | null][]> = {
+  Library: [['Browse the library', '/celebrity-birth-charts'], [`Search ${LIBRARY_SIZE} charts`, null], ['Born today', '/born-today'], ['Celebrity twins', '/celebrity-match'], ['Famous couples', '/love/celebrity-couples']],
+  Learn: [['Start here', '/start'], ['Signs', '/zodiac-signs'], ['Planets', '/astrology-planets'], ['Houses', '/astrology-houses'], ['Aspects', '/astrology-aspects'], ['Glossary', '/glossary'], ['Articles', '/blog']],
+  'My chart': [['Make or open my chart', '/birth-chart'], ['Compare two charts', '/calculators/synastry'], ['Saturn return', '/calculators/saturn-return'], ['All calculators', '/calculators']],
+}
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']
 const PLANETS = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'chiron']
 const ASPECTS = ['conjunction', 'sextile', 'square', 'trine', 'opposition']
@@ -76,6 +83,8 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
   // A kept chart is deleted on the first page opened after its 7 days.
   useEffect(() => { purgeKept() }, [asPath])
   const [open, setOpen] = useState(false)
+  const [menu, setMenu] = useState<string | null>(null)
+  const nav = useRef<HTMLElement>(null)
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<SearchHit[] | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -84,7 +93,7 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
   const [signedIn, setSignedIn] = useState<boolean | null>(null)
   useEffect(() => { setSignedIn(document.cookie.split(';').some(c => c.trim().startsWith('bcl_logged_in='))) }, [asPath])
 
-  useEffect(() => { setOpen(false); setQ(''); setHits(null) }, [asPath])
+  useEffect(() => { setOpen(false); setMenu(null); setQ(''); setHits(null) }, [asPath])
   useEffect(() => { if (open) input.current?.focus() }, [open])
   useEffect(() => {
     if (q.trim().length < 2) { setHits(null); return }
@@ -104,6 +113,15 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
+  // Escape, a tap anywhere else, or tabbing past the last link closes the menu.
+  useEffect(() => {
+    if (!menu) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { nav.current?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus(); setMenu(null) } }
+    const away = (e: Event) => { if (!nav.current?.contains(e.target as Node)) setMenu(null) }
+    document.addEventListener('keydown', onKey); document.addEventListener('pointerdown', away); document.addEventListener('focusin', away)
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', away); document.removeEventListener('focusin', away) }
+  }, [menu])
+
   const path = asPath.split('?')[0]
   // Only one section lights: the closest match (couples live under /love but belong to Library).
   const reach = (match: string[]) => Math.max(0, ...match.filter(m => path.startsWith(m)).map(m => m.length))
@@ -117,9 +135,21 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
           <img src="/brand/logo.svg" alt="" width={30} height={30} />
           <span>Birth Chart Library</span>
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" ref={nav}>
           {PILLARS.map(p => (
-            <Link key={p.label} href={p.href} aria-current={(p.label === 'My chart' ? ownChart || guestOwn : top > 0 && reach(p.match) === top) ? 'page' : undefined}>{p.label}</Link>
+            <div key={p.label} className="pillar">
+            {/* Still a link: before the page is ready, or in a new tab, it goes to the section's own page. */}
+            <Link href={p.href} aria-expanded={menu === p.label} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); setOpen(false); setMenu(menu === p.label ? null : p.label) }} aria-current={(p.label === 'My chart' ? ownChart || guestOwn : top > 0 && reach(p.match) === top) ? 'page' : undefined}>{p.label}<svg className="chev" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3.5l3 3 3-3" /></svg></Link>
+            {menu === p.label ? (
+              <ul className="menu">
+                {MENUS[p.label].map(([label, href]) => (
+                  <li key={label}>{href
+                    ? <Link href={href} prefetch={false} aria-current={path === href ? 'page' : undefined} onClick={() => setMenu(null)}>{label}</Link>
+                    : <button type="button" onClick={() => { setMenu(null); setOpen(true) }}>{label}</button>}</li>
+                ))}
+              </ul>
+            ) : null}
+            </div>
           ))}
         </nav>
         {signedIn === false && !path.startsWith('/login') && !path.startsWith('/signup')
@@ -130,7 +160,7 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
             <PersonIcon />
           </Link>
         ) : null}
-        <button className="find" aria-label={open ? 'Close search' : 'Find a person'} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button className="find" aria-label={open ? 'Close search' : 'Find a person'} aria-expanded={open} onClick={() => { setMenu(null); setOpen(!open) }}>
           {open
             ? <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             : <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>}
@@ -139,8 +169,8 @@ export default function SiteHeader({ ownChart = false }: { ownChart?: boolean })
       {open ? (
         <div className="search">
           <form className="box" role="search" action="/search" onSubmit={e => { if (hits?.length) { e.preventDefault(); window.location.href = hitHref(hits[0]) } }}>
-            <label htmlFor="rdp-q" className="sr-only">Find anyone’s chart</label>
-            <input id="rdp-q" ref={input} name="q" type="search" autoComplete="off" placeholder="Find anyone’s chart" value={q} onChange={e => setQ(e.target.value)} />
+            <label htmlFor="rdp-q" className="sr-only">Search {LIBRARY_SIZE} birth charts by name</label>
+            <input id="rdp-q" ref={input} name="q" type="search" autoComplete="off" placeholder={`Search ${LIBRARY_SIZE} birth charts`} value={q} onChange={e => setQ(e.target.value)} />
             {hits && hits.length ? (
               <div className="results">
                 {hits.map(h => (

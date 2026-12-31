@@ -37,6 +37,15 @@ export async function openLibraryCharts(): Promise<number> {
   } catch (err) { console.error('[library] open charts not counted', err); return 0 }
 }
 
+/** The open charts by birth time rating, for /method: its table and its wording follow whatever is open. Zeros when the table can't be read. */
+export async function openLibraryRatings(): Promise<{ AA: number; A: number }> {
+  try {
+    const rows = await q<{ rating: string; n: number }>(`SELECT rating, count(*)::int AS n FROM library_charts WHERE ${OPEN} GROUP BY rating`, [])
+    const of = (r: string) => rows.find(x => x.rating === r)?.n ?? 0
+    return { AA: of('AA'), A: of('A') }
+  } catch (err) { console.error('[library] ratings not counted', err); return { AA: 0, A: 0 } }
+}
+
 /** For /admin/stats. Null when the table can't be read. */
 export async function libraryStatus(): Promise<{ open: number; waiting: number; held: number; dailyLimit: number } | null> {
   try {

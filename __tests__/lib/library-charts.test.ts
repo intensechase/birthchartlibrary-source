@@ -26,7 +26,7 @@ describe('library charts', () => {
   })
   it('no server code reaches the browser (12/30: the page arrived whole, then broke in every real browser)', () => {
     const SERVER = /import \{([^}]*)\} from '@\/lib\/(?:library-charts|library-view|library-limits|db|rate-limit|request|tally|daily-names|ssr)'\n/g
-    for (const f of [PAGE, 'pages/method.tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/admin/stats.tsx', 'pages/admin/index.tsx', 'pages/admin/birth-times.tsx', 'pages/index.tsx']) {
+    for (const f of [PAGE, 'pages/method.tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/admin/stats.tsx', 'pages/admin/index.tsx', 'pages/admin/birth-times.tsx', 'pages/index.tsx', 'pages/about.tsx']) {
       const src = read(f).replace(/\r\n/g, '\n').replace(/^\s*\/\/.*$/gm, '')
       const names = [...src.matchAll(SERVER)].flatMap(m => m[1].split(',').map(n => n.trim()).filter(n => !n.startsWith('type ')))
       expect(names.length).toBeGreaterThan(0)
@@ -50,12 +50,12 @@ describe('library charts', () => {
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
     // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, and the two admin pages. lib/daily-names.ts puts names to the most opened, for the owner only.
-    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx'])
+    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')
     const selects = lib.match(/FROM library_charts WHERE [^\n]*/g) ?? []
-    expect(selects).toHaveLength(5)
+    expect(selects).toHaveLength(6)
     for (const s of selects) expect(s).toContain('${OPEN}')
     expect(lib.match(/LIMIT \$\d/g)).toHaveLength(3)
   })

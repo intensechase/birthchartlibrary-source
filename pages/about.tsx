@@ -3,11 +3,12 @@ import Link from 'next/link'
 import { TextPage } from '@/components/redesign/Learn'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
-import { roundedCount } from '@/lib/count-label'
+import { librarySize, roundedCount } from '@/lib/count-label'
+import { openLibraryCharts } from '@/lib/library-charts'
 
 const DESCRIPTION = 'Birth Chart Library is a free natal chart calculator and celebrity chart archive that shows where each birth time came from. Built and run by Chase Hendrickson.'
 
-export default function AboutPage({ libraryCount }: { libraryCount: string }) {
+export default function AboutPage({ libraryCount, size }: { libraryCount: string; size: string | null }) {
   return (
     <>
       <Head>
@@ -25,7 +26,7 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
         <meta name="twitter:title" content="About Birth Chart Library" />
         <meta name="twitter:description" content={DESCRIPTION} />
       </Head>
-      <TextPage title="About Birth Chart Library" lead={<>A free birth chart calculator, and a celebrity chart archive that shows its sources.</>} after={<div className="nexts cta"><Link className="nx" href="/birth-chart?ref=about"><b>Make your birth chart</b><small>Free, and it shows its sources.</small></Link></div>}>
+      <TextPage title="About Birth Chart Library" lead={size ? <>A free birth chart calculator, and a library of more than {size} birth charts that shows its sources.</> : <>A free birth chart calculator, and a celebrity chart archive that shows its sources.</>} after={<div className="nexts cta"><Link className="nx" href="/birth-chart?ref=about"><b>Make your birth chart</b><small>Free, and it shows its sources.</small></Link></div>}>
 
         <div className="space-y-8 text-slate-500 leading-relaxed">
           <section>
@@ -55,7 +56,8 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
             <h2 className="text-xl font-semibold text-slate-800 mb-3">What you can do here</h2>
             <ul className="space-y-2 list-disc list-inside">
               <li><Link href="/birth-chart?ref=about" className="underline hover:text-slate-800 transition-colors">Calculate your birth chart</Link> for free, with no account needed to see it</li>
-              <li><Link href="/celebrity-birth-charts/rated-birth-times" className="underline hover:text-slate-800 transition-colors">Browse celebrity charts by birth time rating</Link>, or browse all {libraryCount} charts in the library</li>
+              {size ? <li><Link href="/celebrity-birth-charts" className="underline hover:text-slate-800 transition-colors">Search more than {size} birth charts</Link> by name or birthday</li> : null}
+              <li><Link href="/celebrity-birth-charts/rated-birth-times" className="underline hover:text-slate-800 transition-colors">Browse written profiles by birth time rating</Link>, out of {libraryCount} in the library</li>
               <li><Link href="/calculators/synastry" className="underline hover:text-slate-800 transition-colors">Compare two charts</Link> with the synastry calculator</li>
               <li><Link href="/astrology-interpretations" className="underline hover:text-slate-800 transition-colors">Look up what a placement means</Link>, from Sun in Aries to Pluto in the 12th house</li>
               <li>Create a free account to save charts, share them, and compare any two</li>
@@ -98,5 +100,6 @@ export default function AboutPage({ libraryCount }: { libraryCount: string }) {
 // caches this page (with no data loading it sent no Cache-Control: BYPASS).
 export const getStaticProps = async () => {
   const [{ n }] = await query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`)
-  return { props: { libraryCount: roundedCount(n) }, revalidate: 86400 }
+  const open = await openLibraryCharts()
+  return { props: { libraryCount: roundedCount(n), size: open > 1000 ? librarySize(open + n) : null }, revalidate: 86400 }
 }

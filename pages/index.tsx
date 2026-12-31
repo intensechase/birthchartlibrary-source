@@ -7,10 +7,11 @@ import type { HomeView } from '@/lib/redesign/home-view'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { openLibraryCharts } from '@/lib/library-charts'
+import { librarySize } from '@/lib/count-label'
 
 interface HomeProps {
   homeView: HomeView
-  size: { charts: number; profiles: number } | null
+  size: { charts: string; profiles: number } | null
 }
 
 export const getStaticProps: GetStaticProps<HomeProps> = async () => {
@@ -23,7 +24,7 @@ export const getStaticProps: GetStaticProps<HomeProps> = async () => {
     query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`),
   ])
   // Said only while the full list is open (the same rule as the library page).
-  const size = open > 1000 ? { charts: Math.floor((open + n) / 1000) * 1000, profiles: Math.floor(n / 100) * 100 } : null
+  const size = open > 1000 ? { charts: librarySize(open + n), profiles: Math.floor(n / 100) * 100 } : null
   return {
     props: JSON.parse(JSON.stringify({ homeView, size })),
     revalidate: 3600, // hourly, so the Eastern date turns over near midnight

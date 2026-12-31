@@ -1,3 +1,4 @@
+import { librarySize } from '@/lib/count-label'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import Icon from '@/components/Icon'
@@ -34,7 +35,7 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
       <div className="open">
         <h1>Celebrity birth charts</h1>
         <p className="sub">{big
-          ? `More than ${down(view.total + view.charts, 1000)} birth charts, each with its source. Over ${down(view.total, 100)} include a written profile. Search by name or birthday.`
+          ? `More than ${librarySize(view.total + view.charts)} birth charts, each with its source. Over ${down(view.total, 100)} include a written profile. Search by name or birthday.`
           : `${view.total.toLocaleString('en-US')} celebrity birth charts, each with a sourced birth date and a written reading. Find someone, or browse.`}</p>
         <LibrarySearch />
       </div>
