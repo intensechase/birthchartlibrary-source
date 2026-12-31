@@ -55,8 +55,11 @@ export default function ChartSheet({ title, when, place, houses, onClose, ...whe
     { key: 'MC', name: 'Midheaven (MC)', sign: signOf(wheel.mc), pos: dm(wheel.mc), house: null, retro: false },
   ]
 
+  // The sheet sits on the body, outside .fontroot, so it takes the site's font classes along (it fell back to Arial, found 12/31).
+  const fonts = document.querySelector('.fontroot')?.className ?? ''
+
   return createPortal(
-    <div className="rdp csheet" role="dialog" aria-modal="true" aria-labelledby={headId} onKeyDown={trap}>
+    <div className={`${fonts} rdp csheet`} role="dialog" aria-modal="true" aria-labelledby={headId} onKeyDown={trap}>
       <div className="csbar">
         <div className="cshead">
           <h2 id={headId}>{title}</h2>

@@ -70,8 +70,8 @@ export default function EmailSettings({ email }: Props) {
   return (
     <div className="space-y-3">
       <div className="card">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className={editing ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between' : 'flex items-center justify-between'}>
+          <div className="min-w-0 sm:flex-1">
             <p className="text-xs text-slate-400 mb-1">Email address</p>
             {editing ? (
               <>
@@ -83,7 +83,7 @@ export default function EmailSettings({ email }: Props) {
                 inputMode="email"
                 value={newEmail}
                 onChange={e => setNewEmail(e.target.value)}
-                className="input text-sm py-1.5"
+                className="input text-base sm:text-sm py-1.5"
                 autoFocus
               />
               <input
@@ -91,14 +91,14 @@ export default function EmailSettings({ email }: Props) {
                 autoComplete="current-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="input text-sm py-1.5 mt-2"
+                className="input text-base sm:text-sm py-1.5 mt-2"
                 placeholder="Your password"
                 aria-label="Your password"
               />
               </>
             ) : (
               <div className="flex items-center gap-2">
-                <p className="text-slate-700">{showFull ? email : maskEmail(email)}</p>
+                <p className="text-slate-700 min-w-0 [overflow-wrap:anywhere]">{showFull ? email : maskEmail(email)}</p>
                 <button onClick={() => setShowFull(!showFull)} className="text-[10px] text-slate-400 hover:text-slate-600 transition-colors">
                   {showFull ? 'Hide' : 'Show'}
                 </button>
@@ -106,7 +106,7 @@ export default function EmailSettings({ email }: Props) {
             )}
           </div>
           {editing ? (
-            <div className="flex gap-2 shrink-0 ml-4">
+            <div className="flex gap-2 shrink-0 sm:ml-4">
               <button onClick={handleSave} disabled={saving} className="btn-primary text-xs py-1.5 px-3 disabled:opacity-50">
                 {saving ? 'Sending...' : 'Save'}
               </button>

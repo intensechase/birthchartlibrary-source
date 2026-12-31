@@ -71,19 +71,19 @@ export default function ChangePassword() {
           type="password"
           value={oldPassword}
           onChange={e => setOldPassword(e.target.value)}
-          className="input text-sm py-1.5 w-full"
+          className="input text-base sm:text-sm py-1.5 w-full"
           autoFocus
           autoComplete="current-password"
         />
       </div>
       <div>
         <p className="text-xs text-slate-400 mb-1">New password</p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <input
             type="password"
             value={password}
             onChange={e => setPassword(e.target.value)}
-            className="input text-sm py-1.5 flex-1"
+            className="input text-base sm:text-sm py-1.5 basis-full sm:basis-0 sm:flex-1"
             placeholder="At least 8 characters"
             autoComplete="new-password"
           />

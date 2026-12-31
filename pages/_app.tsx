@@ -47,7 +47,7 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="theme-color" content="#0F1328" />
         <link rel="alternate" type="application/rss+xml" href="/feed.xml" />
         <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
-        <meta name="twitter:site" content="@birthchartlib" key="twitter:site" />
+        <meta name="twitter:site" content="@BirthChartLibr" key="twitter:site" />
         <meta property="og:site_name" content="Birth Chart Library" key="og:site_name" />
         {/* Pages with a card of their own replace this (same key). */}
         <meta property="og:image" key="og:image" content={OG_HOME} />

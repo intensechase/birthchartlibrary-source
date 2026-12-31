@@ -50,7 +50,7 @@ export default function DeleteAccount() {
         type="password"
         value={password}
         onChange={e => setPassword(e.target.value)}
-        className="input text-sm py-1.5 mb-3"
+        className="input text-base sm:text-sm py-1.5 mb-3"
         placeholder="Enter your password to confirm"
         autoComplete="current-password"
       />
