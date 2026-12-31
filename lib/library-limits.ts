@@ -2,6 +2,7 @@
 // show one person at a time, never let the collection be copied. A real reader opens a handful.
 import { rateLimit, rateLimitUsed } from '@/lib/rate-limit'
 import { sendLibraryAlert } from '@/lib/emails'
+import { getUser } from '@/lib/auth'
 
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN
 export const PER_VISITOR = { short: 20, shortMs: 10 * MIN, day: 60 }
@@ -18,10 +19,14 @@ async function alertOnce(kind: 'visitor' | 'site' | 'crawler', limit: number) {
 export const CRAWLERS_PER_DAY = 1500
 export const isCrawler = (userAgent?: string) => /bingbot|googlebot|duckduckbot|duckassistbot|applebot|yandexbot|baiduspider|slurp/i.test(userAgent ?? '')
 
-/** Before looking anyone up, so wrong guesses count too. False = this visitor has opened enough for now. */
-export async function visitorMayOpen(ip: string): Promise<boolean> {
-  if (!await rateLimit(`library-chart:${ip}`, PER_VISITOR.short, PER_VISITOR.shortMs)) return false
+/** The owner, signed in as the admin (owner 12/30). Read from the signed session, never from the "don't count me" cookie, which anyone could set. */
+export const isOwner = async (ctx: Parameters<typeof getUser>[0]): Promise<boolean> => !!(await getUser(ctx).catch(() => null))?.is_admin
+
+/** Before looking anyone up, so wrong guesses count too. False = this visitor has opened enough for now. `owner` is asked only at the limit. */
+export async function visitorMayOpen(ip: string, owner: () => Promise<boolean> = async () => false): Promise<boolean> {
+  if (!await rateLimit(`library-chart:${ip}`, PER_VISITOR.short, PER_VISITOR.shortMs)) return owner()
   if (await rateLimit(`library-chart-day:${ip}`, PER_VISITOR.day, DAY)) return true
+  if (await owner()) return true
   await alertOnce('visitor', PER_VISITOR.day)
   return false
 }

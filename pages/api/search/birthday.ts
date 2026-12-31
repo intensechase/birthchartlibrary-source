@@ -17,18 +17,25 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
   const month = whole(req.query.month), day = whole(req.query.day), year = req.query.year === undefined ? null : whole(req.query.year)
   if (!(month >= 1 && month <= 12) || !(day >= 1 && day <= DAYS[month - 1]) || Number.isNaN(year)) return res.status(400).json({ error: 'Pick a month and a day.' })
+  // The birthday pages already show the written profiles, so they ask for the other charts only.
+  const chartsOnly = req.query.only === 'charts'
   const ip = getClientIp(req)
   if (!await rateLimit(`celeb-search:${ip}`, 60, 60 * 1000)) return res.status(429).json({ error: 'Too many searches. Please try again in a minute.' })
 
   const monthDay = `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
   // One more than we show, so we know if there are others.
-  const profiles = await query<SearchHit>(
+  const profiles = chartsOnly ? [] : await query<SearchHit>(
     `SELECT name, slug, sun_sign, moon_sign, birth_date::text AS born, ${ADB_URL_SQL} FROM celebrities
       WHERE ${QUALITY_BIO_SQL} AND to_char(birth_date, 'MM-DD') = $1 AND ($2::int IS NULL OR extract(year FROM birth_date) = $2)
       ORDER BY (metadata->>'monthly_views')::int DESC NULLS LAST, name LIMIT $3`, [monthDay, year, LIMIT + 1])
-  const charts = profiles.length <= LIMIT && await visitorMaySearch(ip)
-    ? await searchLibraryBirthday(monthDay, year, LIMIT + 1).catch((err): SearchHit[] => { console.error('[library] birthday search failed', err); return [] })
+  const maySearch = profiles.length <= LIMIT && await visitorMaySearch(ip)
+  // With no profiles to fall back on, say it didn't work rather than "nobody was born that day".
+  if (chartsOnly && !maySearch) return res.status(429).json({ error: 'Too many searches today. Please try again tomorrow.' })
+  let failed = false
+  const charts = maySearch
+    ? await searchLibraryBirthday(monthDay, year, LIMIT + 1).catch((err): SearchHit[] => { console.error('[library] birthday search failed', err); failed = true; return [] })
     : []
+  if (chartsOnly && failed) return res.status(503).json({ error: 'The search is resting. Please try again in a minute.' })
   const all = [...profiles, ...charts]
   return res.status(200).json({ people: all.slice(0, LIMIT), more: all.length > LIMIT })
 })

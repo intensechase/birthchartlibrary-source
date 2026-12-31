@@ -9,7 +9,7 @@ import { getLibraryPerson } from '@/lib/library-charts'
 import { LIBRARY_PATH } from '@/lib/search-hit'
 import { libraryView } from '@/lib/library-view'
 import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
-import { isCrawler, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
+import { isCrawler, isOwner, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 import { getClientIp } from '@/lib/request'
 import { tally } from '@/lib/tally'
 import { julianToGregorian } from '@/lib/julian-date'
@@ -24,13 +24,14 @@ interface ChartProps {
 }
 type Props = ChartProps | { limited: Limited }
 
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params, req, res }) => {
+export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
+  const { params, req, res } = ctx
   res.setHeader('X-Robots-Tag', 'noindex, follow')
   // Not kept by Cloudflare: closing a batch or deleting a record has to take effect at once.
   res.setHeader('Cache-Control', 'private, no-store')
   const rest = (status: number, limited: Limited) => { res.statusCode = status; res.setHeader('Retry-After', '3600'); return { props: { limited } } }
   const crawler = isCrawler(req.headers['user-agent'])
-  if (!crawler && !await visitorMayOpen(getClientIp(req))) return rest(429, 'visitor')
+  if (!crawler && !await visitorMayOpen(getClientIp(req), () => isOwner(ctx))) return rest(429, 'visitor')
   const p = await getLibraryPerson(String(params?.slug ?? ''))
   if (!p) return { notFound: true }
   if (!await siteMayOpen(p.daily_limit, crawler)) return rest(503, 'site')

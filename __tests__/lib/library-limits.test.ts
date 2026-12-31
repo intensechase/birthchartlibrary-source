@@ -21,6 +21,13 @@ describe('library chart limits', () => {
     jest.setSystemTime(T0 + 25 * 60 * 60 * 1000)
     expect(await open('a', 5)).toBe(5)
   })
+  it('never stops the owner, and sends no email about him', async () => {
+    const owner = async () => true
+    let ok = 0
+    for (let k = 0; k < 5; k++) { jest.setSystemTime(T0 + k * 11 * 60 * 1000); for (let i = 0; i < 25; i++) if (await visitorMayOpen('owner', owner)) ok++ }
+    expect(ok).toBe(125)
+    expect(sent).not.toHaveBeenCalled()
+  })
   it('rests every chart at the site-wide number, with one email', async () => {
     let ok = 0
     for (let i = 0; i < 12; i++) if (await siteMayOpen(8)) ok++

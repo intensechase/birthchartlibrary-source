@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import type { HomePerson } from '@/lib/redesign/home-view'
-import { PersonCard } from './HomePage'
+import { hitHref, type SearchHit } from '@/lib/search-hit'
+import { HitRow, PersonCard } from './HomePage'
 import AdSlot from './AdSlot'
 
 // Born today (stage 'library'): today's birthdays as person cards; when a day
@@ -38,6 +39,33 @@ function Lookup() {
   )
 }
 
+// Charts without a written profile, a few at a time and only when asked for (never the whole day).
+function MoreCharts({ dateLabel }: { dateLabel: string }) {
+  const [state, setState] = useState<{ people: SearchHit[]; more: boolean } | 'busy' | 'err' | null>(null)
+  const [month, day] = dateLabel.split(' ')
+  const load = () => {
+    setState('busy')
+    fetch(`/api/search/birthday?month=${MONTHS.indexOf(month) + 1}&day=${day}&only=charts`)
+      .then(r => (r.ok ? r.json() : 'err')).then(setState).catch(() => setState('err'))
+  }
+  const found = state && state !== 'busy' && state !== 'err' ? state : null
+  return (
+    <section className="band libsearch" aria-label={`More people born on ${dateLabel}`}>
+      {found ? null : <button type="button" className="btn" disabled={state === 'busy'} onClick={load}>{state === 'busy' ? 'Loading…' : `More people born on ${dateLabel}`}</button>}
+      <div className="hsearch" aria-live="polite">
+        {state === 'err' ? <p className="none">That didn’t work. Please try again in a minute.</p> : null}
+        {found ? (found.people.length ? (
+          <>
+            <h2>More people born on {dateLabel}</h2>
+            <div className="hits">{found.people.map(h => <HitRow key={hitHref(h)} hit={h} size={40} />)}</div>
+            {found.more ? <p className="none">There are others. <Link href="/celebrity-birth-charts">Search the library by birthday</Link> and add a year to find them.</p> : null}
+          </>
+        ) : <p className="none">No other charts for {dateLabel} right now.</p>) : null}
+      </div>
+    </section>
+  )
+}
+
 const names = (ps: HomePerson[]) => ps.map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')
 
 // `when` is 'today' on /born-today and 'on March 21' on /born-on/<date>.
@@ -62,6 +90,9 @@ export default function BornTodayPage({ dateLabel, people, when = 'today', child
       {/* A thin day reads better as one grid, today's birthdays first, than as a
           lone card above a second list. */}
       {thin || today.length ? <div className="pgrid">{(thin ? [...today, ...rest] : today).map(p => <PersonCard key={p.slug} p={p} />)}</div> : null}
+
+      {/* Keyed by date: /born-on pages share this component, so a new day starts closed. */}
+      <MoreCharts key={dateLabel} dateLabel={dateLabel} />
 
       <AdSlot label="Ad 1: after the birthdays" />
 
