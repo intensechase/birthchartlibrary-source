@@ -9,6 +9,7 @@ import { getLibraryPerson } from '@/lib/library-charts'
 import { LIBRARY_PATH } from '@/lib/search-hit'
 import { libraryView } from '@/lib/library-view'
 import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
+import OLD_ADDRESSES from '@/lib/old-chart-addresses.json' // addresses from before 12/30 whose person now has another one
 import { isCrawler, isOwner, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 import { getClientIp } from '@/lib/request'
 import { tally } from '@/lib/tally'
@@ -29,6 +30,9 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   res.setHeader('X-Robots-Tag', 'noindex, follow')
   // Not kept by Cloudflare: closing a batch or deleting a record has to take effect at once.
   res.setHeader('Cache-Control', 'private, no-store')
+  // Before the limits: a forward opens no chart.
+  const moved = Object.hasOwn(OLD_ADDRESSES, String(params?.slug)) ? (OLD_ADDRESSES as Record<string, string>)[String(params?.slug)] : null
+  if (moved) return { redirect: { destination: LIBRARY_PATH + moved, permanent: true } }
   const rest = (status: number, limited: Limited) => { res.statusCode = status; res.setHeader('Retry-After', '3600'); return { props: { limited } } }
   const crawler = isCrawler(req.headers['user-agent'])
   if (!crawler && !await visitorMayOpen(getClientIp(req), () => isOwner(ctx))) return rest(429, 'visitor')

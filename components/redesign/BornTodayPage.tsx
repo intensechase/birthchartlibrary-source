@@ -51,11 +51,13 @@ const yearOf = (p: HomePerson) => p.date.split(', ').pop() ?? ''
 const decadeOf = (year: string) => (Number(year) < 1900 ? 'old' : `${year.slice(0, 3)}0`)
 const decadeName = (d: string) => (d === 'old' ? 'Before 1900' : `${d}s`)
 
-/** The reader's Moon sign: from their account, else from the chart kept in this browser. */
+/** The reader's Moon sign: from their account, else from the chart kept in this browser. Null = no chart yet; 'unsure' = a chart
+ *  without a birth time, when the Moon may have changed sign that day. */
 async function myMoon(): Promise<string | null> {
   const mine = await fetch('/api/my-chart', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+  if (mine?.id && !mine.timed) return 'unsure'
   const sign = mine?.moon ?? readKept()?.chart.view.bigThree.find(b => b.card === 'moon')?.sign
-  return SIGN_NAMES.includes(sign as never) ? sign : null // without a birth time it can read "Aries or Taurus"
+  return !sign ? null : SIGN_NAMES.includes(sign as never) ? sign : 'unsure' // it can read "Aries or Taurus"
 }
 
 function Row({ name, href, slug, sign, born, place, moon, adb }: { name: string; href: string; slug?: string; sign?: string; born: string; place?: string; moon?: string | null; adb?: string | null }) {
@@ -101,7 +103,7 @@ function MoreCharts({ dateLabel, profiles, count }: { dateLabel: string; profile
       {page ? (
         <div className="fchips" role="group" aria-label="Show">
           <button type="button" aria-pressed={all} onClick={() => load({})}>All</button>
-          {moon ? <button type="button" aria-pressed={!!pick.moon} onClick={() => load({ moon })}>Same Moon as you</button> : null}
+          {moon && moon !== 'unsure' ? <button type="button" aria-pressed={!!pick.moon} onClick={() => load({ moon })}>Same Moon as you</button> : null}
           {decades.map(d => <button key={d} type="button" aria-pressed={pick.decade === d} onClick={() => load({ decade: d })}>{decadeName(d)}</button>)}
         </div>
       ) : null}
