@@ -8,19 +8,27 @@ import { SEAS_00_DATA } from './ephe-data-00'
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let swe: any = null
 
+// One shared start: a list asks for many people at once, and right after a restart each of them used to start its own engine (12/30).
+let starting: Promise<unknown> | null = null
+
 async function getSwe() {
-  if (!swe) {
-    const SwissEPH = (await import('sweph-wasm')).default
-    // WASM binary is inlined at build time as a data: URL — no filesystem access needed.
-    swe = await SwissEPH.init(SWEPH_WASM_DATA_URL)
-    // Write seas_18.se1 into the WASM virtual FS root — SE searches '.' first.
-    // Avoids any fetch/filesystem access; data is inlined at build time.
-    swe.wasm.FS.writeFile('seas_18.se1', SEAS_18_DATA)
-    swe.wasm.FS.writeFile('seas_12.se1', SEAS_12_DATA)
-    swe.wasm.FS.writeFile('seas_00.se1', SEAS_00_DATA)
-    stopLeak(swe)
-  }
+  if (swe) return swe
+  starting ??= start().catch(err => { starting = null; throw err }) // a failed start can be tried again
+  await starting
   return swe
+}
+
+async function start() {
+  const SwissEPH = (await import('sweph-wasm')).default
+  // WASM binary is inlined at build time as a data: URL — no filesystem access needed.
+  const s = await SwissEPH.init(SWEPH_WASM_DATA_URL)
+  // Write seas_18.se1 into the WASM virtual FS root — SE searches '.' first.
+  // Avoids any fetch/filesystem access; data is inlined at build time.
+  s.wasm.FS.writeFile('seas_18.se1', SEAS_18_DATA)
+  s.wasm.FS.writeFile('seas_12.se1', SEAS_12_DATA)
+  s.wasm.FS.writeFile('seas_00.se1', SEAS_00_DATA)
+  stopLeak(s)
+  swe = s // only once it is ready
 }
 
 // sweph-wasm never frees the error buffer of a planet call, so the engine runs out
