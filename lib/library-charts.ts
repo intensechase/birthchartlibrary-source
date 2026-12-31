@@ -37,6 +37,17 @@ export async function openLibraryCharts(): Promise<number> {
   } catch (err) { console.error('[library] open charts not counted', err); return 0 }
 }
 
+/** For /admin/stats. Null when the table can't be read. */
+export async function libraryStatus(): Promise<{ open: number; waiting: number; held: number; dailyLimit: number } | null> {
+  try {
+    const [r] = await q<{ open: number; waiting: number; held: number; dailyLimit: number }>(
+      `SELECT count(*) FILTER (WHERE ${OPEN})::int AS open, count(*) FILTER (WHERE held)::int AS held,
+              count(*) FILTER (WHERE NOT held AND (batch IS NULL OR NOT (${OPEN})))::int AS waiting,
+              (SELECT daily_limit FROM library_settings) AS "dailyLimit" FROM library_charts`, [])
+    return r ?? null
+  } catch (err) { console.error('[library] status not read', err); return null }
+}
+
 export async function getLibraryPerson(slug: string): Promise<LibraryPerson | null> {
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null
   const [p] = await q<LibraryPerson>(

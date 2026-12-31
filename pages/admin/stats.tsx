@@ -3,7 +3,8 @@ import Head from 'next/head'
 import { withAdminAuth } from '@/lib/ssr'
 import { query } from '@/lib/db'
 import DashboardLayout from '@/components/DashboardLayout'
-import { TALLY_EVENTS } from '@/lib/tally'
+import { TALLY_EVENTS } from '@/lib/tally-events'
+import { libraryStatus } from '@/lib/library-charts'
 import { LEVELS } from '@/lib/learn-path'
 
 // Reader numbers (owner 12/7): the server's own daily counts (lib/tally.ts, no cookies,
@@ -23,10 +24,11 @@ interface Props {
   course: { waiting: number; active: number; finished: number; stopped: number; total: number }
   levels: { name: string; from: number; to: number; readers: number }[]
   runs: { run_date: string; sent: number | null; failed: number | null; finished: boolean }[]
+  library: { open: number; waiting: number; held: number; dailyLimit: number } | null
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async () => {
-  const [rows, funnel, reach, runs] = await Promise.all([
+  const [rows, funnel, reach, runs, library] = await Promise.all([
     query<{ day: string; event: string; n: number }>(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, event, n FROM daily_counts
         WHERE day >= (now() AT TIME ZONE 'America/Boise')::date - 29 ORDER BY day DESC`),
@@ -43,6 +45,7 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
     query<{ run_date: string; sent: number | null; failed: number | null; finished: boolean }>(
       `SELECT to_char(run_date, 'YYYY-MM-DD') AS run_date, sent, failed, finished_at IS NOT NULL AS finished
          FROM cron_runs WHERE job = 'course-email' ORDER BY run_date DESC LIMIT 10`),
+    libraryStatus(),
   ])
 
   // 30 days, newest first, every day shown even when nothing happened.
@@ -70,14 +73,14 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
     return { name: l.name, from, to, readers }
   })
 
-  return { props: { days, week, course: funnel[0], levels, runs } }
+  return { props: { days, week, course: funnel[0], levels, runs, library } }
 })
 
 function short(day: string) {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
-export default function AdminStatsPage({ days, week, course, levels, runs }: Props) {
+export default function AdminStatsPage({ days, week, course, levels, runs, library }: Props) {
   const events = TALLY_EVENTS as readonly string[]
   return (
     <DashboardLayout>
@@ -120,6 +123,19 @@ export default function AdminStatsPage({ days, week, course, levels, runs }: Pro
             ))}
           </div>
         </section>
+
+        {library ? (
+          <section>
+            <h2 className="font-semibold mb-1">Library charts</h2>
+            <p className="text-slate-500 text-sm mb-3">Birth charts without a written profile. They rest for the day after {library.dailyLimit.toLocaleString('en-US')} openings,
+              bots included, and you get an email if that happens.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {([['Open to readers', library.open], ['Loaded, not open yet', library.waiting], ['Hidden', library.held], ['Viewed today', days[0].counts.library_view ?? 0]] as const).map(([label, n]) => (
+                <div key={label} className="card"><p className="font-display text-2xl tracking-wide">{n.toLocaleString('en-US')}</p><p className="text-slate-500 text-xs">{label}</p></div>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section>
           <h2 className="font-semibold mb-1">Email course</h2>
