@@ -17,18 +17,25 @@ const cleanName = (n: string) => n.replace(/\s*\([^)]*\)/g, '').trim()
 
 export interface LibraryView {
   total: number
+  charts: number // open charts without a written profile
   shelves: HomeShelf[]
   week: HomePerson[]
   weekLabel: string
   popular: FeaturedCeleb[]
 }
 
+const down = (n: number, to: number) => (Math.floor(n / to) * to).toLocaleString('en-US')
+
 export default function LibraryPage({ view }: { view: LibraryView }) {
+  // The big library's wording (owner 12/30) waits until it is open to more than the first hundred.
+  const big = view.charts > 1000
   return (
     <div className="wrap wide hm lib">
       <div className="open">
         <h1>Celebrity birth charts</h1>
-        <p className="sub">{view.total.toLocaleString('en-US')} celebrity birth charts, each with a sourced birth date and a written reading. Find someone, or browse.</p>
+        <p className="sub">{big
+          ? `More than ${down(view.total + view.charts, 1000)} birth charts, each with its source. Over ${down(view.total, 100)} include a written profile. Search by name or birthday.`
+          : `${view.total.toLocaleString('en-US')} celebrity birth charts, each with a sourced birth date and a written reading. Find someone, or browse.`}</p>
         <LibrarySearch />
       </div>
 
@@ -38,7 +45,7 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
           {view.shelves.map(s => (
             <Link key={s.title} className="shelf" href={s.href}>
               <span className="faces">{s.faces.map(p => <Face key={p.slug} name={p.name} slug={p.slug} size={34} />)}</span>
-              <span><b>{s.title}</b><small>{s.count} charts</small></span>
+              <span><b>{s.title}</b><small>{s.count} {big ? 'profiles' : 'charts'}</small></span>
             </Link>
           ))}
         </div>
@@ -80,7 +87,7 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
       </section>
 
       <section className="band" aria-labelledby="all-h">
-        <h2 id="all-h">Filter the whole library</h2>
+        <h2 id="all-h">{big ? 'Filter the written profiles' : 'Filter the whole library'}</h2>
         <p className="lede">By Sun, Moon and Rising sign, by what they do, or by how well the birth time is sourced.</p>
         <div className="filters"><CelebrityFilters /></div>
       </section>

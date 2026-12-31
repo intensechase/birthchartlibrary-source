@@ -37,8 +37,8 @@ describe('library charts', () => {
       .filter(f => /library-charts|library_charts|celebrity-birth-charts\/chart\//.test(read(f)))
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
-    // The others: one chart's card texts, and whether a batch is open, and /method's count of them.
-    expect(users.sort()).toEqual(['pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/method.tsx'])
+    // The others: one chart's card texts, and whether a batch is open, and the count of them on /method and the library page.
+    expect(users.sort()).toEqual(['pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/method.tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')

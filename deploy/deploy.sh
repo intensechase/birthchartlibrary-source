@@ -41,15 +41,24 @@ docker build \
   --build-arg NEXT_PUBLIC_APP_URL="$(val NEXT_PUBLIC_APP_URL)" \
   -t birthchartlibrary:next .
 
-# Health-check the new image before it goes live.
+# Health-check the new image before it goes live, on the same private network as the live one (bcl-net, where Redis
+# answers by name). /api/health covers the database; the ping covers Redis, which was unreachable Dec 27 to 30, 2026
+# without anyone knowing.
 docker rm -f birthchartlibrary-next >/dev/null 2>&1 || true
-docker run -d --name birthchartlibrary-next -p 127.0.0.1:3001:3000 \
+docker run -d --name birthchartlibrary-next --network bcl-net -p 127.0.0.1:3001:3000 \
   --env-file "$ENV_FILE" birthchartlibrary:next >/dev/null
 healthy=0
 for i in $(seq 1 30); do
   sleep 2
   if curl -sf http://127.0.0.1:3001/api/health >/dev/null 2>&1; then healthy=1; echo "New build healthy after $((i * 2))s"; break; fi
 done
+if [ "$healthy" -eq 1 ] && ! docker exec birthchartlibrary-next node -e '
+  const u = new URL(process.env.REDIS_URL), s = require("net").connect(+u.port || 6379, u.hostname)
+  s.setTimeout(3000, () => process.exit(1)).on("error", () => process.exit(1))
+  s.on("connect", () => s.write("PING\r\n")).on("data", d => process.exit(String(d).startsWith("+PONG") ? 0 : 1))'; then
+  echo "ERROR: the new build cannot reach Redis"
+  healthy=0
+fi
 if [ "$healthy" -ne 1 ]; then
   echo "ERROR: new build failed its health check; the live site is unchanged"
   docker logs birthchartlibrary-next --tail 50 2>&1 || true

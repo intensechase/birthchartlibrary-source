@@ -6,6 +6,7 @@ import { getFeaturedCelebrities, type FeaturedCeleb } from '@/lib/celebrities'
 import { type PhotoCredit as PhotoCreditData } from '@/lib/photo-credit'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
+import { openLibraryCharts } from '@/lib/library-charts'
 import { roundedCount } from '@/lib/count-label'
 import LibraryPage, { type LibraryView } from '@/components/redesign/LibraryPage'
 
@@ -53,12 +54,13 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   const now = new Date()
   // Stage 'library': search, shelves, Sun signs, birthdays this week, most read.
   const { buildHomeView } = await import('@/lib/redesign/home-view')
-  const [home, featuredCelebs, [{ n }]] = await Promise.all([
+  const [home, featuredCelebs, [{ n }], charts] = await Promise.all([
     buildHomeView(now),
     getFeaturedCelebrities(),
     query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`),
+    openLibraryCharts(),
   ])
-  const library: LibraryView = { total: n, shelves: home.shelves, week: home.weekAll, weekLabel: home.weekLabel, popular: featuredCelebs }
+  const library: LibraryView = { total: n, charts, shelves: home.shelves, week: home.weekAll, weekLabel: home.weekLabel, popular: featuredCelebs }
   return { props: JSON.parse(JSON.stringify({ spotlight: null, featuredCelebs, library })), revalidate: 21600 }
 }
 

@@ -81,14 +81,23 @@ function fallbackAlert(reason: 'missing' | 'error') {
   )
 }
 
+// A reader never waits for a broken Redis: an answer has WAIT_MS, and after a failure Redis is left alone for REST_MS while the
+// in-memory count takes over. (Dec 27 to 30, 2026: Redis changed address in a server restart, and every search waited 4 to 8 seconds.)
+const WAIT_MS = 300, REST_MS = 30 * 1000
+let restUntil = 0
+
 export async function rateLimit(key: string, maxRequests: number, windowMs: number): Promise<boolean> {
-  const client = getRedis()
+  const client = Date.now() < restUntil ? null : getRedis()
   if (client) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const asked = rateLimitRedis(client, key, maxRequests, windowMs)
+    asked.catch(() => {}) // it may still fail after we stopped waiting
     try {
-      return await rateLimitRedis(client, key, maxRequests, windowMs)
+      return await Promise.race([asked, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('redis too slow')), WAIT_MS) })])
     } catch {
+      restUntil = Date.now() + REST_MS
       fallbackAlert('error')
-    }
+    } finally { clearTimeout(timer) }
   } else if (process.env.REDIS_URL === undefined) {
     fallbackAlert('missing')
   }

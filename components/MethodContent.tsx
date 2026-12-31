@@ -48,6 +48,7 @@ export default function MethodContent({ coverage, libraryCharts }: { coverage: C
           <p className="text-slate-600 dark:text-slate-300 leading-relaxed mt-5">
             The library also has {libraryCharts.toLocaleString('en-US')} more birth {libraryCharts === 1 ? 'chart' : 'charts'} without a written profile, which you can find by
             searching for a name or a birthday. Every one has a birth time rated AA by Astro-Databank, and links to its entry there.
+            Not everyone is here. We add people who have a reliable birth record and a public life of their own, and we leave some out for privacy.
           </p>
         ) : null}
       </section>
