@@ -5,7 +5,7 @@ import type { ErrorEvent, EventHint } from '@sentry/nextjs'
 // request body keys, frame local variables, and event extra/contexts.
 const PII_KEYS = new Set([
   'password', 'oldpassword', 'oldpw', 'newpassword',
-  'email', 'pending_email', 'normalized',
+  'email', 'pending_email', 'pendingemail', 'normalized',
   'birthdate', 'birth_date',
   'birthtime', 'birth_time',
   'birthcity', 'birth_city',
@@ -16,6 +16,9 @@ const PII_KEYS = new Set([
 ])
 
 const REDACTED = '[redacted]'
+
+// Links from our emails carry a key in the address (?token=, ?confirm=, ?stop=, ?s=).
+const hideKeys = (s: string) => s.replace(/(^|[?&])((?:unsubscribe[-_]?)?token|reset|confirm|stop|s)=[^&#]+/gi, '$1$2=' + REDACTED)
 
 function isPiiKey(key: string): boolean {
   return PII_KEYS.has(key.toLowerCase().replace(/[-_]/g, ''))
@@ -43,10 +46,11 @@ export function scrubSentryEvent(event: ErrorEvent, _hint: EventHint): ErrorEven
 
   // Strip token-bearing query strings (reset, verify, unsubscribe)
   if (event.request?.query_string) {
-    event.request.query_string = String(event.request.query_string).replace(
-      /(token|reset|unsubscribe[-_]?token)=[^&]+/gi,
-      '$1=' + REDACTED
-    )
+    event.request.query_string = typeof event.request.query_string === 'string' ? hideKeys(event.request.query_string) : REDACTED
+  }
+  if (event.request?.url) event.request.url = hideKeys(event.request.url)
+  for (const b of event.breadcrumbs ?? []) {
+    for (const k of ['url', 'from', 'to']) if (typeof b.data?.[k] === 'string') b.data[k] = hideKeys(b.data[k])
   }
 
   // Scrub request body

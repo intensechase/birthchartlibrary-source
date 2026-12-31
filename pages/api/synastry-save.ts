@@ -8,6 +8,9 @@ import { checkChartFields, saveChart } from '@/lib/save-chart'
 import { daySpans } from '@/lib/day-span'
 import { validateCoordinates } from '@/lib/validate'
 
+const TYPES = ['romantic', 'friendship', 'work', 'family', 'siblings', 'rivals']
+const MAX_SAVED = 300_000 // characters
+
 function generateHash(): string {
   return crypto.randomBytes(6).toString('hex')
 }
@@ -23,6 +26,14 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   if (!personA || !personB || !chartA || !chartB || !aspects || !score) {
     return res.status(400).json({ error: 'Missing required fields' })
   }
+
+  // Everything here comes from the browser and is stored, so its size and how often are both limited (security check 12/30): one account
+  // could otherwise fill the database disk.
+  const text = (v: unknown, max: number) => v === undefined || v === null || (typeof v === 'string' && v.length <= max)
+  const badPerson = (p: Record<string, unknown>) => typeof p !== 'object' || !text(p.name, 200) || !text(p.birthCity, 500) || !text(p.birthDate, 10)
+  if (badPerson(personA) || badPerson(personB) || typeof chartA !== 'object' || typeof chartB !== 'object' || !Array.isArray(aspects)
+    || JSON.stringify([chartA, chartB, aspects, score]).length > MAX_SAVED) return res.status(400).json({ error: 'Invalid value' })
+  if (!await rateLimit(`compare-save:${user.id}`, 30, 3600000)) return res.status(429).json({ error: 'Too many saves in a short time. Wait a while and try again.' })
 
   // What is kept about each person: whether the birth time was known decides the
   // rising sign and the range when the page is opened later. With no time, where each
@@ -57,7 +68,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
       JSON.stringify(chartB),
       JSON.stringify(aspects),
       JSON.stringify(score),
-      relationshipType ?? 'romantic',
+      TYPES.includes(relationshipType) ? relationshipType : 'romantic',
     ]
   )
 

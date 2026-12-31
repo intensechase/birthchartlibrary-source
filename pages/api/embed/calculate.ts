@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { rateLimit } from '@/lib/rate-limit'
-import { validateCoordinates } from '@/lib/validate'
+import { isClockTime, isRealDate, validateCoordinates } from '@/lib/validate'
 import { getClientIp } from '@/lib/request'
 import { buildChart } from '@/lib/swisseph/buildChart'
 import { apiHandler } from '@/lib/apiHandler'
@@ -16,9 +16,11 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
 
   const { birthDate, birthTime, birthLat, birthLng } = req.body
 
-  if (!birthDate || typeof birthDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if (!isRealDate(birthDate)) {
     return res.status(400).json({ error: 'Invalid birth date' })
   }
+
+  if (birthTime && !isClockTime(birthTime)) return res.status(400).json({ error: 'Invalid birth time' })
 
   const coordError = validateCoordinates(birthLat, birthLng)
   if (coordError) return res.status(400).json({ error: coordError })

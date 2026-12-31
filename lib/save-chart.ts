@@ -1,5 +1,5 @@
 import { query, queryOne, queryCount } from '@/lib/db'
-import { validateCoordinates } from '@/lib/validate'
+import { isClockTime, isRealDate, validateCoordinates } from '@/lib/validate'
 import { sendChartCreatedEmail } from '@/lib/emails'
 import { buildChart } from '@/lib/swisseph/buildChart'
 import { UNDER_AGE_MESSAGE, isUnderAge } from '@/lib/age'
@@ -21,13 +21,6 @@ export interface ChartFields {
   subjectName?: unknown
 }
 
-// YYYY-MM-DD and on the calendar (February 30 would roll into March).
-function realDate(s: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false
-  const d = new Date(`${s}T00:00:00Z`)
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s
-}
-
 /** Returns an error message for bad input, or null when the fields are usable. */
 export function checkChartFields(f: ChartFields): string | null {
   const { label, birthDate, birthCity, subjectName } = f
@@ -35,12 +28,12 @@ export function checkChartFields(f: ChartFields): string | null {
   if (!birthDate || !birthCity) return 'Missing required fields'
   const coordError = validateCoordinates(f.birthLat as number, f.birthLng as number)
   if (coordError) return coordError
-  if (typeof birthDate !== 'string' || !realDate(birthDate)) return 'Invalid birth date'
+  if (!isRealDate(birthDate)) return 'Invalid birth date'
   if (f.isForSelf !== false && isUnderAge(birthDate)) return UNDER_AGE_MESSAGE
   if (label && (typeof label !== 'string' || label.length > 200)) return 'Label too long'
   if (subjectName && (typeof subjectName !== 'string' || subjectName.length > 200)) return 'Name too long'
   if (typeof birthCity !== 'string' || birthCity.length > 500) return 'Invalid city'
-  if (birthTime && (typeof birthTime !== 'string' || !/^\d{2}:\d{2}$/.test(birthTime))) return 'Invalid birth time format'
+  if (birthTime && !isClockTime(birthTime)) return 'Invalid birth time format'
   return null
 }
 

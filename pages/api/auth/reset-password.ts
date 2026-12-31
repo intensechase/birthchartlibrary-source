@@ -12,7 +12,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
   const { token, password } = req.body
-  if (!token || !password) return res.status(400).json({ error: 'Token and password required' })
+  if (typeof token !== 'string' || typeof password !== 'string' || !token || !password || token.length > 128) return res.status(400).json({ error: 'Token and password required' })
 
   // Per-token bucket caps brute-force on a SINGLE token (e.g. attacker tries
   // many passwords against one stolen token). Per-IP bucket caps the

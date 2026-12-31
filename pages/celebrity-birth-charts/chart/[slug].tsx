@@ -11,7 +11,8 @@ import { LIBRARY_PATH } from '@/lib/search-hit'
 import { libraryView } from '@/lib/library-view'
 import { SIGN_ORDER } from '@/lib/interpretations/compatibility-helpers'
 import OLD_ADDRESSES from '@/lib/old-chart-addresses.json' // addresses from before 12/30 whose person now has another one
-import { isCrawler, isOwner, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
+import { isRealCrawler } from '@/lib/crawler'
+import { isOwner, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 import { getClientIp } from '@/lib/request'
 import { tally } from '@/lib/tally'
 import { julianToGregorian } from '@/lib/julian-date'
@@ -36,7 +37,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async ctx => {
   const moved = Object.hasOwn(OLD_ADDRESSES, String(params?.slug)) ? (OLD_ADDRESSES as Record<string, string>)[String(params?.slug)] : null
   if (moved) return { redirect: { destination: LIBRARY_PATH + moved, permanent: true } }
   const rest = (status: number, limited: Limited) => { res.statusCode = status; res.setHeader('Retry-After', '3600'); return { props: { limited } } }
-  const crawler = isCrawler(req.headers['user-agent'])
+  const crawler = await isRealCrawler(req)
   if (!crawler && !await visitorMayOpen(getClientIp(req), () => isOwner(ctx))) return rest(429, 'visitor')
   const p = await getLibraryPerson(String(params?.slug ?? ''))
   if (!p) return { notFound: true }

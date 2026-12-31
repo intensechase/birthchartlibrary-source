@@ -3,7 +3,8 @@ import { apiHandler } from '@/lib/apiHandler'
 import { getClientIp } from '@/lib/request'
 import { getLibraryPerson } from '@/lib/library-charts'
 import { libraryView, rememberedView } from '@/lib/library-view'
-import { isCrawler, siteMayOpen, visitorMayOpen, isOwner } from '@/lib/library-limits'
+import { isRealCrawler } from '@/lib/crawler'
+import { isOwner, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
 
 // The card texts of a chart without a written profile (lib/library-view.ts). The page was just built, so this is normally answered
 // from memory and doesn't count as another chart opened. Asked cold (after a restart, or by a script), it counts like the page does.
@@ -12,7 +13,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   res.setHeader('X-Robots-Tag', 'noindex')
   res.setHeader('Cache-Control', 'private, no-store')
   const slug = String(req.query.slug ?? ''), cold = !rememberedView(slug)
-  const crawler = isCrawler(req.headers['user-agent'])
+  const crawler = await isRealCrawler(req)
   if (cold && !crawler && !await visitorMayOpen(getClientIp(req), () => isOwner({ req, res }))) return res.status(429).json({ error: 'Please try again later.' })
   const p = await getLibraryPerson(slug)
   if (!p) return res.status(404).json({ error: 'Not found' })

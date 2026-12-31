@@ -8,6 +8,7 @@ import { apiHandler } from '@/lib/apiHandler'
 import { CONFIG } from '@/lib/config'
 import { logAuthEvent } from '@/lib/audit'
 import { getClientIp } from '@/lib/request'
+import { isBareEmail } from '@/lib/validate'
 
 const FORGOT_PER_IP = 10 // reset requests per visitor per hour, across all addresses
 
@@ -20,7 +21,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   const addr = email.trim().toLowerCase()
   // A bare address only, checked BEFORE the limits: "Name <x@y.com>" or "a@b.com,c@d.com" would otherwise get a
   // fresh per-address limit while the mail service still delivers to the real address inside (security review 12/13).
-  if (addr.length > 254 || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(addr)) {
+  if (!isBareEmail(addr)) {
     return res.status(400).json({ error: 'Email required' })
   }
   // Per address AND per visitor: an unknown address now gets an email too, so one visitor must not be able to

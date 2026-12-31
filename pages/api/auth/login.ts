@@ -3,10 +3,13 @@ import { verifyPassword, createToken, setAuthCookie } from '@/lib/auth'
 import { queryOne } from '@/lib/db'
 import { markIfOwn } from '@/lib/own-visits'
 import { rateLimit } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/request'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { apiHandler } from '@/lib/apiHandler'
 import { CONFIG } from '@/lib/config'
 import { logAuthEvent } from '@/lib/audit'
+
+const NO_ACCOUNT_HASH = '$2b$12$' + 'C6UzMDM.H6dfI/f/IKcEeO' + 'x'.repeat(31) // matches no password
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -17,8 +20,13 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   }
 
   const normalized = email.toLowerCase().trim()
+  if (normalized.length > 254) return res.status(401).json({ error: 'Invalid login credentials' })
 
-  if (!await rateLimit(`login:${normalized}`, CONFIG.RATE_LIMIT_AUTH_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) {
+  // Per visitor and address, so a stranger's wrong guesses can't lock the owner of an account out; per visitor, so one visitor can't
+  // try one password on many accounts; and per address, for guesses that come from many places at once.
+  const ip = getClientIp(req), hour = CONFIG.RATE_LIMIT_AUTH_WINDOW_MS
+  if (!await rateLimit(`login:${normalized}:${ip}`, CONFIG.RATE_LIMIT_AUTH_MAX, hour)
+    || !await rateLimit(`login-ip:${ip}`, 50, hour) || !await rateLimit(`login-all:${normalized}`, 100, hour)) {
     return res.status(429).json({ error: 'Too many login attempts. Please wait before trying again.' })
   }
 
@@ -33,6 +41,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   )
 
   if (!user || !user.password_hash) {
+    await verifyPassword(password, NO_ACCOUNT_HASH) // the same wait as a wrong password, so the time taken doesn't say who has an account
     await logAuthEvent({ type: 'login_failure', req, email: normalized, metadata: { reason: 'no_user_or_password' } })
     return res.status(401).json({ error: 'Invalid login credentials' })
   }

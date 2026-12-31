@@ -3,12 +3,11 @@ import { queryOne } from '@/lib/db'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
+import { isBareEmail } from '@/lib/validate'
 import { apiHandler } from '@/lib/apiHandler'
 import { sendCourseConfirmEmail } from '@/lib/emails'
 import { COURSE_TOTAL, courseLinks, newCourseToken } from '@/lib/course'
 import { tally } from '@/lib/tally'
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Sign up for the learning path by email. Always answers the same way, so the
 // form never tells anyone whether an address is already on the list. A confirm
@@ -22,7 +21,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 
   const { email, turnstileToken } = req.body ?? {}
-  if (typeof email !== 'string' || email.length > 254 || !EMAIL_RE.test(email.trim())) {
+  if (typeof email !== 'string' || !isBareEmail(email.toLowerCase().trim())) {
     return res.status(400).json({ error: 'Please enter a valid email address.' })
   }
   if (typeof turnstileToken !== 'string' || !await verifyTurnstile(turnstileToken)) {

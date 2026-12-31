@@ -66,8 +66,8 @@ describe('library charts', () => {
     expect(lib).toContain('const BOX_FROM = `FROM library_boxes b JOIN library_charts c ON c.adb_id = b.adb_id WHERE c.${OPEN}`')
     expect(lib.match(/library_boxes/g)).toHaveLength(1) // so nothing reads the boxes without that rule
     expect(api).toMatch(/const LIMIT = 10[\s\S]*const MAX_SKIP = 40[\s\S]*skip <= MAX_SKIP/)
-    expect(api.indexOf('await visitorMaySearch(ip)')).toBeGreaterThan(0)
-    expect(api.indexOf('await visitorMaySearch(ip)')).toBeLessThan(api.indexOf('await Promise.all([libraryBoxPage('))
+    expect(api.indexOf('await visitorMayBrowse(ip)')).toBeGreaterThan(0)
+    expect(api.indexOf('await visitorMayBrowse(ip)')).toBeLessThan(api.indexOf('await Promise.all([libraryBoxPage('))
     expect(read('components/redesign/BoxList.tsx')).toContain('<AdbCredit url={h.adb}')
   })
   it('the new box pages stay out of Google, and no category page names a library person', () => {

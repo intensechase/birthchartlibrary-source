@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { verifyTurnstile } from '@/lib/turnstile'
 import { rateLimit } from '@/lib/rate-limit'
-import { validateCoordinates } from '@/lib/validate'
+import { isClockTime, isRealDate, validateCoordinates } from '@/lib/validate'
 import { getClientIp } from '@/lib/request'
 import { buildChart } from '@/lib/swisseph/buildChart'
 import { apiHandler } from '@/lib/apiHandler'
@@ -24,9 +24,11 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     return res.status(400).json({ error: 'Missing required fields' })
   }
 
-  if (typeof birthDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if (!isRealDate(birthDate)) {
     return res.status(400).json({ error: 'Invalid birth date' })
   }
+
+  if (birthTime && !isClockTime(birthTime)) return res.status(400).json({ error: 'Invalid birth time' })
 
   // No name sent = the reader's own chart.
   const forSomeone = typeof req.body.subjectName === 'string' && req.body.subjectName.trim()

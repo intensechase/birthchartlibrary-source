@@ -1,4 +1,4 @@
-import { CRAWLERS_PER_DAY, isCrawler, PER_VISITOR, siteMayOpen, visitorMayOpen } from '@/lib/library-limits'
+import { CRAWLERS_PER_DAY, PAGES_PER_VISITOR, PER_VISITOR, SITE_LISTS, siteMayOpen, visitorMayBrowse, visitorMayOpen, visitorMaySearch } from '@/lib/library-limits'
 import { sendLibraryAlert } from '@/lib/emails'
 
 jest.mock('@/lib/emails', () => ({ sendLibraryAlert: jest.fn().mockResolvedValue(undefined) }))
@@ -37,13 +37,23 @@ describe('library chart limits', () => {
   })
   it('counts search engines apart, so they never use up the readers’ day', async () => {
     jest.setSystemTime(T0 + 30 * 60 * 60 * 1000 * 10)
-    expect(isCrawler('Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)')).toBe(true)
-    expect(isCrawler('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1')).toBe(false)
     let ok = 0
     for (let i = 0; i < CRAWLERS_PER_DAY + 5; i++) if (await siteMayOpen(3, true)) ok++
     expect(ok).toBe(CRAWLERS_PER_DAY)
     expect(sent).toHaveBeenCalledWith('crawler', CRAWLERS_PER_DAY)
     expect(await siteMayOpen(3)).toBe(true)
+  })
+  it('lists stop for one visitor at 100 pages, and for everyone at the site-wide number, with one email', async () => {
+    jest.setSystemTime(T0 + 90 * 24 * 60 * 60 * 1000)
+    let one = 0
+    for (let i = 0; i < PAGES_PER_VISITOR + 5; i++) if (await visitorMayBrowse('one')) one++
+    expect(one).toBe(PAGES_PER_VISITOR)
+    let all = one
+    for (let i = 0; i < SITE_LISTS.browse; i++) if (await visitorMayBrowse(`v${i}`)) all++
+    expect(all).toBe(SITE_LISTS.browse)
+    expect(sent).toHaveBeenCalledTimes(1)
+    expect(sent).toHaveBeenCalledWith('lists', SITE_LISTS.browse)
+    expect(await visitorMaySearch('one')).toBe(true) // typing a name is counted apart
   })
   it('still answers when the email fails', async () => {
     jest.setSystemTime(T0 + 60 * 60 * 60 * 1000 * 10)

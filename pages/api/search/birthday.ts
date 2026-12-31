@@ -5,7 +5,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { getClientIp } from '@/lib/request'
 import { ADB_URL_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { libraryBirthdayDecades, libraryBirthdayPage, searchLibraryBirthday } from '@/lib/library-charts'
-import { visitorMaySearch } from '@/lib/library-limits'
+import { visitorMayBrowse, visitorMaySearch } from '@/lib/library-limits'
 import { SIGN_NAMES } from '@/lib/redesign/astro'
 import type { SearchHit } from '@/lib/search-hit'
 
@@ -30,7 +30,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     const moon = req.query.moon === undefined ? null : String(req.query.moon)
     if (moon !== null && !SIGN_NAMES.includes(moon as never)) return res.status(400).json({ error: 'Pick a sign.' })
     if ((decade !== null && !/^(old|\d{3}0)$/.test(decade)) || !(skip % LIMIT === 0 && skip <= MAX_SKIP)) return res.status(400).json({ error: 'Pick a decade.' })
-    if (!await visitorMaySearch(ip)) return res.status(429).json({ error: 'Too many searches today. Please try again tomorrow.' })
+    if (!await visitorMayBrowse(ip)) return res.status(429).json({ error: 'Too many searches today. Please try again tomorrow.' })
     const [found, decades] = await Promise.all([libraryBirthdayPage(monthDay, decade, moon, skip, LIMIT + 1), libraryBirthdayDecades(monthDay)])
     return res.status(200).json({ people: found.slice(0, LIMIT), more: found.length > LIMIT && skip < MAX_SKIP, decades })
   }

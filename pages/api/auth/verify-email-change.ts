@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import crypto from 'crypto'
 import { query, queryOne } from '@/lib/db'
+import { sendEmailChangedNotice } from '@/lib/emails'
 import { env } from '@/lib/env'
 import { logAuthEvent } from '@/lib/audit'
 
@@ -14,8 +15,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex')
 
-  const row = await queryOne<{ id: string; pending_email: string; email_change_expires: string }>(
-    'SELECT id, pending_email, email_change_expires FROM profiles WHERE email_change_token = $1 LIMIT 1',
+  const row = await queryOne<{ id: string; email: string; pending_email: string; email_change_expires: string }>(
+    'SELECT id, email, pending_email, email_change_expires FROM profiles WHERE email_change_token = $1 LIMIT 1',
     [tokenHash]
   )
 
@@ -43,11 +44,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   await query(
-    'UPDATE profiles SET email = $1, pending_email = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = $2',
+    // A password reset link already sent to the old address stops working.
+    'UPDATE profiles SET email = $1, reset_token = NULL, reset_token_expires = NULL, pending_email = NULL, email_change_token = NULL, email_change_expires = NULL WHERE id = $2',
     [row.pending_email, row.id]
   )
 
   await logAuthEvent({ type: 'email_change_completed', req, userId: row.id, email: row.pending_email })
+
+  await sendEmailChangedNotice(row.email)
 
   return res.redirect(`${env.appUrl}/account?emailChanged=1`)
 }

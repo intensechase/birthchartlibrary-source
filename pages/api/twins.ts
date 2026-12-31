@@ -1,6 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { query } from '@/lib/db'
 import { apiHandler } from '@/lib/apiHandler'
+import { rateLimit } from '@/lib/rate-limit'
+import { getClientIp } from '@/lib/request'
 import { ADB_URL_SQL, FRONT_PAGE_OK_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { CELEBRITY_RANK } from '@/lib/celebrity-rank'
 import { isFeaturable } from '@/lib/social-blocklist'
@@ -20,6 +22,7 @@ async function signsAt(y: number, m: number, d: number, h: number) {
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' })
+  if (!await rateLimit(`twins:${getClientIp(req)}`, 60, 60 * 1000)) return res.status(429).json({ error: 'Too many searches. Please try again in a minute.' })
   const date = String(req.query.date ?? '')
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
   if (!m) return res.status(400).json({ error: 'Send the birth date as YYYY-MM-DD.' })

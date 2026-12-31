@@ -1,5 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
-import { getUser, generateToken } from '@/lib/auth'
+import { getUser, generateToken, verifyPassword } from '@/lib/auth'
 import { query, queryOne } from '@/lib/db'
 import { sendEmailChangeVerification } from '@/lib/emails'
 import { env } from '@/lib/env'
@@ -7,6 +7,7 @@ import { rateLimit } from '@/lib/rate-limit'
 import { apiHandler } from '@/lib/apiHandler'
 import { CONFIG } from '@/lib/config'
 import { logAuthEvent } from '@/lib/audit'
+import { isBareEmail } from '@/lib/validate'
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
@@ -14,15 +15,22 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   const user = await getUser({ req, res })
   if (!user) return res.status(401).json({ error: 'Unauthorized' })
 
-  if (!await rateLimit(`email-change:${user.id}`, CONFIG.RATE_LIMIT_SENSITIVE_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) {
-    return res.status(429).json({ error: 'Too many requests. Please wait before trying again.' })
-  }
-
-  const { email } = req.body
+  const { email, password } = req.body
   if (!email || typeof email !== 'string') return res.status(400).json({ error: 'Email required' })
 
   const normalized = email.toLowerCase().trim()
   if (normalized === user.email) return res.status(400).json({ error: 'That is already your email address.' })
+
+  if (!isBareEmail(normalized)) return res.status(400).json({ error: 'Please enter a valid email address.' })
+
+  // The password too (security check 12/30): whoever holds the email can reset the password, so without this a borrowed phone or a
+  // computer left signed in was enough to take the account for good.
+  if (!password || typeof password !== 'string') return res.status(400).json({ error: 'Enter your password to change your email.' })
+  const tooMany = { error: 'Too many requests. Please wait before trying again.' }
+  if (!await rateLimit(`email-change-pw:${user.id}`, CONFIG.RATE_LIMIT_AUTH_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) return res.status(429).json(tooMany)
+  const row = await queryOne<{ password_hash: string | null }>('SELECT password_hash FROM profiles WHERE id = $1', [user.id])
+  if (!row?.password_hash || !await verifyPassword(password, row.password_hash)) return res.status(403).json({ error: 'That password is not right.' })
+  if (!await rateLimit(`email-change:${user.id}`, CONFIG.RATE_LIMIT_SENSITIVE_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) return res.status(429).json(tooMany)
 
   const existing = await queryOne<{ id: string }>(
     'SELECT id FROM profiles WHERE email = $1 AND id != $2',

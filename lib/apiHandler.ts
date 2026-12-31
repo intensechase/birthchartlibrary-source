@@ -41,8 +41,9 @@ export function apiHandler(handler: NextApiHandler): NextApiHandler {
     try {
       await handler(req, res)
     } catch (err) {
-      console.error(`[API] Unhandled error ${req.method} ${req.url}:`, err)
-      Sentry.captureException(err, { tags: { route: req.url, method: req.method } })
+      const path = (req.url ?? 'unknown').split('?')[0] // never the query: it can hold a token
+      console.error(`[API] Unhandled error ${req.method} ${path}:`, err)
+      Sentry.captureException(err, { tags: { route: path, method: req.method } })
       if (!res.headersSent) {
         res.status(500).json({ error: 'Internal server error' })
       }
@@ -51,7 +52,7 @@ export function apiHandler(handler: NextApiHandler): NextApiHandler {
         lastErrorAlertAt = now
         sendErrorAlert(
           req.method ?? 'UNKNOWN',
-          req.url ?? 'unknown',
+          path,
           err instanceof Error ? err.message : String(err)
         ).catch(() => {})
       }

@@ -10,13 +10,16 @@ import { verifyTurnstile } from '@/lib/turnstile'
 import { apiHandler } from '@/lib/apiHandler'
 import { env } from '@/lib/env'
 import { CONFIG } from '@/lib/config'
+import { isBareEmail } from '@/lib/validate'
 import { logAuthEvent } from '@/lib/audit'
 import { checkChartFields, saveChart, type ChartFields } from '@/lib/save-chart'
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
 
-  const { email, password, turnstileToken, signup_source, signup_ref } = req.body
+  const { email, password, turnstileToken } = req.body
+  const short = (v: unknown) => (typeof v === 'string' && v ? v.slice(0, 100) : null)
+  const signup_source = short(req.body.signup_source), signup_ref = short(req.body.signup_ref)
   // Optional: the chart the reader just made, saved in the same step so they
   // land on it signed in (no second screen, no second captcha).
   const chart: ChartFields | null = req.body.chart && typeof req.body.chart === 'object' ? req.body.chart : null
@@ -25,6 +28,7 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   }
 
   const normalized = email.toLowerCase().trim()
+  if (!isBareEmail(normalized)) return res.status(400).json({ error: 'Please enter a valid email address.' })
 
   if (!await rateLimit(`signup:${normalized}`, CONFIG.RATE_LIMIT_SENSITIVE_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) {
     return res.status(429).json({ error: 'Too many signup attempts. Please wait before trying again.' })

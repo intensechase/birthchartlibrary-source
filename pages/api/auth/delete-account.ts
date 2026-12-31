@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { getUser, verifyPassword, clearAuthCookie } from '@/lib/auth'
 import { query, queryOne } from '@/lib/db'
 import { apiHandler } from '@/lib/apiHandler'
+import { rateLimit } from '@/lib/rate-limit'
+import { CONFIG } from '@/lib/config'
 import { logAuthEvent } from '@/lib/audit'
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -11,7 +13,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!user) return res.status(401).json({ error: 'Unauthorized' })
 
   const { password } = req.body || {}
-  if (!password) return res.status(400).json({ error: 'Password required to delete account' })
+  if (!password || typeof password !== 'string') return res.status(400).json({ error: 'Password required to delete account' })
+
+  if (!await rateLimit(`delete-account:${user.id}`, CONFIG.RATE_LIMIT_AUTH_MAX, CONFIG.RATE_LIMIT_AUTH_WINDOW_MS)) {
+    return res.status(429).json({ error: 'Too many attempts. Please wait before trying again.' })
+  }
 
   const profile = await queryOne<{ password_hash: string | null }>(
     'SELECT password_hash FROM profiles WHERE id = $1',

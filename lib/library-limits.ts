@@ -9,16 +9,15 @@ const MIN = 60 * 1000, DAY = 24 * 60 * MIN
 export const PER_VISITOR = { short: 40, shortMs: 10 * MIN, day: 120 }
 
 // At most one email a day for each kind, however long it goes on. Never sent from the owner's PC.
-async function alertOnce(kind: 'visitor' | 'site' | 'crawler', limit: number) {
+async function alertOnce(kind: 'visitor' | 'site' | 'crawler' | 'lists', limit: number) {
   if (!await rateLimit(`library-alert:${kind}`, 1, DAY)) return
   if (process.env.NODE_ENV === 'development') return console.warn(`[library] ${kind} limit reached (${limit})`)
   try { await sendLibraryAlert(kind, limit) } catch (err) { console.error('[library] alert email failed', err) }
 }
 
 // Search engines recheck the old addresses (Bing about 950 a day, 12/29). They get their own number, so they can never use up the
-// readers' day or be turned away for opening too many. The name can be faked, so there is still a limit.
+// readers' day or be turned away for opening too many. Who counts as one: lib/crawler.ts, which checks the address, not the name.
 export const CRAWLERS_PER_DAY = 1500
-export const isCrawler = (userAgent?: string) => /bingbot|googlebot|duckduckbot|duckassistbot|applebot|yandexbot|baiduspider|slurp/i.test(userAgent ?? '')
 
 /** The owner, signed in as the admin (owner 12/30). Read from the signed session, never from the "don't count me" cookie, which anyone could set. */
 export const isOwner = async (ctx: Parameters<typeof getUser>[0]): Promise<boolean> => !!(await getUser(ctx).catch(() => null))?.is_admin
@@ -33,7 +32,20 @@ export async function visitorMayOpen(ip: string, owner: () => Promise<boolean> =
 }
 
 /** Searches that may also list library charts. Past it the search still works, with written profiles only. */
-export const visitorMaySearch = (ip: string) => rateLimit(`library-search-day:${ip}`, 300, DAY)
+export const visitorMaySearch = async (ip: string) => await rateLimit(`library-search-day:${ip}`, 300, DAY) && siteMayList('search')
+
+/** The box and birthday lists: ten people a page. A reader turns a few pages; 100 a day is 1,000 people. */
+export const visitorMayBrowse = async (ip: string) => await rateLimit(`library-browse-day:${ip}`, PAGES_PER_VISITOR, DAY) && siteMayList('browse')
+
+// Everyone together (security check 12/30). Without it, many addresses at once could collect every name, birth date and place in an
+// afternoon, though no chart was opened. Typing asks at nearly every pause, so search gets more than browsing.
+export const PAGES_PER_VISITOR = 100
+export const SITE_LISTS = { search: 5000, browse: 1000 }
+async function siteMayList(kind: 'search' | 'browse'): Promise<boolean> {
+  if (await rateLimit(`library-${kind}-site`, SITE_LISTS[kind], DAY)) return true
+  await alertOnce('lists', SITE_LISTS[kind])
+  return false
+}
 
 /** Only for a chart that exists, so made-up names can't use up everyone's day. False = these charts rest for a while. */
 export async function siteMayOpen(dailyLimit: number, crawler = false): Promise<boolean> {

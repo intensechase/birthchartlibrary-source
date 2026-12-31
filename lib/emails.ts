@@ -222,6 +222,21 @@ export async function sendEmailChangeVerification(newEmail: string, verifyUrl: s
   await sendEmail(newEmail, 'Confirm your new email address', emailLayout(body))
 }
 
+/** To the OLD address, after a change went through: the only way its owner finds out if it wasn't them. */
+export async function sendEmailChangedNotice(oldEmail: string) {
+  await sendEmail(oldEmail, 'Your account email was changed', emailLayout(`
+    <div style="padding: 32px 0;">
+      <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">Your account email was changed</h2>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        Your Birth Chart Library account now uses a different email address. If you made this change, there is nothing to do.
+      </p>
+      <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
+        If you didn't, write to librarian@birthchartlibrary.com and we'll help you get your account back.
+      </p>
+    </div>
+  `))
+}
+
 export async function sendGuestSubscribeConfirmation(email: string, sunSign: string, unsubscribeToken: string) {
   const body = `
     <div style="padding: 32px 0; text-align: center;">
@@ -305,12 +320,13 @@ export async function sendGuestDailyHoroscopeEmail(
   )
 }
 
+// The address and the message can hold text a visitor typed, so both are escaped.
 export async function sendErrorAlert(method: string, url: string, message: string) {
   const html = `
     <div style="font-family: sans-serif; padding: 20px;">
       <h2>Unhandled API Error</h2>
-      <p><strong>Route:</strong> ${method} ${url}</p>
-      <p><strong>Error:</strong> ${message}</p>
+      <p><strong>Route:</strong> ${esc(method)} ${esc(url)}</p>
+      <p><strong>Error:</strong> ${esc(message.slice(0, 500))}</p>
       <p style="color: #718096; font-size: 12px;">This alert fires at most once per 5 minutes.</p>
     </div>
   `
@@ -318,13 +334,15 @@ export async function sendErrorAlert(method: string, url: string, message: strin
 }
 
 // Someone is opening library charts far faster than readers do (lib/library-limits.ts). No visitor details in the email.
-export async function sendLibraryAlert(kind: 'visitor' | 'site' | 'crawler', limit: number) {
+export async function sendLibraryAlert(kind: 'visitor' | 'site' | 'crawler' | 'lists', limit: number) {
   const what = kind === 'crawler'
     ? `Search engines reached ${limit} library chart openings in a day, so they were asked to come back later. Readers are unaffected.`
     : kind === 'site'
     ? `The whole site reached ${limit} library chart openings in a day, so those charts are resting until the day is up. The written profiles still work.`
+    : kind === 'lists'
+    ? `Library names were listed ${limit} times in a day (searches, or pages of a box or a birthday), more than readers normally do. Someone may be copying the list. Library names stay out of that list until the day is up. The written profiles still work.`
     : `One visitor reached ${limit} library charts in a day and was asked to come back later. Everyone else is unaffected.`
-  await sendEmail(env.adminEmail, `Library charts: ${kind === 'site' ? 'site-wide' : kind === 'crawler' ? 'search engine' : 'visitor'} limit reached`, `
+  await sendEmail(env.adminEmail, `Library charts: ${kind === 'site' ? 'site-wide' : kind === 'crawler' ? 'search engine' : kind === 'lists' ? 'name list' : 'visitor'} limit reached`, `
     <div style="font-family: sans-serif; padding: 20px;">
       <h2>Library chart limit reached</h2>
       <p>${what}</p>

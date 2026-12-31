@@ -24,6 +24,7 @@ export default function EmailSettings({ email }: Props) {
   const [editing, setEditing] = useState(false)
   const [showFull, setShowFull] = useState(false)
   const [newEmail, setNewEmail] = useState(email)
+  const [password, setPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -43,6 +44,8 @@ export default function EmailSettings({ email }: Props) {
   async function handleSave() {
     if (!newEmail || newEmail === email) { setEditing(false); return }
 
+    if (!password) { setError('Enter your password to change your email.'); return }
+
     setSaving(true)
     setError(null)
     setMessage(null)
@@ -50,7 +53,7 @@ export default function EmailSettings({ email }: Props) {
     const res = await fetch('/api/auth/change-email', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: newEmail }),
+      body: JSON.stringify({ email: newEmail, password }),
     })
     const data = await res.json()
 
@@ -59,6 +62,7 @@ export default function EmailSettings({ email }: Props) {
     } else {
       setMessage(data.message || 'Check your new email address for a confirmation link.')
       setEditing(false)
+      setPassword('')
     }
     setSaving(false)
   }
@@ -70,6 +74,7 @@ export default function EmailSettings({ email }: Props) {
           <div>
             <p className="text-xs text-slate-400 mb-1">Email address</p>
             {editing ? (
+              <>
               <input
                 type="email"
                 autoComplete="email"
@@ -81,6 +86,16 @@ export default function EmailSettings({ email }: Props) {
                 className="input text-sm py-1.5"
                 autoFocus
               />
+              <input
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="input text-sm py-1.5 mt-2"
+                placeholder="Your password"
+                aria-label="Your password"
+              />
+              </>
             ) : (
               <div className="flex items-center gap-2">
                 <p className="text-slate-700">{showFull ? email : maskEmail(email)}</p>
@@ -95,7 +110,7 @@ export default function EmailSettings({ email }: Props) {
               <button onClick={handleSave} disabled={saving} className="btn-primary text-xs py-1.5 px-3 disabled:opacity-50">
                 {saving ? 'Sending...' : 'Save'}
               </button>
-              <button onClick={() => { setEditing(false); setNewEmail(email) }} disabled={saving} className="text-xs text-slate-400 hover:text-slate-800 disabled:opacity-40">
+              <button onClick={() => { setEditing(false); setNewEmail(email); setPassword(''); setError(null) }} disabled={saving} className="text-xs text-slate-400 hover:text-slate-800 disabled:opacity-40">
                 Cancel
               </button>
             </div>

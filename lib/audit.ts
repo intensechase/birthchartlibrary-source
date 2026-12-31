@@ -1,7 +1,7 @@
 import type { NextApiRequest } from 'next'
 import * as Sentry from '@sentry/nextjs'
 import { query } from './db'
-import { getClientIp } from './request'
+import { getFullIp } from './request'
 
 // Closed list of event types. Adding a new type is fine — keeping the
 // vocabulary closed makes ad-hoc queries reliable.
@@ -44,7 +44,7 @@ export async function logAuthEvent(opts: LogOpts): Promise<void> {
         opts.type,
         opts.userId ?? null,
         opts.email ? opts.email.toLowerCase() : null,
-        getClientIp(opts.req),
+        getFullIp(opts.req),
         ua ? ua.slice(0, 500) : null,
         opts.metadata ? JSON.stringify(opts.metadata) : null,
       ]
