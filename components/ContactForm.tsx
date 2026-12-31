@@ -22,8 +22,8 @@ export default function ContactForm() {
     return (
       <div className="card text-center py-10">
         <div className="text-4xl mb-4">✦</div>
-        <p className="font-semibold text-lg mb-2">Message sent</p>
-        <p className="text-slate-500 text-sm">We&apos;ll get back to you as soon as we can.</p>
+        <p className="font-semibold text-lg mb-2">Your email app should be open</p>
+        <p className="text-slate-500 text-sm">Press Send there to finish. We&apos;ll get back to you as soon as we can.</p>
       </div>
     )
   }
