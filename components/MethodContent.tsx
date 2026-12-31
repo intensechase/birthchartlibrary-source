@@ -180,6 +180,13 @@ export default function MethodContent({ coverage, libraryCharts }: { coverage: C
               <dt className="text-sm tabular-nums text-slate-500 dark:text-slate-400">Nov 24, 2026</dt>
               <dd>Until November 2026 we showed true Lilith where this page said mean Lilith. Charts, including saved ones, now use mean Lilith.</dd>
             </div>
+            <div className="grid sm:grid-cols-[7.5rem_1fr] gap-x-4">
+              <dt className="text-sm tabular-nums text-slate-500 dark:text-slate-400">Dec 30, 2026</dt>
+              <dd>
+                Added birth charts for about 38,000 people who don&apos;t have a written profile here. Each uses a birth time rated AA by Astro-Databank
+                and links to its entry there.
+              </dd>
+            </div>
           </dl>
           <p className="mt-4">
             Found something wrong? <Link href="/contact" className={linkClass}>Send us a correction</Link>. It helps to include a source.

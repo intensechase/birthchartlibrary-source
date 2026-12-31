@@ -28,6 +28,10 @@ describe('/api/cron/publish-pages guards', () => {
     expect(r.statusCode).toBe(400)
     expect(r.body.bad).toEqual(['/chinese-zodiac/year/x/y'])
   })
+  it('accepts the three pages that show how many library charts are open', async () => {
+    expect((await call({ paths: '/,/method,/celebrity-birth-charts' }, OK)).statusCode).toBe(200)
+    expect((await call({ paths: '//,/method/x,/account' }, OK)).body.bad).toEqual(['//', '/method/x', '/account'])
+  })
   it('rebuilds and purges valid paths', async () => {
     const r = await call({ paths: '/interpretations/sun-in-leo,/interpretations/sun-in-house-5' }, OK)
     expect(r.statusCode).toBe(200)

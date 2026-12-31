@@ -16,7 +16,8 @@ import { forgetSiteTexts } from '@/lib/content/site-texts'
 // 12/20: plus the Chinese zodiac pages (site_texts cz-*), built at deploy time and otherwise waiting for one,
 // and the love articles (site_texts love), which otherwise refresh weekly.
 // 12/30: plus the famous couples' comparisons (site_texts synastry, overlay), which also refresh weekly.
-const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac|love|rising-signs)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4}|rising-signs|celebrity-birth-charts\/compare\/[a-z0-9-]+-vs-[a-z0-9-]+)$/
+// 12/30: plus the home page, the library page, and /method, which show how many library charts are open (library_settings.open_batch).
+const ALLOWED = /^\/((interpretations|astrology-aspects|zodiac-signs|astrology-houses|astrology-planets|compatibility|chinese-zodiac|love|rising-signs)\/[a-z0-9-]+|chinese-zodiac\/year\/\d{4}|rising-signs|celebrity-birth-charts\/compare\/[a-z0-9-]+-vs-[a-z0-9-]+|celebrity-birth-charts|method|)$/
 const MAX = 100
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {

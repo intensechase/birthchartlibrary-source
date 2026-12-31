@@ -183,7 +183,7 @@ function YourChart() {
   )
 }
 
-export default function HomePage({ view }: { view: HomeView }) {
+export default function HomePage({ view, size }: { view: HomeView; size: { charts: number; profiles: number } | null }) {
   const c = view.cotd
   return (
     <div className="wrap wide hm">
@@ -193,6 +193,7 @@ export default function HomePage({ view }: { view: HomeView }) {
           <h1>Real people’s charts, read plainly. Then yours.</h1>
           <p className="sub">Celebrity birth charts with sourced birth times, explained in plain words. Find someone, learn as you read, then add your own.</p>
           <Search />
+          {size ? <p className="sub">Search more than {size.charts.toLocaleString('en-US')} birth charts by name, or <Link prefetch={false} href="/celebrity-birth-charts">browse over {size.profiles} written profiles</Link>.</p> : null}
           {view.week.length ? (
             <div className="picks" aria-label="Born this week">
               <span>Born this week</span>
@@ -280,7 +281,7 @@ export default function HomePage({ view }: { view: HomeView }) {
 
       <section className="band" aria-labelledby="shelves-h">
         <div className="bandhead"><h2 id="shelves-h">Browse the library</h2><Link className="more" href="/celebrity-birth-charts">All charts</Link></div>
-        <p className="lede">Every written chart, by what they are known for.</p>
+        <p className="lede">Every written {size ? 'profile' : 'chart'}, by what they are known for.</p>
         <div className="shelves">
           {view.shelves.map(s => (
             <Link key={s.title} className="shelf" href={s.href}>

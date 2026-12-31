@@ -12,6 +12,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {admin ? (
         <nav className="dash-nav max-w-3xl mx-auto px-4 pt-6 flex gap-5 text-sm" aria-label="Account and admin">
           <Link href="/admin">Admin home</Link>
+          <Link href="/admin/stats">Stats</Link>
           <Link href="/account">Your charts</Link>
         </nav>
       ) : null}

@@ -103,3 +103,15 @@ export async function rateLimit(key: string, maxRequests: number, windowMs: numb
   }
   return rateLimitMemory(key, maxRequests, windowMs)
 }
+
+/** How many are used so far, without counting one more (for /admin). Null when Redis can't say. */
+export async function rateLimitUsed(key: string): Promise<number | null> {
+  const client = Date.now() < restUntil ? null : getRedis()
+  if (!client) return null
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const asked = client.get(`rl:${key}`)
+  asked.catch(() => {})
+  try {
+    return Number(await Promise.race([asked, new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('redis too slow')), WAIT_MS) })]) ?? 0)
+  } catch { return null } finally { clearTimeout(timer) }
+}

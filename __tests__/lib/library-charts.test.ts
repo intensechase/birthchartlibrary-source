@@ -26,7 +26,7 @@ describe('library charts', () => {
   })
   it('no server code reaches the browser (12/30: the page arrived whole, then broke in every real browser)', () => {
     const SERVER = /import \{([^}]*)\} from '@\/lib\/(?:library-charts|library-view|library-limits|db|rate-limit|request|tally|ssr)'\n/g
-    for (const f of [PAGE, 'pages/method.tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/admin/stats.tsx']) {
+    for (const f of [PAGE, 'pages/method.tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/admin/stats.tsx', 'pages/admin/index.tsx', 'pages/index.tsx']) {
       const src = read(f).replace(/\r\n/g, '\n').replace(/^\s*\/\/.*$/gm, '')
       const names = [...src.matchAll(SERVER)].flatMap(m => m[1].split(',').map(n => n.trim()).filter(n => !n.startsWith('type ')))
       expect(names.length).toBeGreaterThan(0)
@@ -49,8 +49,8 @@ describe('library charts', () => {
       .filter(f => /library-charts|library_charts|celebrity-birth-charts\/chart\//.test(read(f)))
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
-    // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the library page, and /admin/stats.
-    expect(users.sort()).toEqual(['pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/method.tsx'])
+    // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, and the two admin pages.
+    expect(users.sort()).toEqual(['pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/search/birthday.ts', 'pages/api/search/celebrities.ts', 'pages/api/written-profiles.ts', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')

@@ -1,6 +1,6 @@
 // SERVER ONLY. Limits on opening charts without a written profile (owner 12/30/2026). The birth data is licensed: we may
 // show one person at a time, never let the collection be copied. A real reader opens a handful.
-import { rateLimit } from '@/lib/rate-limit'
+import { rateLimit, rateLimitUsed } from '@/lib/rate-limit'
 import { sendLibraryAlert } from '@/lib/emails'
 
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN
@@ -40,3 +40,6 @@ export async function siteMayOpen(dailyLimit: number, crawler = false): Promise<
   await alertOnce('site', dailyLimit)
   return false
 }
+
+/** For /admin: library charts opened in the current day's count, readers and search engines apart. */
+export const libraryOpenedToday = async () => ({ readers: await rateLimitUsed('library-chart-site'), crawlers: await rateLimitUsed('library-chart-crawlers') })

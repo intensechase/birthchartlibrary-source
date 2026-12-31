@@ -1,26 +1,36 @@
-import type { GetStaticProps, InferGetStaticPropsType } from 'next'
+import type { GetStaticProps } from 'next'
 import Head from 'next/head'
 import { OG_HOME } from '@/lib/share/og-url'
 import { websiteSchema, organizationSchema, jsonLd } from '@/lib/schema'
 import RedesignHome from '@/components/redesign/HomePage'
 import type { HomeView } from '@/lib/redesign/home-view'
+import { query } from '@/lib/db'
+import { QUALITY_BIO_SQL } from '@/lib/celebrities'
+import { openLibraryCharts } from '@/lib/library-charts'
 
 interface HomeProps {
   homeView: HomeView
+  size: { charts: number; profiles: number } | null
 }
 
 export const getStaticProps: GetStaticProps<HomeProps> = async () => {
   const now = new Date()
   // Redesign home (Issue 17): the app screen replaces the old hero wheel and sections.
   const { buildHomeView } = await import('@/lib/redesign/home-view')
-  const homeView = await buildHomeView(now)
+  const [homeView, open, [{ n }]] = await Promise.all([
+    buildHomeView(now),
+    openLibraryCharts(),
+    query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`),
+  ])
+  // Said only while the full list is open (the same rule as the library page).
+  const size = open > 1000 ? { charts: Math.floor((open + n) / 1000) * 1000, profiles: Math.floor(n / 100) * 100 } : null
   return {
-    props: JSON.parse(JSON.stringify({ homeView })),
+    props: JSON.parse(JSON.stringify({ homeView, size })),
     revalidate: 3600, // hourly, so the Eastern date turns over near midnight
   }
 }
 
-export default function Index(props: InferGetStaticPropsType<typeof getStaticProps>) {
+export default function Index(props: HomeProps) {
   return (
     <>
       <Head>
@@ -37,7 +47,7 @@ export default function Index(props: InferGetStaticPropsType<typeof getStaticPro
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }} />
-      <main className="rdp"><RedesignHome view={props.homeView} /></main>
+      <main className="rdp"><RedesignHome view={props.homeView} size={props.size} /></main>
     </>
   )
 }
