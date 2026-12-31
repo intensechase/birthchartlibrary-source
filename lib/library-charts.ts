@@ -7,6 +7,8 @@ import { calculateBirthChart, moonSignAt } from '@/lib/swisseph/calculate'
 import { getBirthTimeSource } from '@/lib/birth-time-source'
 import type { CelebView } from '@/lib/redesign/celeb-view'
 import { hasLibraryPhoto } from '@/lib/library-photos'
+import type { MatchPerson } from '@/lib/match-list'
+import { isFeaturable } from '@/lib/social-blocklist'
 import { libraryPhotoSrc, LIBRARY_PATH, type SearchHit } from '@/lib/search-hit'
 
 export interface LibraryPerson {
@@ -163,6 +165,26 @@ export async function libraryBoxPage(box: string, pick: { sun: string | null; mo
 export async function libraryBoxEras(box: string): Promise<string[]> {
   const rows = await q<{ e: string }>(`SELECT DISTINCT ${ERA} AS e ${BOX_FROM} AND b.box = $1`, [box])
   return rows.map(r => r.e).sort((a, b) => (a === 'old' ? 1 : b === 'old' ? -1 : Number(b) - Number(a)))
+}
+
+/** People who may be offered as a match (library_matches), most signs shared first, then best known. `total` = how many share `full` of them. Null when the table can't be read. */
+export async function libraryMatches(signs: { sun: string; moon: string; rising: string | null }, full: number, limit: number): Promise<{ total: number; people: MatchPerson[] } | null> {
+  try {
+    const rows = await q<Row & { sun_sign: string; s: boolean; m: boolean; r: boolean; big: number; label: string; total: number }>(
+      `SELECT t.*, (count(*) FILTER (WHERE big = $4) OVER ())::int AS total FROM (
+         SELECT c.slug, c.name, c.birth_date, c.place, c.link, c.rating, c.sun_sign, x.label, x.place AS known,
+                c.sun_sign = $1 AS s, c.moon_sign = $2 AS m, COALESCE(x.rising_sign = $3::text, false) AS r,
+                (c.sun_sign = $1)::int + (c.moon_sign = $2)::int + COALESCE(x.rising_sign = $3::text, false)::int AS big
+           FROM library_matches x JOIN library_charts c ON c.adb_id = x.adb_id WHERE c.${OPEN}) t
+        WHERE big >= 2 ORDER BY big DESC, known LIMIT $5`, [signs.sun, signs.moon, signs.rising, full, limit])
+    return {
+      total: rows[0]?.total ?? 0,
+      people: rows.filter(r => isFeaturable(r.name)).map(r => ({
+        name: r.name, slug: r.slug, sun: r.sun_sign, big: r.big, shares: [r.s && 'Sun', r.m && 'Moon', r.r && 'rising'].filter((x): x is string => !!x),
+        job: r.label, born: r.birth_date.slice(0, 4).replace(/^0+/, ''), place: r.place, rating: r.rating, adb: r.link, ...(hasLibraryPhoto(r.slug) ? { photo: true as const } : {}),
+      })),
+    }
+  } catch (err) { console.error('[library] matches not read', err); return null }
 }
 
 // The same page view a written profile gets. The file gives the birth moment in UTC, so no time zone is looked up here.

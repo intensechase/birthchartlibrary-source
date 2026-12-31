@@ -2117,6 +2117,9 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .boxlist .hits a > span:last-child { min-width: 0; }
 .rdp .boxlist .one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rdp .boxlist .one em { font-style: normal; color: var(--linkhi); }
+.rdp .boxlist .matches a > span:last-child { min-width: 0; flex: 1; }
+.rdp .boxlist .mbtns + p { margin-top: 20px; }
+.rdp .boxlist > .ask { margin-top: 12px; }
 .rdp .shelf[hidden] { display: none; }
 @media (min-width: 900px) { .rdp .boxlist .hsearch { max-width: none; } .rdp .boxlist .bdaygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } }
 @media (max-width: 480px) { .rdp .lst .signtile, .rdp .lib .signtile { padding-left: 8px; padding-right: 6px; gap: 5px; font-size: 14px; } }

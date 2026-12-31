@@ -49,15 +49,15 @@ describe('library charts', () => {
       .filter(f => /library-charts|library_charts|celebrity-birth-charts\/chart\//.test(read(f)))
       .filter(f => f !== 'components/redesign/CelebPage.tsx')
     // Our own search is the one door in: two of these answer it, and every link comes from them.
-    // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, the birthday pages (their button), and the two admin pages. lib/daily-names.ts puts names to the most opened, for the owner only.
-    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/celebrity-lookup.ts', 'pages/api/search/birthday.ts', 'pages/api/search/box.ts', 'pages/api/search/celebrities.ts', 'pages/api/synastry.ts', 'pages/api/written-profiles.ts', 'pages/born-on/[date].tsx', 'pages/born-today.tsx', 'pages/celebrity-birth-charts/category/[category].tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx', 'pages/synastry/[hash].tsx'])
+    // The others: one chart's card texts, and whether a batch is open, and the count of them on /method, the home page, the library page, the birthday pages (their button), and the two admin pages. Celebrity twins offers the people in library_matches (owner 12/30). lib/daily-names.ts puts names to the most opened, for the owner only.
+    expect(users.sort()).toEqual(['lib/daily-names.ts', 'pages/about.tsx', 'pages/admin/index.tsx', 'pages/admin/stats.tsx', 'pages/api/card-texts/library/[slug].ts', 'pages/api/celebrity-lookup.ts', 'pages/api/celebrity-match.ts', 'pages/api/search/birthday.ts', 'pages/api/search/box.ts', 'pages/api/search/celebrities.ts', 'pages/api/synastry.ts', 'pages/api/written-profiles.ts', 'pages/born-on/[date].tsx', 'pages/born-today.tsx', 'pages/celebrity-birth-charts/category/[category].tsx', 'pages/celebrity-birth-charts/index.tsx', 'pages/index.tsx', 'pages/method.tsx', 'pages/synastry/[hash].tsx'])
   })
   it('search asks only for people in an open batch, a few at a time', () => {
     const lib = read('lib/library-charts.ts')
     const selects = lib.match(/FROM library_charts WHERE [^\n]*/g) ?? []
     expect(selects).toHaveLength(9)
     for (const s of selects) expect(s).toContain('${OPEN}')
-    expect(lib.match(/LIMIT \$\d/g)).toHaveLength(5)
+    expect(lib.match(/LIMIT \$\d/g)).toHaveLength(6)
     // The birthday pages: ten at a time, 50 at most for one decade.
     expect(read('pages/api/search/birthday.ts')).toMatch(/const LIMIT = 10[\s\S]*const MAX_SKIP = 40 [\s\S]*skip <= MAX_SKIP/)
   })
