@@ -20,7 +20,7 @@ const initials = (n: string) => n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w
 export const ELC: Record<string, string> = { Fire: '#FF8A65', Earth: '#8FCB8F', Air: '#F2D16B', Water: '#5FA8F0' }
 
 // A face: the photo when it loads, initials on the sign's element colour otherwise.
-export function Face({ name, slug, sign, size }: { name: string; slug?: string; sign?: string; size: number }) {
+export function Face({ name, slug, sign, size, src = slug && `/api/img/${slug}` }: { name: string; slug?: string; sign?: string; size: number; src?: string }) {
   const [ok, setOk] = useState(true)
   // A photo that fails before hydration never fires onError; catch it on mount.
   const img = useRef<HTMLImageElement>(null)
@@ -28,7 +28,7 @@ export function Face({ name, slug, sign, size }: { name: string; slug?: string; 
   return (
     <span className="face" style={{ width: size, height: size, background: ELC[ELEMENT_OF[sign ?? ''] ?? 'Air'] ?? '#C3CBFF', fontSize: Math.round(size * 0.36) }}>
       {name === 'You' ? 'You' : initials(name)}
-      {ok && slug ? <img ref={img} src={`/api/img/${slug}`} alt="" width={size} height={size} loading="lazy" onError={() => setOk(false)} /> : null}
+      {ok && src ? <img ref={img} src={src} alt="" width={size} height={size} loading="lazy" onError={() => setOk(false)} /> : null}
     </span>
   )
 }

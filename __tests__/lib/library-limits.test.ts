@@ -10,13 +10,13 @@ afterEach(() => jest.useRealTimers())
 const open = async (ip: string, n: number) => { let ok = 0; for (let i = 0; i < n; i++) if (await visitorMayOpen(ip)) ok++; return ok }
 
 describe('library chart limits', () => {
-  it('lets a visitor open 20 in ten minutes and 60 in a day, and nobody else pays for it', async () => {
-    expect(await open('a', 25)).toBe(20)
-    let total = 20
-    for (let k = 1; k <= 6; k++) { jest.setSystemTime(T0 + k * 11 * 60 * 1000); total += await open('a', 25) }
+  it('lets a visitor open 40 in ten minutes and 120 in a day, and nobody else pays for it', async () => {
+    expect(await open('a', 45)).toBe(40)
+    let total = 40
+    for (let k = 1; k <= 6; k++) { jest.setSystemTime(T0 + k * 11 * 60 * 1000); total += await open('a', 45) }
     expect(total).toBe(PER_VISITOR.day)
     expect(sent).toHaveBeenCalledTimes(1)
-    expect(sent).toHaveBeenCalledWith('visitor', 60)
+    expect(sent).toHaveBeenCalledWith('visitor', 120)
     expect(await open('b', 5)).toBe(5)
     jest.setSystemTime(T0 + 25 * 60 * 60 * 1000)
     expect(await open('a', 5)).toBe(5)

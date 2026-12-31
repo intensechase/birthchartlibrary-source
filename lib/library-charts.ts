@@ -6,7 +6,8 @@ import { query } from '@/lib/db'
 import { calculateBirthChart, moonSignAt } from '@/lib/swisseph/calculate'
 import { getBirthTimeSource } from '@/lib/birth-time-source'
 import type { CelebView } from '@/lib/redesign/celeb-view'
-import { LIBRARY_PATH, type SearchHit } from '@/lib/search-hit'
+import { hasLibraryPhoto } from '@/lib/library-photos'
+import { libraryPhotoSrc, LIBRARY_PATH, type SearchHit } from '@/lib/search-hit'
 
 export interface LibraryPerson {
   adb_id: string; slug: string; name: string; rating: string; jd_ut: number; birth_date: string; calendar: string
@@ -141,12 +142,12 @@ export async function libraryBoxCounts(): Promise<Record<string, number> | null>
   } catch (err) { console.error('[library] boxes not counted', err); return null }
 }
 
-/** The first names in each box, for the initials on a box with no written profiles. */
-export async function libraryBoxFaces(boxes: string[]): Promise<Record<string, string[]>> {
+/** The first three people in each box, for the circles on a box with no written profiles: a photo where there is one, else initials. */
+export async function libraryBoxFaces(boxes: string[]): Promise<Record<string, { name: string; photo?: string }[]>> {
   try {
-    const out: Record<string, string[]> = {}
-    for (const r of await q<{ box: string; name: string }>(
-      `SELECT box, name FROM (SELECT b.box, c.name, row_number() OVER (PARTITION BY b.box ORDER BY b.place) AS k ${BOX_FROM} AND b.box = ANY($1::text[])) t WHERE k <= 3 ORDER BY box, k`, [boxes])) (out[r.box] ??= []).push(r.name)
+    const out: Record<string, { name: string; photo?: string }[]> = {}
+    for (const r of await q<{ box: string; name: string; slug: string }>(
+      `SELECT box, name, slug FROM (SELECT b.box, c.name, c.slug, row_number() OVER (PARTITION BY b.box ORDER BY b.place) AS k ${BOX_FROM} AND b.box = ANY($1::text[])) t WHERE k <= 3 ORDER BY box, k`, [boxes])) (out[r.box] ??= []).push({ name: r.name, ...(hasLibraryPhoto(r.slug) ? { photo: libraryPhotoSrc(r.slug) } : {}) })
     return out
   } catch (err) { console.error('[library] box faces not read', err); return {} }
 }
@@ -155,7 +156,7 @@ export async function libraryBoxPage(box: string, pick: { sun: string | null; mo
   return (await q<Row & { sun_sign: string | null; moon_sign: string | null; label: string }>(
     `SELECT c.slug, c.name, c.birth_date, c.place, c.link, c.rating, c.sun_sign, c.moon_sign, b.label ${BOX_FROM}
         AND b.box = $1 AND ($2::text IS NULL OR c.moon_sign = $2) AND ($3::text IS NULL OR ${ERA} = $3) AND ($6::text IS NULL OR c.sun_sign = $6)
-      ORDER BY b.place LIMIT $4 OFFSET $5`, [box, pick.moon, pick.era, limit, skip, pick.sun])).map(r => ({ ...toHit(r), sun_sign: r.sun_sign, moon_sign: r.moon_sign, job: r.label }))
+      ORDER BY b.place LIMIT $4 OFFSET $5`, [box, pick.moon, pick.era, limit, skip, pick.sun])).map(r => ({ ...toHit(r), sun_sign: r.sun_sign, moon_sign: r.moon_sign, job: r.label, ...(hasLibraryPhoto(r.slug) ? { photo: true as const } : {}) }))
 }
 
 /** When people in a box were born, newest first, for the Born menu. */

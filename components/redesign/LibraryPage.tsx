@@ -22,7 +22,7 @@ export interface LibraryView {
   total: number
   charts: number // open charts without a written profile
   shelves: HomeShelf[]
-  boxes: Record<string, { count: number; faces: { name: string; slug?: string }[] }> // empty until the boxes are filled: then the shelves show as before
+  boxes: Record<string, { count: number; faces: { name: string; slug?: string; photo?: string }[] }> // empty until the boxes are filled: then the shelves show as before
   week: HomePerson[]
   weekLabel: string
   popular: FeaturedCeleb[]
@@ -50,7 +50,7 @@ export default function LibraryPage({ view }: { view: LibraryView }) {
         <div className={boxes.length ? 'shelves by4' : 'shelves'}>
           {boxes.map(b => (
             <Link key={b.key} className="shelf" href={`/celebrity-birth-charts/category/${b.key}`} hidden={!b.front && !all}>
-              <span className="faces">{view.boxes[b.key].faces.map(p => <Face key={p.name} name={p.name} slug={p.slug} size={34} />)}</span>
+              <span className="faces">{view.boxes[b.key].faces.map(p => <Face key={p.name} name={p.name} slug={p.slug} src={p.photo} size={34} />)}</span>
               <span><b>{b.title}</b><small>{boxSize(view.boxes[b.key].count)}+ charts</small></span>
             </Link>
           ))}

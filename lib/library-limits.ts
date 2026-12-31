@@ -5,7 +5,8 @@ import { sendLibraryAlert } from '@/lib/emails'
 import { getUser } from '@/lib/auth'
 
 const MIN = 60 * 1000, DAY = 24 * 60 * MIN
-export const PER_VISITOR = { short: 20, shortMs: 10 * MIN, day: 60 }
+// 12/30: 20 and 60 became 40 and 120 (owner), because the box lists make browsing easier.
+export const PER_VISITOR = { short: 40, shortMs: 10 * MIN, day: 120 }
 
 // At most one email a day for each kind, however long it goes on. Never sent from the owner's PC.
 async function alertOnce(kind: 'visitor' | 'site' | 'crawler', limit: number) {

@@ -4,7 +4,7 @@ import { useRouter } from 'next/router'
 import { AdbCredit } from '@/components/AdbCredit'
 import { eraLabel, type LibraryBox } from '@/lib/library-boxes'
 import { SIGN_NAMES } from '@/lib/redesign/astro'
-import { hitHref, type SearchHit } from '@/lib/search-hit'
+import { hitHref, libraryPhotoSrc, type SearchHit } from '@/lib/search-hit'
 import { track } from '@/lib/track'
 import { Face } from './HomePage'
 
@@ -96,14 +96,14 @@ export default function BoxList({ box, heading }: { box: LibraryBox; heading: st
           </select>
         </label>
       </div>
-      <p className="note">AA, A, and B rate how sure the birth time is. <Link href="/method">What the letters mean</Link></p>
+      <p className="note">AA, A, and B rate how sure the birth time is (<Link href="/method">what they mean</Link>). ADB opens the person’s record at Astro-Databank, our source.</p>
       <div className="hsearch" aria-live="polite" aria-busy={state === 'busy'} ref={list}>
         {page?.people.length ? (
           <div className="hits bdaygrid">
             {page.people.map(h => (
               <div className="mwrap" key={hitHref(h)}>
                 <Link prefetch={false} href={hitHref(h)} onClick={() => leaving(hitHref(h))}>
-                  <Face name={h.name} sign={h.sun_sign ?? undefined} size={40} />
+                  <Face name={h.name} src={h.photo && libraryPhotoSrc(h.slug)} sign={h.sun_sign ?? undefined} size={40} />
                   <span><b>{h.name}</b><small className="one"><em>{h.job}</em> · {(h.born ?? '').slice(0, 4).replace(/^0+/, '')} · {h.place}</small><small>{h.sun_sign && h.moon_sign ? `${h.sun_sign} Sun, ${h.moon_sign} Moon · ` : ''}<abbr title={`Birth time rated ${h.rating}`}>{h.rating}</abbr></small></span>
                 </Link>
                 {h.adb ? <AdbCredit url={h.adb} name={h.name} /> : null}

@@ -72,7 +72,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     const written = b.isNew ? [] : profiles.filter(p => p.category.toLowerCase().includes(b.key))
     const shelf = home.shelves.find(s => s.href.endsWith(`/${b.key}`))
     const faces = shelf?.faces ?? written.slice(0, 3).map(p => ({ name: p.name, slug: p.slug }))
-    boxes[b.key] = { count: counts[b.key] + written.length, faces: faces.length ? faces : (names[b.key] ?? []).map(name => ({ name })) }
+    boxes[b.key] = { count: counts[b.key] + written.length, faces: faces.length ? faces : names[b.key] ?? [] }
   }
   const library: LibraryView = { total: n, charts, boxes, shelves: home.shelves, week: home.weekAll, weekLabel: home.weekLabel, popular: featuredCelebs }
   return { props: JSON.parse(JSON.stringify({ spotlight: null, featuredCelebs, library })), revalidate: counts ? 21600 : 60 }

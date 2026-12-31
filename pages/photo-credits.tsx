@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { TextPage } from '@/components/redesign/Learn'
+import { LIBRARY_PHOTOS } from '@/lib/library-photos'
 import { PHOTO_CREDIT_COLUMNS, toPhotoCredit, type PhotoCredit } from '@/lib/photo-credit'
 
 interface Row {
@@ -25,7 +26,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
      ORDER BY name`
   )
   return {
-    props: { rows: data.map(r => ({ name: r.name, slug: r.slug, credit: toPhotoCredit(r) })) },
+    props: { rows: [...data.map(r => ({ name: r.name, slug: r.slug, credit: toPhotoCredit(r) })), ...LIBRARY_PHOTOS.map(({ name, slug, ...credit }) => ({ name, slug, credit }))].sort((a, b) => a.name.localeCompare(b.name)) },
     revalidate: 86400,
   }
 }
