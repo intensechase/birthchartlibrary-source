@@ -16,6 +16,7 @@ import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
 import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
 import { LILAC as LILITH_LILAC, hawnLilith, symbol as lilithSymbol, twoLiliths } from '@/lib/lilith'
 import { archStill, twoWays } from '@/lib/vertex'
+import { SUNRISE, landAndWeather, twoLeos } from '@/lib/chart-or-horoscope'
 import { CREAM, dayAndNight, symbol as fortuneSymbol } from '@/lib/fortune'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
@@ -647,7 +648,20 @@ const vertex = all(
   put('The Vertex is a refinement', `<figure class="fathree"><figcaption>All three together, in Chris Pratt\u2019s chart</figcaption>${row([['Tone', 'Gemini', GROUP_COLOR.Air], ['Setting', '8th house', LILAC], ['Close by', 'Venus', DISC.VENUS]])}</figure>`),
 )
 
+// Lesson 2, birth chart vs horoscope. The article has its own headings.
+const chartOrHoroscope = all(
+  cut('"Horoscope" comes from', 'From there it came to mean', 'A useful way to hold', 'They also know one fact', 'Say the column announces', 'Same paragraph, same week', 'And a reader born', 'On Birth Chart Library you can'),
+  coinOn('"Horoscope" comes from', disc(DISC.SUN, SUNRISE)),
+  put('A useful way to hold', landAndWeather()),
+  coinOn('A column writer knows', planet('MOON') + planet('MERCURY')),
+  coinOn('They also know one fact', planet('SUN')),
+  put('Say the column announces', twoLeos()),
+  coinOn('It also can\'t see the rest', planet('MOON') + planet('VENUS')),
+  put('The order matters', `<p class="skmine"><a class="btn" href="/birth-chart?ref=horoscope-lesson">Make my chart</a><span>It\u2019s free, and you don\u2019t need an account.</span></p>`),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'birth-chart-vs-horoscope': chartOrHoroscope,
   'the-vertex-fated-encounters': vertex,
   'part-of-fortune-where-you-thrive': fortune,
   'lilith-in-your-birth-chart': lilith,

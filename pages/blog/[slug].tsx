@@ -28,6 +28,7 @@ function JupiterRing() { return <LifeRing cycle={JUPITER} /> }
 function OppositionRing() { return <LifeRing cycle={OPPOSITION} /> }
 const PICTURES: Record<string, ComponentType> = {
   'what-is-a-birth-chart': dynamic(() => import('@/components/redesign/BirthSky')),
+  'birth-chart-vs-horoscope': dynamic(() => import('@/components/redesign/ChartOrHoroscope')),
   'the-big-three-astrology-sun-moon-rising': dynamic(() => import('@/components/redesign/DaySky')),
   'mercury-retrograde-meaning': dynamic(() => import('@/components/redesign/RetroSky')),
   'retrograde-planet-in-birth-chart': dynamic(() => import('@/components/redesign/PassingSky')),
