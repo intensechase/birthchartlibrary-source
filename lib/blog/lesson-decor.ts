@@ -14,6 +14,7 @@ import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/lif
 import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
 import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
 import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
+import { LILAC as LILITH_LILAC, hawnLilith, symbol as lilithSymbol, twoLiliths } from '@/lib/lilith'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -584,7 +585,26 @@ const dominant = all(
   put('Astrologers read a dominant Saturn', row([['Saturn', 'Structure', DISC.SATURN], ['Venus', 'Taste', DISC.VENUS], ['Mars', 'Drive', DISC.MARS]])),
 )
 
+// Lesson 31, Lilith (owner 1/1). Headings approved 12/29; skipped once the database has them. The site may have linked a sign's name.
+const LILITH_HEADINGS = [
+  heading('There are two ways to calculate it', 'Why sites disagree about your Lilith'),
+  heading('The name comes from Jewish folklore', 'The story behind the name'),
+  heading('The sign describes the style', 'Lilith by sign and house'),
+]
+const lilith = all(
+  h => /<h2/.test(h) ? h : LILITH_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('The true (or osculating', 'Birth Chart Library uses mean', 'The story most astrologers', 'Angels are sent', 'It is a point of friction', 'Lilith in the 7th house', 'In the 10th it', 'In the 2nd it'),
+  put('The true \\(or osculating', twoLiliths()),
+  put('Because mean Lilith moves', duo([['Its sign', 'Birth date', LILITH_LILAC], ['Its house', 'Birth time', LILITH_LILAC]])),
+  coinOn('Modern astrologers built', disc(LILITH_LILAC, lilithSymbol)),
+  ...['Aries', 'Cancer', 'Virgo', 'Scorpio', 'Aquarius'].map(s => coinOn(`Lilith in (?:<a [^>]*>)?${s}`, signCoin(s))),
+  coinOn('Lilith in the 7th house', houseCoin(7)), coinOn('In the 10th it', houseCoin(10)), coinOn('In the 2nd it', houseCoin(2)),
+  coinOn('Astrologers also look at', planet('VENUS')),
+  put('Lilith works best as', `${hawnLilith()}<p class="skmine"><a class="btn" href="/birth-chart?ref=lilith-lesson">Make my chart</a><span>Add your birth time to see its house.</span></p>`),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'lilith-in-your-birth-chart': lilith,
   'finding-your-dominant-planet': dominant,
   'stellium-meaning-astrology': stellium,
   'synastry-relationship-astrology': synastry,
