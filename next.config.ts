@@ -138,6 +138,11 @@ const nextConfig: NextConfig = {
       // 12/8: the separate reading folded into the chart page.
       { source: '/birth-chart/:id/reading', destination: '/birth-chart/:id', permanent: true },
       { source: '/library', destination: '/astrology-interpretations', permanent: true },
+      // Addresses above real pages that had no page of their own (owner 12/31). Temporary, so a real page can take one later.
+      { source: '/learn', destination: '/start', permanent: false },
+      { source: '/interpretations', destination: '/astrology-interpretations', permanent: false },
+      { source: '/synastry', destination: '/calculators/synastry', permanent: false },
+      { source: '/celebrity-birth-charts/compare', destination: '/love/celebrity-couples', permanent: false },
       // Old-layout dated pages folded into the sky now page and born today (12/7, docs/site/5-review-log.md).
       { source: '/daily/:date', destination: '/sky', permanent: true },
       { source: '/this-week', destination: '/sky', permanent: true },

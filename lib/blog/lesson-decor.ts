@@ -15,6 +15,7 @@ import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/
 import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
 import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
 import { LILAC as LILITH_LILAC, hawnLilith, symbol as lilithSymbol, twoLiliths } from '@/lib/lilith'
+import { archStill, twoWays } from '@/lib/vertex'
 import { CREAM, dayAndNight, symbol as fortuneSymbol } from '@/lib/fortune'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
@@ -626,7 +627,28 @@ const fortune = all(
   put('Treat the Part of Fortune', `<p class="skmine"><a class="btn" href="/birth-chart?ref=fortune-lesson">Make my chart</a><span>Add your birth time to see your Part of Fortune.</span></p>`),
 )
 
+// Lesson 33, the Vertex. Headings approved 12/29; skipped once the database has them. The site may have linked a sign's name.
+const VERTEX_HEADINGS = [
+  heading('That also means the Vertex depends', 'Finding it in a chart'),
+  heading('How astrologers read it\\.', 'What it\u2019s said to mean'),
+  heading('The sign is read as the tone', 'Its sign, its house, and planets nearby'),
+]
+const vertex = all(
+  h => /<h2/.test(h) ? h : VERTEX_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('The prime vertical is a great', 'Where the ecliptic cuts', 'Where the Ascendant is read', 'A 7th house Vertex', 'A 5th house Vertex', 'A 6th house Vertex', 'An 8th house Vertex', 'That planet is read as'),
+  h => h.replace(/ (?=(?:A Vertex in|In) (?:<a [^>]*>)?(?:Scorpio|Gemini|Capricorn)\b)/g, '</p><p>'),
+  put('Where the ecliptic cuts', archStill()),
+  coinOn('That also means the Vertex', planet('RISING')),
+  put('Where it falls\\.', duo([['Most often', '5th to 8th house', LILAC], ['Never', '10th house', LILAC]])),
+  put('Where the Ascendant is read', twoWays()),
+  ...['Scorpio', 'Gemini', 'Capricorn'].map(s => coinOn(`(?:A Vertex in|In) (?:<a [^>]*>)?${s}`, signCoin(s))),
+  ...([['A 7th', 7], ['A 5th', 5], ['A 6th', 6], ['An 8th', 8]] as [string, number][]).map(([n, h]) => coinOn(`${n} house Vertex`, houseCoin(h))),
+  coinOn('That planet is read as', planet('VENUS') + planet('SATURN') + planet('URANUS')),
+  put('The Vertex is a refinement', `<figure class="fathree"><figcaption>All three together, in Chris Pratt\u2019s chart</figcaption>${row([['Tone', 'Gemini', GROUP_COLOR.Air], ['Setting', '8th house', LILAC], ['Close by', 'Venus', DISC.VENUS]])}</figure>`),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'the-vertex-fated-encounters': vertex,
   'part-of-fortune-where-you-thrive': fortune,
   'lilith-in-your-birth-chart': lilith,
   'finding-your-dominant-planet': dominant,

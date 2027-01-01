@@ -2107,6 +2107,9 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 @media (max-width: 380px) { .rdp .lisky .srcap { min-height: 180px; } } @media (min-width: 900px) { .rdp .lisky .dspic { max-width: none; } .rdp .lisky .srcap { min-height: 142px; margin-bottom: 0; } }
 .rdp .fosky .dspic { max-width: 320px; } .rdp .fosky .dspic > svg text { font-family: var(--font-heading), var(--font-body), sans-serif; } .rdp .fosky .srcap { min-height: 126px; padding-bottom: 12px; } .rdp .fopair figcaption { font-size: 16px; color: var(--ink); } .rdp .fopair .dstile small { display: block; margin-top: 4px; }
 @media (max-width: 380px) { .rdp .fosky .srcap { min-height: 152px; } } @media (min-width: 900px) { .rdp .fosky .dspic { max-width: none; } .rdp .fosky .srcap { min-height: 126px; } }
+.rdp .vxsky .nnpick { grid-template-columns: 1fr; } .rdp .vxsky .dspic { max-width: 320px; } .rdp .vxsky .dspic > svg text, .rdp .vxarch text, .rdp .vxways text { font-family: var(--font-heading), var(--font-body), sans-serif; } .rdp .vxsky .srcap { min-height: 176px; padding-bottom: 12px; } .rdp .vxlink { color: var(--link); text-decoration: underline; }
+.rdp .art .vxarch { max-width: 440px; margin: 16px 0 18px; } .rdp .vxarch svg { display: block; width: 100%; height: auto; } .rdp .vxarch figcaption { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); }
+@media (max-width: 380px) { .rdp .vxsky .srcap { min-height: 200px; } } @media (min-width: 900px) { .rdp .vxsky .dspic { max-width: none; } .rdp .vxsky .srcap { min-height: 154px; } }
 
 /* Library search: by name or birthday, and "ask us to add" under an empty search (12/30) */
 .rdp .libsearch { max-width: 640px; margin-top: 20px; } .rdp .libsearch .hsearch { margin-top: 10px; }

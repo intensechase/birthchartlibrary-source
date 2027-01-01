@@ -47,6 +47,7 @@ const PICTURES: Record<string, ComponentType> = {
   'tropical-vs-sidereal-astrology': dynamic(() => import('@/components/redesign/TwoZodiacs')),
   'planetary-dignity-rulership-exaltation': dynamic(() => import('@/components/redesign/DignityRing')),
   'part-of-fortune-where-you-thrive': dynamic(() => import('@/components/redesign/FortuneSteps')),
+  'the-vertex-fated-encounters': dynamic(() => import('@/components/redesign/VertexFinder')),
   'lilith-in-your-birth-chart': dynamic(() => import('@/components/redesign/LilithFinder')),
   'finding-your-dominant-planet': dynamic(() => import('@/components/redesign/DominantTally')),
   'stellium-meaning-astrology': dynamic(() => import('@/components/redesign/StelliumStack')),
