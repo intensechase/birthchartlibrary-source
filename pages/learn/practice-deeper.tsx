@@ -1,16 +1,20 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { Fold, LessonPage } from '@/components/redesign/Learn'
+import { LessonPage } from '@/components/redesign/Learn'
+import PracticeDeeperChart from '@/components/redesign/PracticeDeeperChart'
+import { Glyph } from '@/components/redesign/SkyParts'
+import { StillTiles } from '@/components/redesign/StillChart'
+import { CROWDS, STANDING } from '@/lib/practice-deeper'
+import { DISC } from '@/lib/redesign/astro'
+import { nameOf } from '@/lib/timing-sky'
 
-// Practice for Level 3 (learning path, 2026-12-07). Madonna's positions are
-// the site's chart_data (AA): ASC 8°15' Virgo, Sun 23 Leo h12, Moon 11 Virgo h1,
-// Mercury 5 Virgo h12 R, Venus 0 Leo h11, Mars 15 Taurus h9, Jupiter 26 Libra h2,
-// Saturn 19 Sagittarius h4 R, Uranus 12 Leo h12, Neptune 2 Scorpio h3, Pluto 1 Virgo h12.
-// Dignities per Lilly's table in /blog/planetary-dignity-rulership-exaltation.
+// Practice for Level 3 (learning path, 2026-12-07; the questions moved into the picture 1/1/2027).
+// Madonna's positions are the site's own chart data (AA), checked by scripts/check-practice-deeper.ts.
 const TITLE = 'Astrology Practice: Dignity, Retrogrades and Stelliums on a Real Chart'
-const DESC = 'Practice the finer points on one real birth chart: mark each planet’s dignity, find the retrograde planets and the stelliums, and make the case for a dominant planet.'
+const DESC = 'Seven practice questions on one real birth chart: judge how strong each planet is, compare the retrogrades, find the stelliums, and name the dominant planet.'
 
 const M = '/celebrity-birth-charts/madonna'
+const Disc = ({ id }: { id: string }) => <span className="hcoin" style={{ background: DISC[id] }} aria-hidden="true"><svg viewBox="0 0 24 24"><Glyph id={id} x={12} y={12} s={24} color="#12162E" /></svg></span>
 
 export default function PracticeDeeper() {
   return (
@@ -20,37 +24,41 @@ export default function PracticeDeeper() {
         <meta name="description" content={DESC} />
         <link rel="canonical" key="canonical" href="https://birthchartlibrary.com/learn/practice-deeper" />
       </Head>
-      <LessonPage title="Practice: going deeper" lead={<p>One chart, worked hard. Open <Link href={M}>Madonna’s chart</Link> (August 16, 1958, 7:05 in the morning, Bay City, Michigan, rated AA) and keep it beside you.</p>}
+      <LessonPage title="Practice: going deeper" lead={<p>Seven questions about one chart, and it&rsquo;s Madonna&rsquo;s.</p>}
+        picture={<PracticeDeeperChart />}
         links={[
-          { href: '/blog/planetary-dignity-rulership-exaltation', title: 'Rulers and dignity', sub: 'The full table' },
-          { href: '/blog/finding-your-dominant-planet', title: 'Your dominant planet', sub: 'The tally method' },
+          { href: '/blog/planetary-dignity-rulership-exaltation', title: 'Rulers and dignity', sub: 'Every planet\u2019s strong and weak signs' },
+          { href: '/blog/retrograde-planet-in-birth-chart', title: 'Retrograde planets', sub: 'How common each one is' },
           { href: '/blog/stellium-meaning-astrology', title: 'Stelliums', sub: 'Crowds in one sign or house' },
         ]}>
-        <h2>Questions</h2>
-        <Fold title="1. Mark the dignity of each of the seven traditional planets.">
-          <ul>
-            <li>Sun in Leo: domicile, its own sign.</li>
-            <li>Moon in Virgo: no major dignity (neither rules nor is exalted, not in detriment or fall).</li>
-            <li>Mercury in Virgo: domicile and exaltation at once, the strongest place Mercury can be.</li>
-            <li>Venus in Leo: no major dignity.</li>
-            <li>Mars in Taurus: detriment, the sign opposite Scorpio, one of the signs it rules.</li>
-            <li>Jupiter in Libra: no major dignity.</li>
-            <li>Saturn in Sagittarius: no major dignity.</li>
-          </ul>
-          <p>Two strong (Sun, Mercury), one weak (Mars), four with no major dignity. Most charts look like this: a few planets with standing, most without, which is ordinary. (Lilly also counted smaller dignities, triplicity, term and face; it's a day chart, so none of those four holds triplicity.)</p>
-        </Fold>
-        <Fold title="2. Which planets were retrograde?">
-          <p>Mercury and Saturn. Saturn is retrograde for about four and a half months a year, so plenty of people share it. A retrograde Mercury, in its own sign, is the more personal one: astrologers read it as a mind that rethinks, edits and goes back over things.</p>
-        </Fold>
-        <Fold title="3. Find the stelliums, by sign and by house.">
-          <p>By sign: three planets in Leo (Sun, Venus, Uranus) and three in Virgo (Moon, Mercury, Pluto), with the Ascendant in Virgo as well. By house: four planets in the 12th (Sun, Mercury, Uranus, Pluto). The house count needs her birth time; the sign count would hold without it.</p>
-          <p>A 12th house stellium is a nice puzzle for someone famous for being looked at. The 12th is traditionally the hidden house. One common reading: a lot of the real work happens out of sight, and the public sees the finished show.</p>
-        </Fold>
-        <Fold title="4. Make the case for her dominant planet.">
-          <p>Mercury has the strongest case. It rules her rising sign (Virgo), so it is the chart ruler; it is in its own sign and exaltation; it sits less than three degrees from the Ascendant; and Virgo also holds her Moon and Pluto. The Sun is runner up: in its own sign and leading the Leo group. A tally like the one in <Link href="/blog/finding-your-dominant-planet">the dominant planet lesson</Link> comes out the same way.</p>
-        </Fold>
+        <h2>Most planets come up blank</h2>
+        <p><Link href={M}>Madonna</Link> was born August 16, 1958, at 7:05 in the morning in Bay City, Michigan. Her birth time is rated AA, the best there is. This is how her seven traditional planets stand.</p>
+        <dl className="chrows pdrows">{STANDING.map(([id, sign, standing]) => <div key={id} className={standing === 'Blank' ? 'no' : undefined}><dt><Disc id={id} />{nameOf(id)} in {sign}</dt><dd>{standing}</dd></div>)}</dl>
+        <p>Blank means the sign doesn&rsquo;t make a planet stronger or weaker. She has four of those, which is about average, so don&rsquo;t worry if most of yours are blank too. Uranus, Neptune, and Pluto aren&rsquo;t on the list because they were discovered after these rules were written.</p>
 
-        <p>That’s Level 3. Level 4 adds time: what happens when today’s sky meets the birth chart, starting with <Link href="/blog/moon-phases-meaning">Moon phases</Link>.</p>
+        <h2>A full 12th house on a famous person</h2>
+        <p>The 12th is the house of rest and time alone. It&rsquo;s an odd place to find four planets on someone known for being looked at. One common reading is that a lot of the real work happens out of sight, and the public sees the finished show.</p>
+        <p>The count depends on the <Link href="/learn/house-systems">house system</Link>, though. The quiz uses Placidus, the one our charts open with. In Whole Sign, each sign is one house, so her Leo and Virgo groups become her 12th and 1st.</p>
+        <figure className="pdcrowd"><figcaption>Her fullest houses, counted both ways</figcaption>
+          <ul>{CROWDS.map(([system, house, ids]) => <li key={system + house}><p><b>{house === 1 ? '1st' : '12th'} house</b><small>{system}</small></p><span>{ids.map(id => <Disc key={id} id={id} />)}</span><small>{ids.map(nameOf).join(', ')}</small></li>)}</ul>
+        </figure>
+
+        <h2>What it adds up to</h2>
+        <p>Put the answers together and you have the start of a reading. Mercury leads, 11 points to the Sun&rsquo;s 5 by the count in <Link href="/blog/finding-your-dominant-planet">the dominant planet lesson</Link>, so begin there.</p>
+        <StillTiles cells={[['Who', 'Mercury'], ['How', 'Virgo'], ['Where', '12th house']]} />
+        <p>Mercury is how a person thinks and talks. In Virgo it&rsquo;s careful and exact. Hers is retrograde too, which is read as a mind that circles back, rethinks, and edits. In the 12th, a lot of that happens alone.</p>
+        <StillTiles cells={[['Who', 'Sun'], ['How', 'Leo'], ['Where', '12th house']]} />
+        <p>Then add the Sun, the runner-up. At home in Leo, it&rsquo;s read as warm, proud, and glad to be seen. So one side of her chart checks the work, and the other wants an audience.</p>
+
+        <h2>Now try your own</h2>
+        <p>Open <Link href="/birth-chart">your birth chart</Link> and go in the same order.</p>
+        <ol className="pdsteps">
+          <li><b>Look for a planet at home.</b> What it stands for tends to come easily to you.</li>
+          <li><b>Find the R&rsquo;s.</b> One on Mercury, Venus, or Mars says more about you than one on a slow planet.</li>
+          <li><b>Count planets by sign, then by house.</b> Three or more in one place means that sign or that part of life gets extra attention.</li>
+          <li><b>Find the planet that rules your rising sign.</b> It&rsquo;s a good place to start reading.</li>
+        </ol>
+        <p>No birth time? You can still do the first two, and count by sign.</p>
       </LessonPage>
     </>
   )

@@ -1,3 +1,4 @@
+import type { Asked } from '@/components/redesign/PracticeQuiz'
 import { near } from '@/lib/timing-sky'
 
 // Lesson 12, Practice: the basics (1/1/2027). Seven questions on three real charts, easiest first.
@@ -15,12 +16,10 @@ export const SKIES: Record<'zendaya' | 'beyonce' | 'later' | 'swift', Sky> = {
 export const SWIFT_MOON = { from: 88.28, to: 102.73, turns: 169 }
 export const SWIFT_RISING: [number, number][] = [[0, 5], [36, 6], [187, 7], [339, 8], [481, 9], [596, 10], [682, 11], [754, 0], [826, 1], [913, 2], [1027, 3], [1169, 4], [1321, 5]]
 
-export interface Ask {
+export interface Ask extends Asked {
   who: string; sky: keyof typeof SKIES; then?: keyof typeof SKIES
-  ask: string; hint?: string; picks: string[]; right: number
   /** Signs lit before the answer (plain) and after it (in their element's color). */
   lit?: number[]; shows: number[]
-  title: string; why: string; miss: Record<number, string>
 }
 export const ASKS: Ask[] = [
   { who: 'Zendaya', sky: 'zendaya', ask: 'Which sign is Zendaya\u2019s Sun in?', hint: 'Find the Sun, then look straight out to the ring.', picks: ['Leo', 'Virgo', 'Libra'], right: 1, shows: [5],

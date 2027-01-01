@@ -57,7 +57,7 @@ export const LEVELS: Level[] = [
       { href: '/blog/lilith-in-your-birth-chart', title: 'Lilith', sub: 'Optional: an extra point', extra: true },
       { href: '/blog/part-of-fortune-where-you-thrive', title: 'Part of Fortune', sub: 'Optional: an extra point', extra: true },
       { href: '/blog/the-vertex-fated-encounters', title: 'The Vertex', sub: 'Optional: an extra point', extra: true },
-      { href: '/learn/practice-deeper', title: 'Practice: going deeper', sub: 'Dignity, retrogrades and stelliums on one chart' },
+      { href: '/learn/practice-deeper', title: 'Practice: going deeper', sub: 'Dignity, retrogrades, and stelliums on one chart' },
     ],
   },
   {

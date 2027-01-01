@@ -1,50 +1,25 @@
-import { useRef, useState } from 'react'
-import Link from 'next/link'
+import { useRef } from 'react'
 import { ASKS, SKIES, SWIFT_MOON, between } from '@/lib/practice-basics'
 import { DISC, ELEMENT_OF, GROUP_COLOR, SIGN_NAMES } from '@/lib/redesign/astro'
 import { useGlide } from '@/lib/redesign/use-glide'
 import { DARK, LAVENDER, around, f, slice } from '@/lib/timing-sky'
+import { PracticeQuiz, useQuiz } from './PracticeQuiz'
 import { Coin, Glyph, SignBand } from './SkyParts'
 
 // Lesson 12 (1/1/2027, version A of three): read the Big Three off real charts, one question at a time. Only the Sun, the Moon,
 // and the rising sign are drawn, because planets and houses come in Level 2. The note takes the place of the buttons.
 export default function PracticeChart() {
-  const [i, setI] = useState(0), [missed, setMissed] = useState<number[]>([]), [done, setDone] = useState(false)
-  const [k, glide, jump] = useGlide(1), from = useRef(SKIES.zendaya), head = useRef<HTMLParagraphElement>(null), next = useRef<HTMLButtonElement>(null)
-  const over = i === ASKS.length, q = ASKS[Math.min(i, ASKS.length - 1)], answered = done || over
-  const to = SKIES[answered && q.then ? q.then : q.sky], sky = between(from.current, to, k), pt = around(sky.turn, 180)
-  const turnFrom = (s: typeof to) => { from.current = s; jump(0); glide(1) }
-  const pick = (n: number) => {
-    if (n !== q.right) { setMissed(m => m.includes(n) ? m : [...m, n]); return }
-    if (q.then) turnFrom(SKIES[q.sky])
-    setDone(true); setTimeout(() => next.current?.focus({ preventScroll: true }))
-  }
-  const go = (n: number) => {
-    const now = SKIES[ASKS[Math.min(n, ASKS.length - 1)].sky]
-    if (now !== to) turnFrom(to)
-    setI(n); setMissed([]); setDone(false); setTimeout(() => head.current?.focus({ preventScroll: true }))
-  }
-  const last = missed[missed.length - 1], lit = answered ? q.shows : q.lit ?? []
+  const [k, glide, jump] = useGlide(1), from = useRef(SKIES.zendaya)
+  const at = (i: number, answered: boolean) => { const q = ASKS[Math.min(i, ASKS.length - 1)]; return SKIES[answered && q.then ? q.then : q.sky] }
+  const quiz = useQuiz(ASKS, (was, now) => {
+    const a = at(was.i, was.done || was.i === ASKS.length)
+    if (a !== at(now.i, now.done)) { from.current = a; jump(0); glide(1) }
+  })
+  const q = ASKS[quiz.at], { answered } = quiz, to = at(quiz.i, answered), sky = between(from.current, to, k), pt = around(sky.turn, 180)
+  const lit = answered ? q.shows : q.lit ?? []
   const label = (lon: number, r: number) => { const [x, y] = pt(lon, r); return pt(lon, r - 32 - 14 * Math.abs(x - 180) / Math.hypot(x - 180, y - 180)) }
   return (
-    <section className="dsky mrsky pbsky" aria-label="Practice questions">
-      <div className="mrctl">
-        <div className="pbdots"><span>{over ? 'Finished' : `${i + 1} of ${ASKS.length}`}</span>{ASKS.map((_, n) => <i key={n} className={n < i || (n === i && done) ? 'on' : n === i ? 'now' : undefined} />)}</div>
-        <p className="pbask" ref={head} tabIndex={-1}>{over ? 'That\u2019s all seven.' : q.ask}</p>
-      </div>
-      <div className="srcap">
-        {over ? (
-          <><p>Now try the top of your own chart.</p><div className="pbend"><Link className="btn" href="/birth-chart">Make my chart</Link><button type="button" className="more" onClick={() => go(0)}>Start over</button></div></>
-        ) : done ? null : (
-          <div className="pbpicks" role="group" aria-label="Answers">{q.picks.map((p, n) => <button key={p} type="button" aria-disabled={missed.includes(n)} className={missed.includes(n) ? 'no' : undefined} onClick={() => pick(n)}>{p}</button>)}</div>
-        )}
-        {over ? null : (
-          <div aria-live="polite">{done
-            ? <><b>{q.title}</b><p>{q.why}</p></>
-            : <p className="pbhint">{last === undefined ? q.hint ?? 'Tap an answer.' : `Not ${q.picks[last]}. ${q.miss[last]}`}</p>}</div>
-        )}
-        {done && !over ? <button type="button" className="btn pbnext" ref={next} onClick={() => go(i + 1)}>{i + 1 === ASKS.length ? 'Finish' : 'Next'}</button> : null}
-      </div>
+    <PracticeQuiz quiz={quiz} end="Now try the top of your own chart.">
       <div className="dspic">
         <svg viewBox="0 0 360 360" role="img" fontFamily="inherit" aria-label={`${q.who}\u2019s chart, showing only the Sun${to.moon === null ? '' : ', the Moon, and the rising sign'}.`}>
           <SignBand pt={pt} size={25} />
@@ -60,9 +35,6 @@ export default function PracticeChart() {
           ) : null}
         </svg>
       </div>
-      <details className="pbkey"><summary>Show me the twelve symbols</summary>
-        <ul>{SIGN_NAMES.map(n => <li key={n}><svg viewBox="0 0 24 24" aria-hidden="true"><Glyph id={n} x={12} y={12} s={24} color={GROUP_COLOR[ELEMENT_OF[n]]} /></svg>{n}</li>)}</ul>
-      </details>
-    </section>
+    </PracticeQuiz>
   )
 }
