@@ -8,6 +8,7 @@ type Rule = { path: string; exact?: boolean; date: string }
 
 const RULES: Rule[] = [
   { path: '/start', exact: true, date: '2026-12-07' },
+  { path: '/learn/practice-basics', exact: true, date: '2027-01-01' },
   { path: '/learn/', date: '2026-12-07' },
   { path: '/zodiac-signs', date: '2026-12-07' },
   { path: '/rising-signs', date: '2026-12-20' },
