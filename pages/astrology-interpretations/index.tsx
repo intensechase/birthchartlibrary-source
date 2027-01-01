@@ -1,76 +1,67 @@
-import { useState } from 'react'
-import { useRouter } from 'next/router'
+import type { ReactNode } from 'react'
+import type { GetStaticProps } from 'next'
 import Head from 'next/head'
 import Link from 'next/link'
-import { PLANETS } from '@/lib/interpretations'
-import { PLANET_KEYS, PLANET_SLUGS, SIGN_LIST } from '@/lib/constants'
-import { BODY_ICON, DISC, ordinal } from '@/lib/redesign/astro'
+import { PLANET_KEYS, SIGN_LIST } from '@/lib/constants'
+import { opening, shelf, type Openings } from '@/lib/interp-finder'
+import { BODY_ICON, BODY_KEYS, BODY_NAME, DISC, ELEMENT_OF, GROUP_COLOR, signIcon } from '@/lib/redesign/astro'
 import { Disc } from '@/components/redesign/Disc'
+import PlacementFinder from '@/components/redesign/PlacementFinder'
 import { LearnHero, NextLinks, LessonNav } from '@/components/redesign/Learn'
-import { INTERP_INTRO, INTERP_STEPS, INTERP_HOW, INTERP_WALK } from '@/lib/redesign/interp-hub'
+import { INTERP_LEAD, INTERP_24, INTERP_STEPS, INTERP_HOW, INTERP_WALK } from '@/lib/redesign/interp-hub'
 
-export default function InterpretationsPage() {
-  const router = useRouter()
-  const [planet, setPlanet] = useState('')
-  const [place, setPlace] = useState('')
+const coins = (of: string[]) => of.map(n => <Disc key={n} size={28} iconSize={17} disc={
+  /^\d+$/.test(n) ? { color: '#C9CFEA', text: n, house: Number(n) } : n in ELEMENT_OF ? { color: GROUP_COLOR[ELEMENT_OF[n]], icon: signIcon(n) } : { color: DISC[n], icon: BODY_ICON[n] ?? 'ascendant' }} />)
+
+/** A step's text, with the phrases that name another page turned into links. */
+const linked = (text: string, links: [string, string][] = []) => links.reduce<ReactNode[]>((out, [say, href]) => {
+  const rest = out.pop() as string, i = rest.indexOf(say)
+  return i < 0 ? [...out, rest] : [...out, rest.slice(0, i), <Link key={href} className="pflink" href={href}>{say}</Link>, rest.slice(i + say.length)]
+}, [text])
+
+/** All 288 entries as spines on twelve shelves, one chart's 24 in color. Nothing moves. */
+function Shelf() {
+  return (
+    <figure className="pfshelf">
+      <figcaption>Jennifer Lawrence&rsquo;s 24, in color. Every shelf has two: one sign and one house.</figcaption>
+      <svg viewBox="0 0 360 352" role="img" aria-label="288 entries on twelve shelves, one shelf for each planet or point. Jennifer Lawrence uses 24 of them, two on each shelf." fontFamily="inherit">
+        <text x={155} y={16} textAnchor="middle" fontSize={15} fill="#A3AACB">12 signs</text><text x={291} y={16} textAnchor="middle" fontSize={15} fill="#A3AACB">12 houses</text>
+        {shelf().map(({ id, lit }, r) => (
+          <g key={id}>
+            <text x={0} y={40 + r * 27} fontSize={15} fill={DISC[id]}>{BODY_NAME[id]}</text>
+            {lit.map((on, i) => <rect key={i} x={90 + i * 10.8 + (i > 11 ? 10 : 0)} y={24 + r * 27 + (r * 7 + i * 5) % 3} width={9} height={21 - (r * 7 + i * 5) % 3} rx={2} fill={on ? DISC[id] : '#252C58'} />)}
+            <path d={`M88 ${46.5 + r * 27}H360`} stroke="#4A5490" strokeWidth={1.5} />
+          </g>
+        ))}
+      </svg>
+    </figure>
+  )
+}
+
+export default function InterpretationsPage({ openings }: { openings: Openings }) {
   return (
     <>
       <Head>
         <title>Astrology Interpretation Library: Every Planet in Every Sign and House</title>
-        <meta name="description" content="288 entries, every planet in every sign and house. Your chart uses 24 of them: start with your Sun, your Moon and your chart ruler." />
+        <meta name="description" content="288 entries, every planet in every sign and house. Your chart uses 24 of them: start with your Sun, your Moon, and your chart ruler." />
       </Head>
-      <main className="rdp"><div className="lrn">
-        {/* Owner 12/1: reworked (docs/2026-12-01-HOUSES-HUB-PLAN.md, "Widened"). Copy in lib/redesign/interp-hub.ts. */}
-        <LearnHero kicker="Learn" title="Interpretation library">
-          {INTERP_INTRO.map((t, i) => <p key={i}>{t}</p>)}
-        </LearnHero>
-
-        <div className="invite top">
-          <div>
-            <h2>Find your 24</h2>
-            <p>Make your chart to see every planet’s sign and house, then look each one up here.</p>
-          </div>
-          <div className="invite-acts">
-            <Link href="/birth-chart?ref=interp-index" className="btn">Make my chart</Link>
-          </div>
-        </div>
-
-        <form className="card lookup" onSubmit={e => { e.preventDefault(); if (planet && place) router.push(`/interpretations/${planet}-in-${place}`) }}>
-          <h2>Look up a placement</h2>
-          <div className="datein">
-            <label className="sr-only" htmlFor="il-p">Planet</label>
-            <select id="il-p" value={planet} onChange={e => setPlanet(e.target.value)}>
-              <option value="">Planet</option>
-              {PLANET_KEYS.map(k => <option key={k} value={PLANET_SLUGS[k]}>{PLANETS[k]?.name}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="il-s">Sign or house</label>
-            <select id="il-s" value={place} onChange={e => setPlace(e.target.value)}>
-              <option value="">Sign or house</option>
-              <optgroup label="Signs">{SIGN_LIST.map(s => <option key={s} value={s.toLowerCase()}>{s}</option>)}</optgroup>
-              <optgroup label="Houses">{Array.from({ length: 12 }, (_, i) => i + 1).map(h => <option key={h} value={`house-${h}`}>{ordinal(h)} house</option>)}</optgroup>
-            </select>
-            <button className="btn" type="submit" disabled={!planet || !place}>Read it</button>
-          </div>
-        </form>
+      <main className="rdp"><div className="lrn aspage">
+        {/* 1/1/2027: the lookup became the picture (owner yes to "what would the pro do"). Copy in lib/redesign/interp-hub.ts. */}
+        <LearnHero crumbs={[{ label: 'Learn', href: '/start#path' }, { label: 'Interpretation library' }]} title="Interpretation library"><p>{INTERP_LEAD}</p></LearnHero>
+        <PlacementFinder openings={openings} />
 
         <section className="lsec">
-          <h2>Start from a planet</h2>
-          <ul className="popgrid">
-            {PLANET_KEYS.map(key => PLANETS[key] ? (
-              <li key={key}>
-                <Link href={`/astrology-planets/${key.toLowerCase()}#signs`}>
-                  <Disc disc={{ color: DISC[key] ?? DISC.RISING, icon: BODY_ICON[key] }} size={44} iconSize={24} />
-                  <span><b>{PLANETS[key].name}</b><small>24 placements</small></span>
-                </Link>
-              </li>
-            ) : null)}
-          </ul>
+          <h2>Your 24 out of 288</h2>
+          <div className="pfsplit">
+            <p>{INTERP_24}</p>
+            <Shelf />
+          </div>
         </section>
 
         <section className="lsec">
           <h2>What to read first</h2>
           <ol className="isteps">
-            {INTERP_STEPS.map(st => <li key={st.title}><b>{st.title}</b> {st.text}</li>)}
+            {INTERP_STEPS.map(st => <li key={st.title}><span className="pfname"><b>{st.title}</b><span className="pfcoins">{coins(st.of)}</span></span> {linked(st.text, st.links)}</li>)}
           </ol>
         </section>
 
@@ -83,7 +74,7 @@ export default function InterpretationsPage() {
           <ul className="iwalk">
             {INTERP_WALK.rows.map(r => (
               <li key={r.label}>
-                <small>{r.label}</small>
+                <div className="pfname"><small>{r.label}</small><div className="pfcoins">{coins(r.of)}</div></div>
                 <b>{r.text}</b>
                 <span>{r.links.map(l => <Link key={l.href} href={l.href}>{l.t}</Link>)}</span>
               </li>
@@ -94,7 +85,21 @@ export default function InterpretationsPage() {
         <section className="lsec">
           <h2>How the entries work</h2>
           <ul className="hhow">
-            {INTERP_HOW.map(h => <li key={h.lead}><b>{h.lead}</b> {h.text}</li>)}
+            {INTERP_HOW.map((h, i) => <li key={h.lead}>{i ? <b>{h.lead}</b> : <span className="pfname"><b>{h.lead}</b><span className="pfcoins">{coins(['MARS', 'Virgo', '6'])}</span></span>} {h.text}</li>)}
+          </ul>
+        </section>
+
+        <section className="lsec">
+          <h2>Browse by planet</h2>
+          <ul className="popgrid">
+            {PLANET_KEYS.map(key => (
+              <li key={key}>
+                <Link href={`/astrology-planets/${key.toLowerCase()}#signs`}>
+                  <Disc disc={{ color: DISC[key], icon: BODY_ICON[key] }} size={44} iconSize={24} />
+                  <span><b>{BODY_NAME[key]}</b><small>{BODY_KEYS[key].split(', ')[0]}</small></span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
 
@@ -112,4 +117,12 @@ export default function InterpretationsPage() {
 
 // Daily refresh makes Next send s-maxage=86400, so the Cloudflare page rule
 // caches this page (with no data loading it sent no Cache-Control: BYPASS).
-export const getStaticProps = async () => ({ props: {}, revalidate: 86400 })
+export const getStaticProps: GetStaticProps<{ openings: Openings }> = async () => {
+  const { readings } = await import('@/lib/content/read')
+  const [signs, houses] = await Promise.all([readings('planet_sign'), readings('planet_house')])
+  const openings = Object.fromEntries(PLANET_KEYS.map(planet => [planet, [
+    ...SIGN_LIST.map(sign => opening(signs.text({ planet, sign }))),
+    ...Array.from({ length: 12 }, (_, i) => opening(houses.text({ planet, house: i + 1 }))),
+  ]]))
+  return { props: { openings }, revalidate: 86400 }
+}

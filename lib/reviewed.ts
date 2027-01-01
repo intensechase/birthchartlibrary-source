@@ -16,7 +16,7 @@ const RULES: Rule[] = [
   { path: '/astrology-planets', date: '2026-12-07' },
   { path: '/astrology-houses', date: '2026-12-07' },
   { path: '/astrology-aspects', date: '2026-12-29' },
-  { path: '/astrology-interpretations', exact: true, date: '2026-12-07' },
+  { path: '/astrology-interpretations', exact: true, date: '2027-01-01' },
   { path: '/glossary', exact: true, date: '2026-12-07' },
   { path: '/compatibility', exact: true, date: '2026-12-07' },
   { path: '/chinese-zodiac', exact: true, date: '2026-12-07' },
