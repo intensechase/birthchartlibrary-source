@@ -15,6 +15,7 @@ import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/
 import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
 import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
 import { LILAC as LILITH_LILAC, hawnLilith, symbol as lilithSymbol, twoLiliths } from '@/lib/lilith'
+import { CREAM, dayAndNight, symbol as fortuneSymbol } from '@/lib/fortune'
 import { ariesStrip, fiveOf2027, fridaEclipse, lineUp } from '@/lib/eclipse-year'
 
 // Pictures inside an article lesson: discs on its headings and lists, tiles above its worked example. The words come
@@ -603,7 +604,30 @@ const lilith = all(
   put('Lilith works best as', `${hawnLilith()}<p class="skmine"><a class="btn" href="/birth-chart?ref=lilith-lesson">Make my chart</a><span>Add your birth time to see its house.</span></p>`),
 )
 
+// Lesson 32, the Part of Fortune. Headings approved 12/29; skipped once the database has them.
+const FORTUNE_HEADINGS = [
+  heading('The formula is', 'Working it out'),
+  heading('There is one historical wrinkle', 'Day births and night births'),
+  heading('How astrologers read it\\.', 'What it describes'),
+]
+const fortuneCoin = disc(CREAM, fortuneSymbol)
+const fortune = all(
+  h => /<h2/.test(h) ? h : FORTUNE_HEADINGS.reduce((x, [at, node]) => x.replace(at, node), h),
+  cut('Convert each to degrees', 'Then 130 + 335', 'Ptolemy used the day formula', 'If another source shows', 'Modern astrologers often'),
+  h => h.replace(/ (?=(?:Part of Fortune in|In) (?:<a [^>]*>)?(?:Taurus|Sagittarius|Virgo)\b)/g, '</p><p>').replace(/ (?=In the (?:2nd|9th|1st|10th) (?:house )?it )/g, '</p><p>'),
+  coinOn('The formula is', planet('RISING') + planet('MOON') + planet('SUN')),
+  put('Worked example\\.', row([['Rising', '10 Leo', GROUP_COLOR.Fire], ['Moon', '5 Pisces', GROUP_COLOR.Water], ['Sun', '20 Gemini', GROUP_COLOR.Air]])),
+  coinOn('Then 130', fortuneCoin),
+  put('There is one historical wrinkle', dayAndNight()),
+  coinOn('Because the Ascendant moves', planet('RISING')),
+  ...['Taurus', 'Sagittarius', 'Virgo'].map(s => coinOn(`(?:Part of Fortune in|In) (?:<a [^>]*>)?${s}`, signCoin(s))),
+  ...([['2nd', 2], ['9th', 9], ['1st', 1], ['10th', 10]] as [string, number][]).map(([n, h]) => coinOn(`In the ${n} `, houseCoin(h))),
+  coinOn('Traditional astrologers also', planet('MARS')),
+  put('Treat the Part of Fortune', `<p class="skmine"><a class="btn" href="/birth-chart?ref=fortune-lesson">Make my chart</a><span>Add your birth time to see your Part of Fortune.</span></p>`),
+)
+
 const DECOR: Record<string, (html: string) => string> = {
+  'part-of-fortune-where-you-thrive': fortune,
   'lilith-in-your-birth-chart': lilith,
   'finding-your-dominant-planet': dominant,
   'stellium-meaning-astrology': stellium,

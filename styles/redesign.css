@@ -2105,6 +2105,8 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .lisky .srcap { min-height: 158px; margin-bottom: 12px; } .rdp .lisky .srcap > b { color: var(--fg); font-size: 22px; } .rdp .lisky .srcap i { font-style: normal; } .rdp .lisky .srcap small { margin-top: 6px; }
 .rdp .lisky .dspic > svg { cursor: pointer; } .rdp .lisky .linote { margin-top: 8px; font-size: 15px; line-height: 1.45; color: var(--sub); text-align: center; text-wrap: balance; }
 @media (max-width: 380px) { .rdp .lisky .srcap { min-height: 180px; } } @media (min-width: 900px) { .rdp .lisky .dspic { max-width: none; } .rdp .lisky .srcap { min-height: 142px; margin-bottom: 0; } }
+.rdp .fosky .dspic { max-width: 320px; } .rdp .fosky .dspic > svg text { font-family: var(--font-heading), var(--font-body), sans-serif; } .rdp .fosky .srcap { min-height: 126px; padding-bottom: 12px; } .rdp .fopair figcaption { font-size: 16px; color: var(--ink); } .rdp .fopair .dstile small { display: block; margin-top: 4px; }
+@media (max-width: 380px) { .rdp .fosky .srcap { min-height: 152px; } } @media (min-width: 900px) { .rdp .fosky .dspic { max-width: none; } .rdp .fosky .srcap { min-height: 126px; } }
 
 /* Library search: by name or birthday, and "ask us to add" under an empty search (12/30) */
 .rdp .libsearch { max-width: 640px; margin-top: 20px; } .rdp .libsearch .hsearch { margin-top: 10px; }
