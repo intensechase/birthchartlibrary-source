@@ -2185,5 +2185,9 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .pdsky .dspic { max-width: 340px; } .rdp .pdrows { max-width: 480px; margin: 14px 0 18px; } .rdp .pdrows dt { display: flex; align-items: center; gap: 10px; } .rdp .pdrows .hcoin { flex: none; }
 .rdp .art .pdcrowd { max-width: 480px; margin: 16px 0 18px; } .rdp .pdcrowd figcaption { margin-bottom: 10px; font-size: 15px; color: var(--sub); } .rdp .art .pdcrowd ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .rdp .art .pdcrowd li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--panel); } .rdp .pdcrowd li::before { content: none; } .rdp .art .pdcrowd p { margin: 0; } .rdp .pdcrowd b { display: block; color: var(--fg); } .rdp .pdcrowd small { font-size: 14px; line-height: 1.35; color: var(--sub); } .rdp .pdcrowd li > small { grid-column: 1 / -1; } .rdp .pdcrowd li > span { display: flex; gap: 5px; }
-.rdp .art .pdsteps li { margin-bottom: 10px; } .rdp .pdsteps b { color: var(--fg); }
+.rdp .art .pdsteps li { margin-bottom: 10px; } .rdp .pdsteps li > b { color: var(--fg); }
 @media (min-width: 900px) { .rdp .pdsky { grid-template-rows: 1fr auto auto auto auto 1fr; } .rdp .pdsky .dspic { max-width: none; grid-row: 1 / span 6; } .rdp .pdsky .stfive { grid-row: 4; margin-top: 12px; } .rdp .pdsky .pbkey { grid-row: 5; } }
+/* Lesson 47: practice, timing (components/redesign/PracticeTimingChart.tsx, lib/practice-timing.ts) */
+.rdp .ptsky .dspic { max-width: 340px; } .rdp .ptkey { margin-top: 8px; text-align: center; font-size: 15px; line-height: 1.45; color: var(--sub); text-wrap: balance; }
+.rdp .ptdates dt small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); } .rdp .ptdates dd { white-space: nowrap; }
+@media (min-width: 900px) { .rdp .ptsky { grid-template-rows: 1fr auto auto auto auto 1fr; } .rdp .ptsky .dspic { max-width: none; grid-row: 1 / span 6; } .rdp .ptsky .ptkey { grid-column: 2; grid-row: 4; margin-top: 12px; text-align: left; } .rdp .ptsky .pbkey { grid-row: 5; } }

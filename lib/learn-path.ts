@@ -76,7 +76,7 @@ export const LEVELS: Level[] = [
       { href: '/blog/what-is-a-solar-return', title: 'Solar returns', sub: 'A chart for each birthday' },
       { href: '/blog/synastry-relationship-astrology', title: 'Synastry', sub: 'Two charts side by side' },
       { href: '/blog/composite-chart-explained', title: 'Composite charts', sub: 'One chart for a couple' },
-      { href: '/learn/practice-timing', title: 'Practice: timing', sub: 'A real Saturn return, worked out' },
+      { href: '/learn/practice-timing', title: 'Practice: timing', sub: 'Returns and progressions on one real chart' },
     ],
   },
 ]

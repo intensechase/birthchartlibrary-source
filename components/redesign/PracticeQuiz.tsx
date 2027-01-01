@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ELEMENT_OF, GROUP_COLOR, SIGN_NAMES } from '@/lib/redesign/astro'
 import { Glyph } from './SkyParts'
 
-// The quiz lessons 12 and 34 share (1/1/2027): one question at a time, wrong answers explain themselves, no score.
+// The quiz lessons 12, 34, and 47 share (1/1/2027): one question at a time, wrong answers explain themselves, no score.
 // Each lesson brings its own questions and draws its own picture from where the reader is.
 export interface Asked {
   ask: string; hint?: string; picks: string[]; right: number
@@ -30,7 +30,8 @@ export function useQuiz(asks: Asked[], onMove?: (from: Place, to: Place) => void
   return { asks, i, over, done, missed, answered: done || over, pick, go, head, next, at: Math.min(i, asks.length - 1) }
 }
 
-export function PracticeQuiz({ quiz, end, className = '', children }: { quiz: ReturnType<typeof useQuiz>; end: string; className?: string; children: ReactNode }) {
+/** `go` is the button at the end: the reader's own chart, unless the lesson has a better next step. */
+export function PracticeQuiz({ quiz, end, go: then = { href: '/birth-chart', label: 'Make my chart' }, className = '', children }: { quiz: ReturnType<typeof useQuiz>; end: string; go?: { href: string; label: string }; className?: string; children: ReactNode }) {
   const { asks, i, over, done, missed, pick, go, head, next, at } = quiz, q = asks[at], last = missed[missed.length - 1]
   return (
     <section className={`dsky mrsky pbsky ${className}`.trim()} aria-label="Practice questions">
@@ -40,7 +41,7 @@ export function PracticeQuiz({ quiz, end, className = '', children }: { quiz: Re
       </div>
       <div className="srcap">
         {over ? (
-          <><p>{end}</p><div className="pbend"><Link className="btn" href="/birth-chart">Make my chart</Link><button type="button" className="more" onClick={() => go(0)}>Start over</button></div></>
+          <><p>{end}</p><div className="pbend"><Link className="btn" href={then.href}>{then.label}</Link><button type="button" className="more" onClick={() => go(0)}>Start over</button></div></>
         ) : done ? null : (
           <div className="pbpicks" role="group" aria-label="Answers">{q.picks.map((p, n) => <button key={p} type="button" aria-disabled={missed.includes(n)} className={missed.includes(n) ? 'no' : undefined} onClick={() => pick(n)}>{p}</button>)}</div>
         )}

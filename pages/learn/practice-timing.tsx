@@ -1,16 +1,20 @@
 import Head from 'next/head'
 import Link from 'next/link'
-import { Fold, LessonPage } from '@/components/redesign/Learn'
+import { LessonPage } from '@/components/redesign/Learn'
+import PracticeTimingChart from '@/components/redesign/PracticeTimingChart'
+import { Glyph } from '@/components/redesign/SkyParts'
+import { StillTiles } from '@/components/redesign/StillChart'
+import { LESSON_COUNT } from '@/lib/learn-path'
+import { DATES } from '@/lib/practice-timing'
+import { DISC } from '@/lib/redesign/astro'
 
-// Practice for Level 4 (learning path, 2026-12-07). Dates computed with the
-// site's engine (buildChart, Concord CA): Saturn at natal 26°31' Scorpio on
-// 1985-01-22, 1985-04-22 (retrograde), 1985-10-17; opposite it (26°31' Taurus)
-// on 2000-06-30, 2000-12-01 (retrograde), 2001-03-18. Progressed Sun: 0.954°
-// a day, 12.52° to 0 Leo, about 13 days, so about age 13.
+// Practice for Level 4 (learning path, 2026-12-07; the questions moved into the picture 1/1/2027).
+// Tom Hanks's positions are the site's own chart data (AA); every date and age is checked by scripts/check-practice-timing.ts.
 const TITLE = 'Astrology Practice: Saturn Return and Progressions on a Real Chart'
-const DESC = 'Work out a real Saturn return, Saturn opposition and progressed Sun from one birth chart, with the dates checked against the ephemeris.'
+const DESC = 'Seven practice questions on one real birth chart: time a Saturn return and a Saturn opposition, count out a progressed Sun, then find your own dates.'
 
 const H = '/celebrity-birth-charts/tom-hanks'
+const Disc = ({ id }: { id: string }) => <span className="hcoin" style={{ background: DISC[id] }} aria-hidden="true"><svg viewBox="0 0 24 24"><Glyph id={id} x={12} y={12} s={24} color="#12162E" /></svg></span>
 
 export default function PracticeTiming() {
   return (
@@ -20,31 +24,36 @@ export default function PracticeTiming() {
         <meta name="description" content={DESC} />
         <link rel="canonical" key="canonical" href="https://birthchartlibrary.com/learn/practice-timing" />
       </Head>
-      <LessonPage title="Practice: timing" lead={<p>Back to the chart from <Link href="/learn/read-a-chart">Read a chart with me</Link>. <Link href={H}>Tom Hanks</Link> was born July 9, 1956, with Saturn at 26°31′ Scorpio and the Sun at 17°29′ Cancer. Work these out with a pencil before you open the answers.</p>}
+      <LessonPage title="Practice: timing" lead={<p>Seven questions about when things come around, using Tom Hanks&rsquo;s chart.</p>}
+        picture={<PracticeTimingChart />}
         links={[
-          { href: '/calculators/saturn-return', title: 'Saturn return calculator', sub: 'Now find your own dates' },
+          { href: '/calculators/saturn-return', title: 'Saturn return calculator', sub: 'Your own dates, from your birth date' },
           { href: '/blog/saturn-return-explained', title: 'The Saturn return', sub: 'The full cycle' },
           { href: '/blog/progressed-chart-explained', title: 'Progressions', sub: 'A day for a year' },
-          { href: '/start#path', title: 'Back to the path', sub: 'You finished the last level' },
         ]}>
-        <h2>Questions</h2>
-        <Fold title="1. Roughly when was his first Saturn return?">
-          <p>Saturn takes about 29.5 years to go around, so about 29.5 years after July 1956: early 1986, give or take. The real answer is a little earlier, because the exact degree matters. See the next question.</p>
-        </Fold>
-        <Fold title="2. Saturn crossed 26°31′ Scorpio three times. Why three, and when?">
-          <p>January 22, 1985, then April 22, 1985, then October 17, 1985. The middle one happened while Saturn was retrograde: it passed the degree, backed up over it, then went forward over it one last time. Slow planets often make three passes like this. So the return ran through most of 1985, when he was 28 and 29.</p>
-        </Fold>
-        <Fold title="3. When was his Saturn opposition?">
-          <p>Half a cycle later, with Saturn at 26°31′ Taurus: June 30, 2000, December 1, 2000 (retrograde) and March 18, 2001. He was 43 and 44, right where the <Link href="/blog/the-saturn-opposition">Saturn opposition lesson</Link> says to look.</p>
-        </Fold>
-        <Fold title="4. His progressed Sun moved from Cancer into Leo. At about what age?">
-          <p>In progressions one day after birth stands for one year of life. In July the Sun moves about 0.95 of a degree a day, and his Sun needed about 12.5 degrees to reach 0° Leo. 12.5 divided by 0.95 is about 13 days, so about age 13. Someone born at 2° Cancer would wait nearly 30 years for the same change, which is why the age always depends on the birth degree.</p>
-        </Fold>
-        <Fold title="5. He turned 29 on July 9, 1985. Was Saturn exactly on his natal Saturn that day?">
-          <p>No. By then Saturn had already crossed twice and was still retrograde, moving back away from the degree. It turned around and made the third pass in October. A birthday is a calendar date; a return happens when a planet reaches a degree. That gap is why astrologers talk about a Saturn return as a season rather than a day.</p>
-        </Fold>
+        <h2>His dates so far</h2>
+        <p><Link href={H}>Tom Hanks</Link> was born July 9, 1956, at 11:17 in the morning in Concord, California. These are his big timing dates, in order.</p>
+        <dl className="chrows pdrows ptdates">{DATES.map(([id, what, years, age]) => <div key={what}><dt><Disc id={id} /><span>{what}<small>{years}</small></span></dt><dd>Age {age}</dd></div>)}</dl>
+        <p>Jupiter goes around in about 12 years, so its returns come more often. We listed only his first.</p>
+        <p>His second Saturn return crossed the spot just once, in November 2014. Whether you get one crossing or three depends on where Saturn happens to turn around that year.</p>
 
-        <p>That is the whole path. From here, the best teacher is a chart you know: <Link href="/birth-chart">yours</Link>, or anyone in <Link href="/celebrity-birth-charts">the library</Link>.</p>
+        <h2>What his Saturn return is about</h2>
+        <p>A date tells you when to look. The birth chart tells you what to look at. So go back to the Saturn he was born with.</p>
+        <StillTiles cells={[['Who', 'Saturn'], ['How', 'Scorpio'], ['Where', '3rd house']]} />
+        <p>Saturn is what a person takes seriously. In Scorpio, that&rsquo;s trust, and it&rsquo;s slow to be given. The 3rd house is learning and everyday talk, so this is read as someone who thinks before answering and keeps a few things back.</p>
+        <p>Astrologers read a Saturn return as a review of that part of life. For this chart, the questions would be who gets trusted, and what&rsquo;s worth saying out loud. The chart can&rsquo;t say what he decided.</p>
+
+        <h2>Now try your own</h2>
+        <p>You don&rsquo;t need a birth time for any of these.</p>
+        <ol className="pdsteps">
+          <li><b>Get your Saturn dates.</b> The <Link href="/calculators/saturn-return">Saturn return calculator</Link> shows every crossing, and whether you get one or three.</li>
+          <li><b>Find the age your progressed Sun changes sign.</b> Look up your Sun&rsquo;s degree in <Link href="/birth-chart">your birth chart</Link> and take it away from 30. What&rsquo;s left is about your age when it first moves on. Add 30 for the next time. Here are his numbers:
+            <StillTiles cells={[['Cancer Sun', '17\u00bd\u00b0', 'Cancer'], ['Left to go', '12\u00bd\u00b0', ''], ['Reached Leo', 'About 13', 'Leo']]} /></li>
+          <li><b>Read the planet before the date.</b> Look at its sign first, and its house if you know your birth time. That&rsquo;s what the date is about.</li>
+        </ol>
+
+        <h2>That&rsquo;s the whole path</h2>
+        <p>You&rsquo;ve reached the last of the {LESSON_COUNT} lessons. The best practice now is a chart you know something about. Start with yours, or look up someone you admire in <Link href="/celebrity-birth-charts">the library</Link>.</p>
       </LessonPage>
     </>
   )
