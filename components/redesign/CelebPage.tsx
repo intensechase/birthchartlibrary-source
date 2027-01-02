@@ -25,6 +25,7 @@ import { shortName, shortNames } from '@/lib/short-name'
 import { track } from '@/lib/track'
 import { chineseYearOf, getChineseZodiac, ANIMAL_CHAR } from '@/lib/chinese-zodiac'
 import { countEvent } from '@/lib/been-here'
+import { foldLines, FOLDS, type Fold } from '@/lib/redesign/fold-lines'
 
 // The celebrity page, Planisphere layout (working model, build list step 4).
 // Order: who and when, Big Three, the sky at birth, then Planets, Houses,
@@ -172,6 +173,29 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
   const [exact, setExact] = useExact()
   const [aspFocus, setAspFocus] = useState<string | null>(null) // aspects filtered to one planet
   const tabs = TABS.filter(([id]) => id !== 'houses' || view.cusps)
+  // Phones, other people's charts only (owner 1/1/2027): the four chart sections fold to one row each, and What
+  // stands out shows three. All of it stays in the HTML; styles/redesign.css does the folding, so computers and
+  // print show everything.
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
+  const lines = useMemo(() => (personal ? null : foldLines(view)), [view, personal])
+  useEffect(() => {
+    // A link straight to a section (#houses) opens it.
+    const on = () => { const id = window.location.hash.slice(1); if ((FOLDS as readonly string[]).includes(id)) setOpened(s => new Set(s).add(id)) }
+    on()
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  const toggle = (id: Fold | 'stands-out') => {
+    if (!opened.has(id)) track('chart_fold', id)
+    setOpened(s => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })
+  }
+  const foldOf = (id: Fold) => (lines ? { className: `cfold${opened.has(id) ? ' open' : ''}` } : {})
+  const foldButton = (id: Fold) => lines ? (
+    <button type="button" className="foldbtn" aria-expanded={opened.has(id)} onClick={() => toggle(id)}>
+      <span><b>{TABS.find(t => t[0] === id)![1]}</b><small>{lines[id]}</small></span>
+      <span className="chev" aria-hidden="true">›</span>
+    </button>
+  ) : null
   const active = useActiveTab(tabs.map(t => t[0]))
   const first = personal ? celeb.name.split(' ')[0] : shortName(celeb.name, celeb.slug)
   const whose = personal ? personal.whose : `${first}’s`
@@ -306,7 +330,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
         <AdSlot label="Ad 1: after the answer" off={view.noAds} />
       </div>
 
-      <nav className="tabs" aria-label="Chart sections">
+      <nav className={`tabs${personal ? '' : ' nophone'}`} aria-label="Chart sections">
         <div className="tabin">
           {tabs.map(([id, label]) => <a key={id} href={`#${id}`} onClick={jump(id)} aria-current={active === id ? 'true' : undefined}>{label}</a>)}
           {personal || !paras.length ? null : <a href="#profile" onClick={jump('profile')} aria-current={active === 'profile' ? 'true' : undefined}>Profile</a>}
@@ -320,7 +344,7 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             <section id="stands-out">
               <h2>What stands out</h2>
               <p className="lede">The things an astrologer would mention first. Choose one to read it.</p>
-              <div className="list">
+              <div className={`list${lines && !opened.has('stands-out') ? ' three' : ''}`}>
                 {view.standsOut.map(f => (
                   <CardLink key={f.card + f.title} card={f.card} className="hrow feat">
                     <span className="ficons">{(() => {
@@ -342,11 +366,14 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
                   </CardLink>
                 ))}
               </div>
+              {lines && view.standsOut.length > 3 && !opened.has('stands-out') ? <button type="button" className="more3" onClick={() => toggle('stands-out')}>Show {view.standsOut.length - 3} more</button> : null}
             </section>
           ) : null}
           {personal?.mid}
+          {lines ? <h2 className="foldhead">The full chart</h2> : null}
 
-          <section id="planets">
+          <section id="planets" {...foldOf('planets')}>
+            {foldButton('planets')}
             <div className="shead">
               <h2>Planets</h2>
               {view.hasTime ? (
@@ -371,7 +398,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
           <AdSlot label="Ad 2: between Planets and Houses" off={view.noAds} />
 
           {view.cusps ? (
-            <section id="houses">
+            <section id="houses" {...foldOf('houses')}>
+            {foldButton('houses')}
               <div className="shead">
                 <h2>Houses</h2>
                 {hasWs ? (
@@ -394,7 +422,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             </section>
           ) : null}
 
-          <section id="aspects">
+          <section id="aspects" {...foldOf('aspects')}>
+            {foldButton('aspects')}
             <h2>Aspects</h2>
             <p className="lede">{view.hasTime ? `The angles between ${whose} planets, found with the site’s standard orbs. The number is how far each is from exact; the smaller, the stronger.` : `The angles between ${whose} planets that held all day, whatever the birth time.`}</p>
             {view.aspects.length ? (
@@ -424,7 +453,8 @@ export default function CelebPage({ view: leanBase, celeb: baseCeleb, bio, bornS
             ) : <p className="note">{view.hasTime ? 'No major aspects within the standard orbs.' : 'No major aspect held all day.'}</p>}
           </section>
 
-          <section id="details">
+          <section id="details" {...foldOf('details')}>
+            {foldButton('details')}
             <h2>Details</h2>
             <p className="lede">The bigger patterns in the chart, and {whose} numbers.</p>
             <h3 className="sub">At a glance</h3>

@@ -2224,3 +2224,24 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .crclock { display: flex; justify-content: space-between; align-items: baseline; } .rdp .crclock b { font-size: 22px; } .rdp .crtxt input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--linkhi); }
 .rdp .crnav { display: flex; gap: 10px; padding-top: 14px; } .rdp .crnav .btn { flex: 1; min-width: 0; padding: 0 12px; line-height: 1.2; white-space: normal; } .rdp .crpic .rcdefs { width: 0; height: 0; } .rdp .crnav .back { flex: 0 0 84px; padding: 0; }
 @media (min-width: 900px) { .rdp .lrn.stpage { max-width: 1160px; } .rdp .crhome { grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; padding: 40px 0 12px; text-align: left; } .rdp .crhome > div:last-child { justify-items: start; gap: 18px; } .rdp .crhome h1 { font-size: 52px; } .rdp .crhome p { font-size: 20px; } .rdp .crhome .crpic.big { width: min(400px, 46vh); justify-self: end; } .rdp .crgroups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .rdp .stlist { grid-template-columns: repeat(3, minmax(0, 1fr)); } .rdp .crin { max-width: 1040px; min-height: min(100%, 760px); padding: 24px 40px 40px; } .rdp .crmain { grid-template-columns: 460px 1fr; grid-template-rows: 1fr auto; column-gap: 70px; } .rdp .crs .crpic { width: min(100%, 64vh); margin: 0; grid-row: 1 / span 2; align-self: center; } .rdp .crtxt { align-content: center; gap: 16px; font-size: 20px; } .rdp .crtxt h2 { font-size: 42px; } }
+
+/* Celebrity charts on a phone (owner 1/1/2027): the chart folds to four rows. Screen only, so print shows it all. */
+.rdp .foldbtn, .rdp .foldhead, .rdp .more3 { display: none; }
+@media screen and (max-width: 639px) {
+  .rdp .tabs.nophone { display: none; }
+  .rdp .foldhead { display: block; margin-top: 36px; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; color: var(--fg); }
+  .rdp #stands-out .three > :nth-child(n + 4) { display: none; }
+  .rdp .more3 { display: inline-flex; align-items: center; min-height: 48px; margin-top: 4px; font-weight: 600; color: var(--link); }
+  .rdp section.cfold { margin-top: 8px; padding-top: 0; scroll-margin-top: 16px; }
+  .rdp .foldhead + section.cfold { margin-top: 12px; }
+  .rdp .foldbtn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border-radius: 16px; background: var(--panel); color: var(--fg); text-align: left; }
+  .rdp .foldbtn > span:first-child { flex: 1; min-width: 0; }
+  .rdp .foldbtn b { display: block; font-size: 18px; font-weight: 650; line-height: 1.25; }
+  .rdp .foldbtn small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.35; color: var(--sub); }
+  .rdp .foldbtn .chev { font-size: 22px; transition: transform .2s; }
+  .rdp .cfold.open > .foldbtn .chev { transform: rotate(90deg); }
+  .rdp .cfold:not(.open) > :not(.foldbtn), .rdp .cfold > h2, .rdp .cfold > .shead > h2 { display: none; }
+  .rdp .cfold.open { padding-bottom: 20px; }
+  .rdp .cfold.open > .foldbtn + * { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .rdp .foldbtn .chev { transition: none; } }
