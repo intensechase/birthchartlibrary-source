@@ -2192,7 +2192,7 @@ html.kept-chart .rdp .mine { visibility: hidden; }
 .rdp .ptdates dt small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); } .rdp .ptdates dd { white-space: nowrap; }
 @media (min-width: 900px) { .rdp .ptsky { grid-template-rows: 1fr auto auto auto auto 1fr; } .rdp .ptsky .dspic { max-width: none; grid-row: 1 / span 6; } .rdp .ptsky .ptkey { grid-column: 2; grid-row: 4; margin-top: 12px; text-align: left; } .rdp .ptsky .pbkey { grid-row: 5; } }
 /* The course on /start (components/redesign/Course.tsx, lib/course-steps.ts) */
-.rdp .crpic { width: min(100%, 35vh, 340px); margin: 0 auto 12px; } .rdp .crpic.big { width: min(100%, 48vh, 350px); } .rdp .crpic svg { display: block; width: 100%; height: auto; } .rdp .crpic.tap [data-point] { cursor: pointer; }
+.rdp .crpic { width: min(100%, 35vh, 340px); margin: 0 auto 12px; } .rdp .crpic.big { width: min(100%, 48vh, 350px); } .rdp .crpic svg { display: block; width: 100%; height: auto; } .rdp .crpic.tap [data-point], .rdp .crpic [data-sign] { cursor: pointer; } .rdp .crpic [data-sign]:focus { outline: 0; } .rdp .crpic [data-sign]:focus-visible path { stroke: #fff; stroke-width: 2; }
 .rdp .crhome { display: grid; justify-items: center; gap: 12px; padding: 20px 0 12px; text-align: center; } .rdp .crhome .crpic.big { width: min(100%, 44vh, 360px); margin-bottom: 4px; }
 .rdp .crhome h1 { margin: 0; font-size: clamp(30px, 8.6vw, 34px); line-height: 1.1; } .rdp .crhome p { margin: 0; font-size: 18px; line-height: 1.5; text-wrap: balance; } .rdp .crhome > .btn { min-width: 210px; margin-top: 6px; }
 .rdp .crhome > .btn, .rdp .crs .btn { min-height: 56px; border: 0; font-family: var(--font-heading), var(--font-body), sans-serif; font-size: 18px; font-weight: 700; cursor: pointer; }

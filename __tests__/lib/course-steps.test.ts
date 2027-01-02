@@ -1,6 +1,7 @@
 import { existsSync } from 'fs'
-import { COURSE, THREE, coursePic, moonSign, readHash, signAtTime, stepHash } from '@/lib/course-steps'
+import { COURSE, THREE, ZENDAYA, coursePic, moonSign, readHash, signAtTime, stepHash } from '@/lib/course-steps'
 import { BORN } from '@/lib/day-sky'
+import { SKIES } from '@/lib/practice-basics'
 import { LEVELS } from '@/lib/learn-path'
 
 describe('the course on /start', () => {
@@ -19,9 +20,15 @@ describe('the course on /start', () => {
     expect(new Set(Array.from({ length: 109 }, (_, i) => moonSign(i / 4))).size).toBe(12)
     expect(coursePic({ day: 14, show: ['sun', 'moon'], alt: '' })).not.toMatch(/NaN|undefined/)
   })
+  it('asks for the signs Zendaya really has', () => {
+    expect(ZENDAYA).toEqual([SKIES.zendaya.sun, SKIES.zendaya.moon, SKIES.zendaya.asc])
+    const finds = COURSE.flatMap(l => l.steps ?? []).flatMap(s => s.find ? [s.find] : [])
+    expect(finds.map(x => x.right)).toEqual(finds.map(x => Math.floor(ZENDAYA[['sun', 'moon', 'rising'].indexOf(x.point)] / 30)))
+    expect(finds).toHaveLength(3)
+  })
   it('opens only screens that exist', () => {
     COURSE.forEach((l, i) => l.steps?.forEach((_, s) => expect(readHash('#' + stepHash(i, s))).toEqual([i, s])))
-    for (const h of ['', '#path', '#5.1', '#1.9', '#0.1', '#99.1']) expect(readHash(h)).toBeNull()
+    for (const h of ['', '#path', '#6.1', '#1.9', '#0.1', '#99.1']) expect(readHash(h)).toBeNull()
   })
   it('draws every picture, and every question has a right answer', () => {
     expect(coursePic(THREE)).toContain('what you need')

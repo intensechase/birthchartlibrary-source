@@ -1,33 +1,39 @@
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as Key, type MouseEvent } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
 import { COURSE, MEANING, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signColor, slideAlt, stepHash, type Pic, type Point } from '@/lib/course-steps'
 import { BORN, clockAt } from '@/lib/day-sky'
 import { LAST as MONTH, dateAt } from '@/lib/moon-month'
+import { SIGN_NAMES } from '@/lib/redesign/astro'
 import { getSeen, markSeen } from '@/lib/path-progress'
 import { track } from '@/lib/track'
 
 // The top of /start (owner yes 1/1/2027): a calm start page, and its lessons, one idea per screen over the page.
 // The screen you're on is the address's #lesson.step, so Back and a refresh work, and search engines see only /start.
-const Picture = ({ pic, big, onPoint }: { pic: Pic; big?: boolean; onPoint?: (p: Point) => void }) => {
-  const tap = (e: MouseEvent) => { const p = (e.target as Element).closest('[data-point]')?.getAttribute('data-point'); if (p) onPoint?.(p as Point) }
-  return <div className={`crpic${big ? ' big' : ''}${onPoint ? ' tap' : ''}`} onClick={onPoint ? tap : undefined} dangerouslySetInnerHTML={{ __html: coursePic(pic) }} />
+const Picture = ({ pic, big, onPoint, onSign }: { pic: Pic; big?: boolean; onPoint?: (p: Point) => void; onSign?: (i: number) => void }) => {
+  const box = useRef<HTMLDivElement>(null)
+  const sign = (e: { target: EventTarget }) => (e.target as Element).closest('[data-sign]')?.getAttribute('data-sign')
+  // A new picture replaces the sign that was chosen, so a keyboard reader is put back on it.
+  const key = (e: Key) => { const s = sign(e); if (!s || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); onSign?.(+s); setTimeout(() => box.current?.querySelector<SVGElement>(`[data-sign="${s}"]`)?.focus(), 0) }
+  const tap = (e: MouseEvent) => { const p = (e.target as Element).closest('[data-point]')?.getAttribute('data-point'); if (p) onPoint?.(p as Point); else { const s = sign(e); if (s) onSign?.(+s) } }
+  return <div ref={box} className={`crpic${big ? ' big' : ''}${onPoint ? ' tap' : ''}`} onKeyDown={onSign ? key : undefined} onClick={onPoint ? tap : undefined} dangerouslySetInnerHTML={{ __html: coursePic(pic) }} />
 }
 
 function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go: (l: number, s: number) => void; finish: (l: number) => void }) {
   const L = COURSE[lesson], steps = L.steps!, S = steps[step], last = step === steps.length - 1
   const [answer, setAnswer] = useState<number | null>(null)
   const [point, setPoint] = useState<Point | null>(null)
+  const [sign, setSign] = useState<number | null>(null)
   const [time, setTime] = useState(BORN)
   const [day, setDay] = useState(0)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
-  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'month' ? { ...S.pic, day, alt: monthAlt(day) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.pic
+  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'month' ? { ...S.pic, day, alt: monthAlt(day) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.find && sign === S.find.right ? { ...S.pic, lit: [...S.pic.lit ?? [], sign] } : S.find && sign !== null ? { ...S.pic, aim: S.find.point } : S.pic
   const rising = signAtTime(time), moon = moonSign(day), next = COURSE[lesson + 1]
   return (
     <div className="crmain">
-      <Picture pic={pic} big={!S.ask && !S.do} onPoint={S.do === 'three' ? setPoint : undefined} />
+      <Picture pic={pic} big={!S.ask && !S.do} onPoint={S.do === 'three' || S.find ? p => { setPoint(p); setSign(null) } : undefined} onSign={S.find ? setSign : undefined} />
       <div className="crtxt">
         <h2 ref={title} tabIndex={-1}>{S.h}</h2>
         {S.do === 'slide' ? (
@@ -49,6 +55,7 @@ function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go
             <p className="crsay" aria-live="polite">{answer === null ? null : answer === S.ask.right ? <><b>{S.ask.yes[0]}</b> {S.ask.yes[1]}</> : S.ask.no}</p>
           </>
         ) : null}
+        {S.find ? <p className="crsay" aria-live="polite">{sign === S.find.right ? <><b>{S.find.yes[0]}</b> {S.find.yes[1]}</> : sign !== null ? `That\u2019s ${SIGN_NAMES[sign]}. ${S.find.how}` : point ? `That\u2019s the ${point === 'rising' ? 'rising point' : MEANING[point][0]}. Now tap the symbol on the edge.` : null}</p> : null}
         {S.do === 'three' ? (
           <>
             <div className="cropts">{POINTS.map(p => <button key={p} type="button" aria-pressed={point === p} onClick={() => setPoint(p)}>{MEANING[p][0]}</button>)}</div>
