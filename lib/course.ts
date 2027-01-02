@@ -1,19 +1,19 @@
-// The learning path by email (owner OK 2026-12-07, two lessons a week).
+// The twelve lessons of the course on /start, by email (owner 1/1/2027; before that, all 47 pages of the learning path). Two a week.
 // A reader signs up (pages/api/course/subscribe.ts), confirms from the email
 // (pages/course.tsx -> api/course/confirm.ts) and gets lesson 1 at once. The
 // daily job (api/cron/course-email.ts) sends the rest: 3 days after an odd
 // numbered lesson, 4 after an even one, so two a week, spread by signup day.
-// Each email is a short intro (site_texts kind 'course-intro', moved from code 12/12) plus a link to the
-// lesson on the site; the email never copies the lesson.
+// Each email is a short intro (site_texts kind 'course-email', keyed by lesson number) plus a link that opens
+// that lesson on /start; the email never copies the lesson.
 
 import { randomBytes } from 'crypto'
 import { query, queryOne } from './db'
 import { env } from './env'
-import { PATH_LESSONS } from './learn-path'
+import { COURSE, stepHash } from './course-steps'
 import { siteTexts } from './content/site-texts'
 import { sendCourseLessonEmail } from './emails'
 
-export const COURSE_TOTAL = PATH_LESSONS.length
+export const COURSE_TOTAL = COURSE.length
 
 /** Most lessons the job sends in one run; anyone left over is still due the next day. Keeps a run under Resend's daily cap. */
 export const COURSE_DAILY_CAP = 90
@@ -63,11 +63,11 @@ export async function dueSubscribers(limit = COURSE_DAILY_CAP): Promise<CourseRo
  */
 export async function sendNextLesson(row: CourseRow): Promise<'sent' | 'failed' | 'skipped'> {
   const i = row.lessons_sent
-  const lesson = PATH_LESSONS[i]
+  const lesson = COURSE[i]
   if (!lesson) return 'skipped'
-  const intro = (await siteTexts<string[]>('course-intro')).get(lesson.href)
+  const intro = (await siteTexts<string[]>('course-email')).get(String(i + 1))
   if (!intro) {
-    console.error(`course: no intro for ${lesson.href}`)
+    console.error(`course: no intro for lesson ${i + 1}`)
     return 'failed'
   }
 
@@ -82,14 +82,13 @@ export async function sendNextLesson(row: CourseRow): Promise<'sent' | 'failed' 
   if (!claimed) return 'skipped'
 
   const links = courseLinks(row.token)
-  const next = PATH_LESSONS[i + 1]
+  const next = COURSE[i + 1]
   const base = env.appUrl.replace(/\/$/, '')
   const ok = await sendCourseLessonEmail(row.email, {
     n: i + 1,
     total: COURSE_TOTAL,
-    level: lesson.level,
     title: lesson.title,
-    url: `${base}${lesson.href}?utm_source=course&utm_medium=email&utm_campaign=learning-path`,
+    url: `${base}/start?utm_source=course&utm_medium=email&utm_campaign=read-your-chart#${stepHash(i, 0)}`,
     paras: intro,
     next: next ? { n: i + 2, title: next.title } : null,
     unsubPageUrl: links.unsubPage,

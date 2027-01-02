@@ -157,7 +157,7 @@ export const COURSE: CourseLesson[] = [
     { h: 'The Sun crosses all four', p: 'Every day it comes up on the left, goes over the top, and sets on the right.', pic: { ...CORNERS, show: ['sun'] }, do: 'sun' },
     { h: 'A planet right at the top', p: 'Mercury is how you think and talk. Robin Williams had his at the very top. Which part of his life is that?', pic: { ...CORNERS, top: 'mercury', alt: 'Mercury at the top of the chart.' },
       ask: { options: ['Home', 'Public life', 'Partners'], right: 1, yes: ['Yes, public life.', 'He was a comedian, so he talked for a living.'], no: 'Home is at the bottom, and partners are on the right. The top is public life.' } },
-    { h: 'Check these four first', p: 'A planet close to one of them is read as one of the loudest in the chart. You\u2019ll need your birth time to find them.', pic: { ...CORNERS, corners: 'named', alt: 'Left: how you come across. Top: public life. Right: partners. Bottom: home.' }, do: 'chart' },
+    { h: 'Look for planets near them', p: 'A planet close to one of them is read as one of the loudest in the chart. You\u2019ll need your birth time to find them.', pic: { ...CORNERS, corners: 'named', alt: 'Left: how you come across. Top: public life. Right: partners. Bottom: home.' }, do: 'chart' },
   ] },
   { title: 'Aspects', href: '/astrology-aspects', steps: [
     { h: 'Planets can help or argue', p: 'The angle between two planets is called an aspect. Tap each kind.', pic: { ...FRIDAS, light: {} }, picks: [

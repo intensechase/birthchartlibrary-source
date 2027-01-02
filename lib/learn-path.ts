@@ -86,7 +86,33 @@ const LIVE: (Lesson & { level: string; levelNo: number })[] = LEVELS.flatMap((l,
 
 export const LESSON_COUNT = LIVE.length
 
-/** Every live lesson in path order, with its level. The email course (lib/course.ts) sends them by number. */
+/** The full page behind each lesson of the course on /start, in order: the titles and pages of COURSE in lib/course-steps.ts
+ *  (tested), kept here so these pages don't load the whole course. */
+export const COURSE_PAGES: { title: string; href: string }[] = [
+  { title: 'What is a birth chart?', href: '/blog/what-is-a-birth-chart' },
+  { title: 'The Big Three', href: '/blog/the-big-three-astrology-sun-moon-rising' },
+  { title: 'Rising signs', href: '/rising-signs' },
+  { title: 'Moon signs', href: '/moon-signs' },
+  { title: 'Find all three', href: '/learn/practice-basics' },
+  { title: 'The twelve signs', href: '/zodiac-signs' },
+  { title: 'The planets', href: '/astrology-planets' },
+  { title: 'The houses', href: '/astrology-houses' },
+  { title: 'The four angles', href: '/learn/angles' },
+  { title: 'Aspects', href: '/astrology-aspects' },
+  { title: 'How to read a chart', href: '/blog/how-to-read-your-birth-chart' },
+  { title: 'Read a chart with me', href: '/learn/read-a-chart' },
+]
+export const COURSE_COUNT = COURSE_PAGES.length
+
+/** The course lesson a page goes with (`start` opens it on /start), and the one after it. Null for every other page. */
+export function courseAt(path: string) {
+  const clean = path.split(/[?#]/)[0].replace(/\/$/, ''), i = COURSE_PAGES.findIndex(x => x.href === clean)
+  if (i < 0) return null
+  const at = (k: number) => COURSE_PAGES[k] ? { n: k + 1, title: COURSE_PAGES[k].title, start: `/start#${k + 1}.1` } : null
+  return { ...at(i)!, next: at(i + 1) }
+}
+
+/** Every live lesson in path order, with its level. The course on /start and by email is its own twelve (lib/course-steps.ts). */
 export const PATH_LESSONS = LIVE
 
 export interface LessonPlace { n: number; total: number; level: string; levelNo: number; prev: Lesson | null; next: Lesson | null }

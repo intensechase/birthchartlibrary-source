@@ -30,7 +30,7 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
   )
   const by = (f: (b: Book) => boolean) => all.filter(f)
   const groups: Group[] = [
-    { key: 'start', title: 'Start here', lede: 'First books, for the Basics and Building blocks levels of the path.', books: by(b => b.category === 'beginner' && !isBirthdayBook(b)) },
+    { key: 'start', title: 'Start here', lede: 'First books, to read alongside the course.', books: by(b => b.category === 'beginner' && !isBirthdayBook(b)) },
     { key: 'deeper', title: 'Going deeper', lede: 'For when the basics feel familiar: technique, aspects and the traditional approach.', books: by(b => b.category === 'intermediate') },
     { key: 'reference', title: 'Reference and history', lede: 'Big books to read slowly or keep for looking things up.', books: by(b => b.category === 'advanced') },
     { key: 'tools', title: 'Journals and tools', lede: 'Companions for tracking your own chart.', books: by(b => b.category === 'tools') },
@@ -49,7 +49,7 @@ export default function ReadingRoom({ groups }: Props) {
       </Head>
       <main className="rdp"><div className="lrn">
         <LearnHero crumbs={[{ label: 'Learn', href: '/start' }, { label: 'Reading room' }]} title="The reading room">
-          <p>Books that go further than the lessons, grouped by where you are in the learning path.</p>
+          <p>Books that go further than the lessons, grouped by how far along you are.</p>
         </LearnHero>
 
         <section className="lsec" id="lilly">
@@ -79,7 +79,7 @@ export default function ReadingRoom({ groups }: Props) {
         <p className="disclose">As an Amazon Associate, Birth Chart Library earns from qualifying purchases. Book links open Amazon.</p>
 
         <NextLinks links={[
-          { href: '/start#path', title: 'The learning path', sub: 'The free lessons, in order, from your first chart to timing.' },
+          { href: '/start#path', title: 'Read your own chart', sub: 'Our free course, in twelve short lessons.' },
           { href: '/glossary', title: 'Glossary', sub: 'Every term the books and lessons use, in a line each.' },
         ]} />
       </div></main>

@@ -7,7 +7,7 @@ import DashboardLayout from '@/components/DashboardLayout'
 import { TALLY_EVENTS } from '@/lib/tally-events'
 import { libraryStatus } from '@/lib/library-charts'
 import { topNames, type NameLists } from '@/lib/daily-names'
-import { LEVELS } from '@/lib/learn-path'
+import { GROUPS } from '@/lib/start-page'
 
 // Reader numbers (owner 12/7): the server's own daily counts (lib/tally.ts, no cookies,
 // no people), the email course funnel (course_subscribers) and the lesson send job
@@ -70,15 +70,11 @@ export const getServerSideProps: GetServerSideProps<Props> = withAdminAuth(async
     week[e] = [sum(0, 7), sum(7, 14)]
   }
 
-  // Where active readers are: lessons sent so far, grouped by path level.
-  let start = 1
-  const levels = LEVELS.map(l => {
-    const count = l.lessons.filter(x => !x.soon).length
-    const from = start, to = start + count - 1
-    start = to + 1
-    const readers = reach.filter(r => r.lessons_sent >= from && r.lessons_sent <= to).reduce((t, r) => t + r.n, 0)
-    return { name: l.name, from, to, readers }
-  })
+  // Where active readers are: lessons sent so far, by the three groups on /start.
+  const levels = GROUPS.map(g => ({
+    name: g.title, from: g.from + 1, to: g.to,
+    readers: reach.filter(r => r.lessons_sent > g.from && r.lessons_sent <= g.to).reduce((t, r) => t + r.n, 0),
+  }))
 
   return { props: { days, week, course: funnel[0], levels, runs, library, names } }
 })
@@ -229,12 +225,12 @@ export default function AdminStatsPage({ days, week, course, levels, runs, libra
           <h2 className={HEAD}>Email course</h2>
           {course.total ? (
             <>
-              <p className={NOTE}>The 47 lessons by email, two a week.</p>
+              <p className={NOTE}>The twelve lessons by email, two a week.</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                {([['Waiting to confirm', course.waiting], ['Getting lessons', course.active], ['Finished the path', course.finished], ['Stopped', course.stopped]] as const).map(([label, x]) => <Box key={label} value={n(x)} label={label} />)}
+                {([['Waiting to confirm', course.waiting], ['Getting lessons', course.active], ['Finished the course', course.finished], ['Stopped', course.stopped]] as const).map(([label, x]) => <Box key={label} value={n(x)} label={label} />)}
               </div>
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-slate-500"><th scope="col" className="py-1">Level</th><th scope="col">Lessons</th><th scope="col">Readers here</th></tr></thead>
+                <thead><tr className="text-left text-slate-500"><th scope="col" className="py-1">Part</th><th scope="col">Lessons</th><th scope="col">Readers here</th></tr></thead>
                 <tbody>
                   {levels.map(l => (
                     <tr key={l.name} className="border-t border-slate-200 dark:border-slate-700"><td className="py-1.5">{l.name}</td><td>{l.from} to {l.to}</td><td>{l.readers}</td></tr>

@@ -4,7 +4,6 @@ import { LessonPage } from '@/components/redesign/Learn'
 import PracticeTimingChart from '@/components/redesign/PracticeTimingChart'
 import { Glyph } from '@/components/redesign/SkyParts'
 import { StillTiles } from '@/components/redesign/StillChart'
-import { LESSON_COUNT } from '@/lib/learn-path'
 import { DATES } from '@/lib/practice-timing'
 import { DISC } from '@/lib/redesign/astro'
 
@@ -52,8 +51,8 @@ export default function PracticeTiming() {
           <li><b>Read the planet before the date.</b> Look at its sign first, and its house if you know your birth time. That&rsquo;s what the date is about.</li>
         </ol>
 
-        <h2>That&rsquo;s the whole path</h2>
-        <p>You&rsquo;ve reached the last of the {LESSON_COUNT} lessons. The best practice now is a chart you know something about. Start with yours, or look up someone you admire in <Link href="/celebrity-birth-charts">the library</Link>.</p>
+        <h2>Where to go from here</h2>
+        <p>The best practice now is a chart you know something about. Start with yours, or look up someone you admire in <Link href="/celebrity-birth-charts">the library</Link>.</p>
       </LessonPage>
     </>
   )

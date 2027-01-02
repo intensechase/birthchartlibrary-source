@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { plainError } from '@/lib/plain-error'
 
-// "Get the lessons by email" box: on /start and at the end of every lesson.
+// "Get the course by email" box: on /start and at the end of every lesson page.
 // The Turnstile check loads only once someone starts typing, so lesson pages
 // don't pull in Cloudflare's script for every reader. After a signup the box
 // hides on this browser (localStorage), so lesson pages stop asking.
@@ -64,8 +64,8 @@ export default function CourseSignup({ total, where }: { total: number; where: '
 
   return (
     <section className="course" aria-label="The lessons by email">
-      <h2>{where === 'start' ? 'Or get the path by email' : 'Get the next lesson by email'}</h2>
-      <p>All {total} lessons in order, two a week: a short note and a link to the lesson. Free, and one click stops it.</p>
+      <h2>Get the course by email</h2>
+      <p>Learn to read your own chart in {total} short lessons, two a week. Free, and one click stops it.</p>
       <form onSubmit={go}>
         <input
           type="email" required maxLength={254} placeholder="Your email" aria-label="Your email"

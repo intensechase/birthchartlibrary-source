@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
             <h3 className="text-base font-semibold text-slate-700 mb-2">Account information</h3>
             <p>When you create an account, we collect your email address and a hashed password. We do not store your password in plain text.</p>
             <h3 className="text-base font-semibold text-slate-700 mb-2 mt-4">Email lists without an account</h3>
-            <p>If you sign up for the learning path lessons by email, we keep your email address only to send those emails. The lessons start only after you confirm from the first email. Every email has a link that stops it, and an address that has stopped gets nothing more.</p>
+            <p>If you sign up for our course by email, we keep your email address only to send those emails. The lessons start only after you confirm from the first email. Every email has a link that stops it, and an address that has stopped gets nothing more.</p>
             <h3 className="text-base font-semibold text-slate-700 mb-2 mt-4">Birth chart data</h3>
             <p>To generate your natal chart, you provide your birth date, birth time (optional), and birth city. We store this information in association with your account so you can access your chart and its readings on future visits. You may delete this data at any time by deleting your account.</p>
             <h3 className="text-base font-semibold text-slate-700 mb-2 mt-4">Usage data</h3>

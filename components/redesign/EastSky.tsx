@@ -13,7 +13,7 @@ const color = (i: number) => GROUP_COLOR[ELEMENT_OF[SIGN_NAMES[i]]]
 const TIMES = riseMinutes(NEW_YORK)
 const STARS = Array.from({ length: 46 }, (_, i) => <circle key={i} cx={(i * 97 + 31) % 360} cy={(i * 61 + 17) % 158} r={i % 5 ? 0.8 : 1.3} opacity={f(0.35 + (i % 4) * 0.15)} />)
 
-export default function EastSky({ rows }: { rows: { name: string; ruler: string; line: string }[] }) {
+export default function EastSky({ rows }: { rows: { name: string; ruler: string; modern: string | null; line: string }[] }) {
   const [sel, setSel] = useState(0)
   const [v, setV] = useState(0)   // which sign is on the horizon; between two whole numbers while the sky turns
   const now = useRef(0)
@@ -92,7 +92,7 @@ export default function EastSky({ rows }: { rows: { name: string; ruler: string;
                   </button>
                   <div className="asmore" id={id} hidden={!on}>
                     {r.line ? <p>{r.line}</p> : null}
-                    <small>Ruled by {r.ruler === 'Sun' || r.ruler === 'Moon' ? `the ${r.ruler}` : r.ruler}. Takes about {inWords(TIMES[i])} to come up over New York.</small>
+                    <small>Ruled by {r.ruler === 'Sun' || r.ruler === 'Moon' ? `the ${r.ruler}` : r.ruler}{r.modern ? ` (modern: ${r.modern})` : ''}. Takes about {inWords(TIMES[i])} to come up over New York.</small>
                     <Link href={`/rising-signs/${r.name.toLowerCase()}`}>More about {r.name} rising</Link>
                   </div>
                 </li>

@@ -81,7 +81,7 @@ export default function RisingSignsHub({ sections, lines }: Props) {
           <p>Your rising sign is the one that was coming up in the east when you were born. Face east and wait: all twelve come up, one after another, in about a day.</p>
         </LearnHero>
 
-        <EastSky rows={SIGN_LIST.map(name => ({ name, ruler: SIGNS[name]?.ruledBy.split(' (')[0] ?? '', line: lines[name] ?? '' }))} />
+        <EastSky rows={SIGN_LIST.map(name => ({ name, ruler: SIGNS[name]?.ruledBy.split(' (')[0] ?? '', modern: / (\w+) \(modern\)/.exec(SIGNS[name]?.ruledBy ?? '')?.[1] ?? null, line: lines[name] ?? '' }))} />
 
         {sections.map(({ head, html }) => {
           const s = { head, html: html.replace(LONG, '</p><p>$1') }

@@ -6,7 +6,7 @@ import { Disc } from './Disc'
 import { Face, PersonCard } from './HomePage'
 import { REAL_CHARTS } from '@/lib/real-charts'
 import { useRouter } from 'next/router'
-import { lessonAt } from '@/lib/learn-path'
+import { COURSE_COUNT, courseAt, lessonAt } from '@/lib/learn-path'
 import { reviewedOn, longDate } from '@/lib/reviewed'
 import { markSeen } from '@/lib/path-progress'
 import CourseSignup from './CourseSignup'
@@ -168,17 +168,19 @@ export function TileGrid({ items }: { items: { href: string; label: string; sub?
   )
 }
 
-export function PrevNext({ prev, next, onNext }: { prev?: { href: string; label: string } | null; next?: { href: string; label: string } | null; onNext?: () => void }) {
+/** `small` is the line above the name, when it isn't simply the page before or after. */
+interface Way { href: string; label: string; small?: string }
+export function PrevNext({ prev, next, onNext }: { prev?: Way | null; next?: Way | null; onNext?: () => void }) {
   return (
     <nav className="pnav" aria-label="Previous and next">
-      {prev ? <Link href={prev.href} rel="prev"><small>Previous</small>{prev.label}</Link> : <span />}
-      {next ? <Link href={next.href} rel="next" className="nxt" onClick={onNext}><small>Next</small>{next.label}</Link> : <span />}
+      {prev ? <Link href={prev.href} rel="prev"><small>{prev.small ?? 'Previous'}</small>{prev.label}</Link> : <span />}
+      {next ? <Link href={next.href} rel="next" className="nxt" onClick={onNext}><small>{next.small ?? 'Next'}</small>{next.label}</Link> : <span />}
     </nav>
   )
 }
 
-// The learning path (lib/learn-path.ts). Both show nothing on a page that is
-// not a lesson, so they can sit on any learn page.
+// The teaching pages (lib/learn-path.ts). Twelve go with a lesson of the course on /start and say which one; the rest are
+// pages to look up, with no number (owner 1/1/2027). Both parts show nothing on any other page.
 // "Reviewed <date>" for pages listed in lib/reviewed.ts (only pages actually fact checked that day).
 function ReviewedTag() {
   const date = reviewedOn(useRouter().asPath)
@@ -186,43 +188,38 @@ function ReviewedTag() {
   return <p className="reviewed">Reviewed {longDate(date)}. <Link href="/method">How we check</Link></p>
 }
 
-function useLesson() {
-  return lessonAt(useRouter().asPath)
-}
-
 export function LessonTag() {
-  const path = useRouter().asPath.split(/[?#]/)[0].replace(/\/$/, '')
-  const l = lessonAt(path)
-  // Remember the lesson as opened, in this browser only (lib/path-progress.ts; /start shows it).
+  const path = useRouter().asPath.split(/[?#]/)[0].replace(/\/$/, ''), c = courseAt(path)
+  // Remember the page as opened, in this browser only (lib/path-progress.ts; /start shows it).
   useEffect(() => { if (lessonAt(path)) markSeen(path) }, [path])
-  if (!l) return null
-  return <p className="lesson"><Link href="/start#path">Lesson {l.n} of {l.total}</Link> · Level {l.levelNo}, {l.level}</p>
+  return c ? <p className="lesson">Goes with <Link href={c.start}>lesson {c.n} of {COURSE_COUNT}</Link></p> : null
 }
 
 export function LessonNav() {
-  const l = useLesson()
-  if (!l) return null
+  const path = useRouter().asPath, c = courseAt(path)
+  if (!c && !lessonAt(path)) return null
   return (
-    <section className="lsec lessonnav" aria-label="Learning path">
-      <p className="lesson">Lesson {l.n} of {l.total} on the <Link href="/start#path">learning path</Link></p>
-      <PrevNext
-        prev={l.prev ? { href: l.prev.href, label: l.prev.title } : { href: '/start#path', label: 'The learning path' }}
-        next={l.next ? { href: l.next.href, label: l.next.title } : { href: '/start#path', label: 'Back to the path' }}
-        onNext={() => track('lesson_next', undefined, { lesson: l.n })} />
-      {l.next ? <CourseSignup total={l.total} where="lesson" /> : null}
+    <section className="lsec lessonnav" aria-label="The course">
+      {c ? <p className="lesson">Goes with lesson {c.n} of {COURSE_COUNT} in <Link href="/start#path">Read your own chart</Link></p> : null}
+      {c ? <PrevNext
+        prev={{ href: c.start, label: c.title, small: `Lesson ${c.n}` }}
+        next={c.next ? { href: c.next.start, label: c.next.title, small: 'Next lesson' } : { href: '/birth-chart?ref=course', label: 'Your own chart', small: 'Now read' }}
+        onNext={() => track('lesson_next', undefined, { lesson: c.n })} />
+        : <PrevNext prev={{ href: '/start#topics', label: 'All the topics', small: 'Look something up' }} next={{ href: '/start#path', label: 'Start the course', small: 'New to astrology?' }} />}
+      <CourseSignup total={COURSE_COUNT} where="lesson" />
     </section>
   )
 }
 
-// The foot of a page that belongs to a lesson without being one (the five aspects, under lesson 17): back to the lesson,
-// along its side pages, and on to the next lesson after the last of them.
+// The foot of a page that belongs to a lesson's page without being one (the five aspects, under the aspects page): back to
+// that page, along its side pages, and on to the next lesson after the last of them.
 export function LessonBranch({ lesson, title, pages }: { lesson: string; title: string; pages: { href: string; label: string }[] }) {
-  const path = useRouter().asPath.split(/[?#]/)[0].replace(/\/$/, ''), l = lessonAt(lesson), i = pages.findIndex(p => p.href === path)
-  if (!l || i < 0) return null
+  const path = useRouter().asPath.split(/[?#]/)[0].replace(/\/$/, ''), c = courseAt(lesson), i = pages.findIndex(p => p.href === path)
+  if (!c || i < 0) return null
   return (
-    <section className="lsec lessonnav" aria-label="Learning path">
-      <p className="lesson">Part of <Link href={lesson}>lesson {l.n}, {title}</Link></p>
-      <PrevNext prev={pages[i - 1] ?? { href: lesson, label: title }} next={pages[i + 1] ?? (l.next ? { href: l.next.href, label: l.next.title } : null)} />
+    <section className="lsec lessonnav" aria-label="The course">
+      <p className="lesson">Goes with <Link href={c.start}>lesson {c.n} of {COURSE_COUNT}</Link></p>
+      <PrevNext prev={pages[i - 1] ?? { href: lesson, label: title }} next={pages[i + 1] ?? (c.next ? { href: c.next.start, label: c.next.title, small: 'Next lesson' } : null)} />
     </section>
   )
 }

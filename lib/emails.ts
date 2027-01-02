@@ -94,7 +94,7 @@ export async function sendChartCreatedEmail(email: string, sunSign: string, moon
     </div>
     <div style="padding: 8px 0 24px;">
       <p style="color: #4A5568; font-size: 15px; line-height: 1.7;">
-        Your chart is saved, with a reading for every planet, house and aspect. Want to learn what the three signs mean? The <a href="https://birthchartlibrary.com/start#path" style="color: #1A202C;">learning path</a> starts there.
+        Your chart is saved, with a reading for every planet, house, and aspect. Want to learn to read it yourself? <a href="https://birthchartlibrary.com/start#path" style="color: #1A202C;">Our course</a> starts from the beginning.
       </p>
     </div>
     <div style="text-align: center; padding: 24px 0; border-top: 1px solid #E2E8F0;">
@@ -381,7 +381,7 @@ export async function sendAdminAlert(sent: number, failed: number, total: number
   await sendEmail(env.adminEmail, `\u26A0 Daily Email Alert: ${sent} sent, ${failed} failed of ${total}`, html)
 }
 
-// ---- The learning path by email (lib/course.ts sends; owner OK 2026-12-07) ----
+// ---- The course on /start by email (lib/course.ts sends; twelve lessons since 1/1/2027) ----
 
 const COURSE_P = 'color: #4A5568; font-size: 15px; line-height: 1.7; margin: 0 0 14px;'
 const COURSE_BTN = 'display: inline-block; background: #1A202C; color: #fff; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: 600;'
@@ -398,7 +398,7 @@ export async function sendCourseConfirmEmail(email: string, confirmUrl: string, 
   const body = `
     <div style="padding: 32px 0 8px;">
       <h2 style="font-size: 22px; margin: 0 0 16px; text-align: center;">One click to start</h2>
-      <p style="${COURSE_P}">You asked for the Birth Chart Library learning path by email: ${total} short lessons, two a week, from what a birth chart is to transits and relationship charts. Each email is a short note and a link to the full lesson on the site.</p>
+      <p style="${COURSE_P}">You asked for our course by email: ${total} short lessons, two a week, that teach you to read your own birth chart. Each email is a short note and a link to the lesson.</p>
       <p style="${COURSE_P}">Confirm below and lesson 1 comes right away.</p>
     </div>
     <div style="text-align: center; padding: 8px 0 24px;">
@@ -414,7 +414,6 @@ export async function sendCourseConfirmEmail(email: string, confirmUrl: string, 
 export interface CourseLessonEmail {
   n: number
   total: number
-  level: string
   title: string
   url: string
   paras: string[]
@@ -423,30 +422,35 @@ export interface CourseLessonEmail {
   unsubApiUrl: string
 }
 
-export async function sendCourseLessonEmail(email: string, l: CourseLessonEmail): Promise<boolean> {
+/** One lesson's email as HTML. Separate from the send, so it can be read before anything goes out. */
+export function courseLessonHtml(l: CourseLessonEmail): string {
   const welcome = l.n === 1
-    ? `<p style="${COURSE_P}">Welcome to the learning path. A new lesson comes twice a week, about every three or four days.</p>`
+    ? `<p style="${COURSE_P}">Welcome to the course. A new lesson comes every three or four days, and each one is four or five short screens.</p>`
     : ''
   const after = l.next
-    ? `Next: lesson ${l.next.n}, ${esc(l.next.title)}, in three or four days.`
-    : 'That is the whole path. Thank you for reading along. The lessons stay on the site whenever you want them again.'
+    ? `Next, in three or four days: ${esc(l.next.title)}`
+    : `That\u2019s the whole course, and the last of these emails. To keep going, <a href="${env.appUrl.replace(/\/$/, '')}/start#topics" style="color: #1A202C;">pick something to look up</a>.`
   const body = `
     <div style="display:none;max-height:0;overflow:hidden;">${esc(l.paras[0].slice(0, 110))}</div>
     <div style="padding: 28px 0 8px;">
-      <p style="color: #718096; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 6px;">Lesson ${l.n} of ${l.total} · ${esc(l.level)}</p>
+      <p style="color: #718096; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 6px;">Lesson ${l.n} of ${l.total}</p>
       <h2 style="font-size: 22px; margin: 0 0 18px;">${esc(l.title)}</h2>
       ${welcome}
       ${l.paras.map(p => `<p style="${COURSE_P}">${esc(p)}</p>`).join('\n      ')}
     </div>
     <div style="text-align: center; padding: 8px 0 24px;">
-      <a href="${l.url}" style="${COURSE_BTN}">Read lesson ${l.n}</a>
+      <a href="${l.url}" style="${COURSE_BTN}">Start lesson ${l.n}</a>
     </div>
     <p style="color: #718096; font-size: 13px; line-height: 1.6; text-align: center; padding-top: 20px; border-top: 1px solid #E2E8F0;">
       ${after}<br />
       <a href="${l.unsubPageUrl}" style="color: #A0AEC0;">Stop these emails</a>
     </p>
   `
-  return sendEmail(email, `Lesson ${l.n} of ${l.total}: ${l.title}`, emailLayout(body, { subtitle: 'The learning path' }), courseHeaders(l.unsubApiUrl))
+  return emailLayout(body, { subtitle: 'Read your own chart' })
+}
+
+export async function sendCourseLessonEmail(email: string, l: CourseLessonEmail): Promise<boolean> {
+  return sendEmail(email, `Lesson ${l.n} of ${l.total}: ${l.title}`, courseLessonHtml(l), courseHeaders(l.unsubApiUrl))
 }
 
 /** Monday's numbers, to the owner only (lib/weekly-report.ts). Search words come from readers, so everything is escaped. */

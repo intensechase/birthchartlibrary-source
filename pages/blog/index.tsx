@@ -6,7 +6,7 @@ import { useTabState } from '@/lib/use-tab-state'
 import { query } from '@/lib/db'
 import { NOINDEX_BLOG_SQL } from '@/lib/thin-pages'
 import { BLOG_NOT_MOVED_SQL } from '@/lib/blog-moved'
-import { lessonAt, LESSON_COUNT } from '@/lib/learn-path'
+import { COURSE_COUNT, courseAt, lessonAt } from '@/lib/learn-path'
 import { LearnHero } from '@/components/redesign/Learn'
 
 // Categories in the order the learning path runs (docs/site/2-topic-homes.md).
@@ -29,6 +29,7 @@ interface Article {
   category: string
   readTime: string
   lesson: number | null
+  order: number
 }
 
 interface Props {
@@ -51,10 +52,11 @@ export const getStaticProps: GetStaticProps<Props> = async () => {
     publishDate: a.publish_date.split('T')[0].split(' ')[0],
     category: (a.category || '').toLowerCase().trim(),
     readTime: a.read_time,
-    lesson: lessonAt(`/blog/${a.slug}`)?.n ?? null,
+    lesson: courseAt(`/blog/${a.slug}`)?.n ?? null,
+    order: lessonAt(`/blog/${a.slug}`)?.n ?? 999,
   }))
-  // Path lessons first, in lesson order; then the rest, newest first (the query order).
-  articles.sort((a, b) => (a.lesson ?? 999) - (b.lesson ?? 999))
+  // Teaching pages first, in the order of lib/learn-path.ts; then the rest, newest first (the query order).
+  articles.sort((a, b) => a.order - b.order)
   return { props: { articles }, revalidate: 86400 }
 }
 
@@ -90,8 +92,8 @@ export default function BlogPage({ articles }: Props) {
       </Head>
       <main className="rdp"><div className="lrn">
         <LearnHero title="Articles">
-          <p>Longer reads, one topic each. Articles marked with a lesson number are part of the learning path ({LESSON_COUNT} lessons in order).</p>
-          <p><Link href="/start#path">New to astrology? Start the path</Link></p>
+          <p>Longer reads, one topic each. The ones marked with a lesson number go with our course, {COURSE_COUNT} short lessons on reading your own chart.</p>
+          <p><Link href="/start#path">New to astrology? Start the course</Link></p>
         </LearnHero>
         <div className="chips filt" role="group" aria-label="Filter by topic">
           <button type="button" className="chip" aria-pressed={active === 'all'} onClick={() => setActive('all')}>All <small>{articles.length}</small></button>
