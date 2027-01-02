@@ -85,6 +85,9 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
       },
+      // The icon file and the tab icons: a day, so turning a page or a lesson screen doesn't ask for them again
+      // (they counted toward the 50 in 10 seconds traffic limit). Raise ?v= in components/Icon.tsx when icons change.
+      ...['/icons.svg', '/brand/:file(favicon\\.svg|favicon\\.ico|icon-192\\.png|logo\\.svg)'].map(source => ({ source, headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] })),
       {
         source: '/:path*',
         headers: [

@@ -71,8 +71,14 @@ export default function Course() {
     return () => window.removeEventListener('hashchange', read)
   }, [router.asPath])
 
-  const go = (l: number, s: number) => { void router.push(`/start#${stepHash(l, s)}`, undefined, { shallow: true, scroll: false }) }
-  const close = () => { void router.push('/start', undefined, { shallow: true, scroll: false }) }
+  // The browser's own history, not router.push: that one reloads several small files on every tap, and a fast reader
+  // could reach the site's traffic limit (50 in 10 seconds). Back still works: it fires hashchange.
+  const show = (path: string) => {
+    window.history.pushState({ ...window.history.state, as: path, url: path }, '', path)
+    setAt(readHash(window.location.hash)); setSeen(getSeen())
+  }
+  const go = (l: number, s: number) => show(`/start#${stepHash(l, s)}`)
+  const close = () => show('/start')
   const finish = (l: number) => {
     markSeen(doneKey(l)); track('course_next', undefined, { lesson: l + 1 })
     if (COURSE[l + 1]?.steps) go(l + 1, 0); else close()
@@ -85,7 +91,7 @@ export default function Course() {
     const html = document.documentElement, was = html.style.overflow
     html.style.overflow = 'hidden'
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { void router.push('/start', undefined, { shallow: true, scroll: false }); return }
+      if (e.key === 'Escape') { close(); return }
       if (e.key !== 'Tab' || !box.current) return
       const all = [...box.current.querySelectorAll<HTMLElement>('a[href], button, input')], first = all[0], end = all[all.length - 1]
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus() } else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus() }
