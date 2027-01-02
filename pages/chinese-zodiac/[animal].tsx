@@ -1,3 +1,4 @@
+import { aOrAn } from '@/lib/a-or-an'
 import Head from 'next/head'
 import { GetStaticPaths, GetStaticProps } from 'next'
 import { ANIMALS, ANIMAL_CHAR, compatTiles, ANIMAL_EMOJI, CZ_ELEMENT_COLOR, czYearsSql, getYearsForAnimal, getChineseZodiac } from '@/lib/chinese-zodiac'
@@ -104,7 +105,7 @@ export default function AnimalPage({ animal, people, info, byElement }: Props) {
           ))}
         </section>
 
-        <People title={`Famous ${name}s`} lede={`Born in a ${name} year.`} people={people} />
+        <People title={`Famous ${name}s`} lede={`Born in ${aOrAn(name)} year.`} people={people} />
 
         <NextLinks links={[
           { href: '/calculators/chinese-zodiac', title: 'Find your animal', sub: 'Your animal and element from any birth date.' },

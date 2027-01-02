@@ -1,3 +1,4 @@
+import { aOrAn } from '@/lib/a-or-an'
 import { useEffect } from 'react'
 import Link from 'next/link'
 import Head from 'next/head'
@@ -64,7 +65,7 @@ export const getStaticProps: GetStaticProps<SignPageProps> = async (context) => 
     props: {
       sign, name, people, famousCelebs: [], teasers, hub,
       title: `${name} Zodiac Sign: Traits, Element, Ruling Planet | Birth Chart Library`,
-      description: `Everything about ${name}: a ${info.element} sign ruled by ${info.ruledBy}. Explore ${name}'s personality traits, strengths, challenges, and what each planet means in ${name}.`,
+      description: `Everything about ${name}: ${aOrAn(info.element)} sign ruled by ${info.ruledBy}. Explore ${name}'s personality traits, strengths, challenges, and what each planet means in ${name}.`,
     },
     revalidate: 604800,
   }
@@ -107,7 +108,7 @@ export default function SignDetailPage({ sign, name, title, description, famousC
 
   const faqs = [
     { question: `What dates are ${name}?`, answer: `${name} runs approximately from ${SIGN_DATES[name]}.` },
-    { question: `What element is ${name}?`, answer: `${name} is a ${info.element} sign, with ${SIGN_LIST.filter(s => s !== name && SIGNS[s]?.element === info.element).join(' and ')}. ${ELEMENT_LINE[info.element] ?? ''}` },
+    { question: `What element is ${name}?`, answer: `${name} is ${aOrAn(info.element)} sign, with ${SIGN_LIST.filter(s => s !== name && SIGNS[s]?.element === info.element).join(' and ')}. ${ELEMENT_LINE[info.element] ?? ''}` },
     { question: `What planet rules ${name}?`, answer: `${name} is ruled by ${info.ruledBy}. In a birth chart, the sign and house of ${ruler} add to the reading of any planet in ${name}.` },
     { question: `What are ${name}'s key personality traits?`, answer: `People with strong ${name} placements tend to show ${hub.keywords.slice(0, 4).join(', ')} and ${hub.keywords[4]}. The usual stumbling block is ${hub.keywords[5]}.` },
   ]

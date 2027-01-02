@@ -1,6 +1,7 @@
 // Server only: builds everything the redesigned home page shows (Issue 17,
 // docs/redesign/2026-11-19-structure-notes.md). Loaded with a dynamic import from
 // getStaticProps so none of it reaches the browser bundle.
+import { firstSentences } from '@/lib/first-sentences'
 import { query } from '@/lib/db'
 import { FRONT_PAGE_OK_SQL, QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { CELEBRITY_RANK } from '@/lib/celebrity-rank'
@@ -141,12 +142,6 @@ const rankOf = (slug: string) => { const i = CELEBRITY_RANK.indexOf(slug); retur
 const RATING_ORDER = ['AA', 'A', 'B', 'C', 'DD']
 const ratingOf = (r: Row) => { const v = (r.metadata?.rodden_rating as string | undefined) ?? ''; const i = RATING_ORDER.indexOf(v); return i < 0 ? 9 : i }
 const isPolitician = (r: Row) => /politic|president|senator|governor|congress/i.test(r.category ?? '')
-
-function firstSentences(text: string, n = 2): string {
-  const p = text.replace(/\r\n/g, '\n').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean)[0] ?? ''
-  const parts = p.match(/[^.!?]+[.!?]+(["”’)]*)?/g) ?? [p]
-  return parts.slice(0, n).join(' ').replace(/\s+/g, ' ').trim()
-}
 
 function toCotd(r: Row, label: string): HomeCotd {
   const hasTime = !!r.birth_time

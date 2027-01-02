@@ -1,3 +1,4 @@
+import { aOrAn } from '@/lib/a-or-an'
 import Head from 'next/head'
 import Link from 'next/link'
 import { GetStaticPaths, GetStaticProps } from 'next'
@@ -361,7 +362,7 @@ function PairPage({ sign1, sign2, slug, isSame, couples, pairKey, pairData, elem
 
   const faqItems = [
     { question: `Are ${sign1} and ${sign2} compatible?`, answer: pairData.summary + (elemData ? ` From an elemental perspective, ${info1.element} and ${info2.element} ${elemData.nature === 'explosive' || elemData.nature === 'electric' ? 'create a naturally energizing dynamic' : elemData.nature === 'nurturing' || elemData.nature === 'stable' ? 'form one of the more naturally compatible pairings' : 'bring contrasting energies that require understanding'}.` : '') },
-    { question: `What are the strengths of a ${sign1}–${sign2} relationship?`, answer: pairData.strengths.join(' ') },
+    { question: `What are the strengths of ${aOrAn(sign1)}–${sign2} relationship?`, answer: pairData.strengths.join(' ') },
     { question: `What are the challenges for ${sign1} and ${sign2}?`, answer: pairData.challenges.join(' ') + ` The key growth edge: ${pairData.tip}` },
     ...(elemData ? [{ question: `How do ${info1.element} and ${info2.element} signs communicate?`, answer: elemData.communication }] : []),
   ]
