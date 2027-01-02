@@ -18,7 +18,7 @@ const PILLARS: { label: string; href: string; match: string[] }[] = [
 // What each one opens (owner 12/30). A link with no address opens the search. The same pages are in the footer.
 const MENUS: Record<string, [label: string, href: string | null][]> = {
   Library: [['Browse the library', '/celebrity-birth-charts'], [`Search ${LIBRARY_SIZE} charts`, null], ['Born today', '/born-today'], ['Celebrity twins', '/celebrity-match'], ['Famous couples', '/love/celebrity-couples']],
-  Learn: [['Start here', '/start'], ['Signs', '/zodiac-signs'], ['Planets', '/astrology-planets'], ['Houses', '/astrology-houses'], ['Aspects', '/astrology-aspects'], ['Glossary', '/glossary'], ['Articles', '/blog']],
+  Learn: [['Start here', '/start'], ['Signs', '/zodiac-signs'], ['Planets', '/astrology-planets'], ['Houses', '/astrology-houses'], ['Aspects', '/astrology-aspects'], ['Interpretation library', '/astrology-interpretations'], ['Glossary', '/glossary'], ['Articles', '/blog']],
   'My chart': [['Make or open my chart', '/birth-chart'], ['Compare two charts', '/calculators/synastry'], ['Saturn return', '/calculators/saturn-return'], ['All calculators', '/calculators']],
 }
 const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces']

@@ -3,7 +3,7 @@ import Link from 'next/link'
 // Footer for the redesign, grouped by the three pillars plus the site's own pages.
 // Trimmed 12/8 (game plan 1d): your chart first, then the library and learning. Pages that left the
 // footer stay live and reachable from their section (moon signs from Signs, the interpretations index
-// from Planets, Chinese zodiac from every chart's Extras, the sky from the home page).
+// from Planets, Chinese zodiac from every chart's Extras, the sky from /start and your account; almost nobody but the owner opened it, 1/2/2027).
 const COLS: { title: string; links: [string, string][] }[] = [
   { title: 'You', links: [['/birth-chart', 'My chart'], ['/calculators/synastry', 'Compare two charts'], ['/calculators/saturn-return', 'Saturn return'], ['/calculators', 'All calculators'], ['/account', 'Your account']] },
   { title: 'Library', links: [['/celebrity-birth-charts', 'Celebrity charts'], ['/born-today', 'Born today'], ['/celebrity-match', 'Celebrity twins'], ['/love/celebrity-couples', 'Famous couples']] },

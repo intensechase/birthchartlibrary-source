@@ -43,3 +43,6 @@ export function safeSessionRemove(key: string): void {
     // storage blocked — ignore
   }
 }
+
+/** A birthday typed on the home page, kept in this tab until the chart is made, so the form doesn't ask twice. */
+export const HOME_BIRTHDAY = 'bcl-f:birthday'

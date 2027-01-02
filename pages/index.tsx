@@ -2,31 +2,25 @@ import type { GetStaticProps } from 'next'
 import Head from 'next/head'
 import { OG_HOME } from '@/lib/share/og-url'
 import { websiteSchema, organizationSchema, jsonLd } from '@/lib/schema'
-import RedesignHome from '@/components/redesign/HomePage'
-import type { HomeView } from '@/lib/redesign/home-view'
+import RedesignHome, { type HomeProps } from '@/components/redesign/HomePage'
 import { query } from '@/lib/db'
 import { QUALITY_BIO_SQL } from '@/lib/celebrities'
 import { openLibraryCharts } from '@/lib/library-charts'
 import { librarySize } from '@/lib/count-label'
-
-interface HomeProps {
-  homeView: HomeView
-  size: { charts: string; profiles: number } | null
-}
+import { COURSE_COUNT } from '@/lib/learn-path'
 
 export const getStaticProps: GetStaticProps<HomeProps> = async () => {
-  const now = new Date()
-  // Redesign home (Issue 17): the app screen replaces the old hero wheel and sections.
-  const { buildHomeView } = await import('@/lib/redesign/home-view')
-  const [homeView, open, [{ n }]] = await Promise.all([
-    buildHomeView(now),
+  const { buildHomeView, moonLines } = await import('@/lib/redesign/home-view')
+  const [view, lines, open, [{ n }]] = await Promise.all([
+    buildHomeView(new Date()),
+    moonLines(),
     openLibraryCharts(),
     query<{ n: number }>(`SELECT count(*)::int AS n FROM celebrities WHERE ${QUALITY_BIO_SQL}`),
   ])
   // Said only while the full list is open (the same rule as the library page).
-  const size = open > 1000 ? { charts: librarySize(open + n), profiles: Math.floor(n / 100) * 100 } : null
+  const charts = open > 1000 ? librarySize(open + n) : null
   return {
-    props: JSON.parse(JSON.stringify({ homeView, size })),
+    props: JSON.parse(JSON.stringify({ cotd: view.cotd, charts, moonLines: lines, lessons: COURSE_COUNT })),
     revalidate: 3600, // hourly, so the Eastern date turns over near midnight
   }
 }
@@ -48,7 +42,7 @@ export default function Index(props: HomeProps) {
       </Head>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(websiteSchema()) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema()) }} />
-      <main className="rdp"><RedesignHome view={props.homeView} size={props.size} /></main>
+      <main className="rdp"><RedesignHome {...props} /></main>
     </>
   )
 }

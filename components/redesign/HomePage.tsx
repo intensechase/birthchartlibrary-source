@@ -2,20 +2,18 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import Icon from '@/components/Icon'
 import { formatBirthDate } from '@/lib/format-birth'
-import { safeSessionSet } from '@/lib/safe-storage'
-import type { HomeView, HomePerson } from '@/lib/redesign/home-view'
-import { DISC, ELEMENT_OF, signIcon, BODY_ICON, HOUSE_KEYS, SIGN_NAMES } from '@/lib/redesign/astro'
+import { HOME_BIRTHDAY, safeSessionSet } from '@/lib/safe-storage'
+import { track } from '@/lib/track'
+import type { HomeCotd, HomePerson } from '@/lib/redesign/home-view'
+import { DISC, ELEMENT_OF, signIcon } from '@/lib/redesign/astro'
 import SkyDiagram from './SkyDiagram'
 import AdSlot from './AdSlot'
 import { AdbCredit } from '@/components/AdbCredit'
 import { hitHref, type SearchHit } from '@/lib/search-hit'
 import AskToAdd from './AskToAdd'
 
-// The home page as an app screen (Issue 17, model docs/redesign/models/home-model.html):
-// message and search, chart of the day, today's sky, born this week, you, shelves,
-// learn. Answer first; ads only after the chart of the day and between sections.
+// The home page, and a few pieces other pages share (Face, SignChip, PersonCard, Search).
 const ROLE_DISC: Record<string, [string, string]> = { Sun: [DISC.SUN, 'sun'], Moon: [DISC.MOON, 'moon'], Rising: [DISC.RISING, 'ascendant'] }
-const ord = (n: number) => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th')
 const initials = (n: string) => n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).slice(0, 2).join('')
 export const ELC: Record<string, string> = { Fire: '#FF8A65', Earth: '#8FCB8F', Air: '#F2D16B', Water: '#5FA8F0' }
 
@@ -52,27 +50,7 @@ export function SignChip({ sign, role }: { sign: string; role?: string }) {
   return <span className="schip"><span className={`el-${ELEMENT_OF[sign]}`}><Icon name={signIcon(sign)} size={14} /></span>{sign}{role ? ` ${role}` : ''}</span>
 }
 
-// The Moon as it looks tonight: the lit part drawn over a dark disc. The lit limb is
-// on the right while waxing; the terminator ellipse bulges into the dark side past half.
-function MoonPhase({ elong, size = 64 }: { elong: number; size?: number }) {
-  const r = 30, k = (1 - Math.cos((elong * Math.PI) / 180)) / 2
-  const waxing = elong < 180, rx = Math.abs(1 - 2 * k) * r
-  const limb = waxing ? 1 : 0, term = (k > 0.5) === waxing ? 1 : 0
-  const d = `M0 ${-r} A${r} ${r} 0 0 ${limb} 0 ${r} A${f(rx)} ${r} 0 0 ${term} 0 ${-r}Z`
-  return (
-    <svg width={size} height={size} viewBox="-34 -34 68 68" aria-hidden="true">
-      <circle r={r} fill="#2A3160" />
-      <path d={d} fill="#E9ECF7" />
-    </svg>
-  )
-}
-const f = (v: number) => Math.round(v * 10) / 10
-
-interface Twins { sun: string; suns: string[]; moon: string; moons: string[]; total: number; people: { name: string; slug: string; sun: string; moon: string; adb?: string | null }[] }
-async function getTwins(date: string): Promise<Twins | null> {
-  const r = await fetch(`/api/twins?date=${encodeURIComponent(date)}`)
-  return r.ok ? r.json() : null
-}
+interface Birthday { sun: string; suns: string[]; moon: string; moons: string[] }
 
 export function Search() {
   const [q, setQ] = useState('')
@@ -101,52 +79,51 @@ export function Search() {
   )
 }
 
-function TodayForYou({ moonSign }: { moonSign: string }) {
+// The page's one main job (owner 1/2/2027): a birthday gives the Sun and Moon signs on the spot, then the chart form opens with it
+// filled in (MineForm reads HOME_BIRTHDAY from this tab). The date goes to /api/twins, which stores nothing, and never into a page address.
+function YourBirthday({ moonLines }: { moonLines: Record<string, string> }) {
   const [date, setDate] = useState('')
-  const [line, setLine] = useState<string | null>(null)
+  const [t, setT] = useState<Birthday | null | 'err'>(null)
+  const [busy, setBusy] = useState(false)
   const go = async (e: FormEvent) => {
     e.preventDefault()
-    if (!date) return
-    const t = await getTwins(date)
-    if (!t) { setLine('That date did not work. Check it and try again.'); return }
-    const h = ((SIGN_NAMES.indexOf(moonSign as never) - SIGN_NAMES.indexOf(t.sun as never) + 12) % 12) + 1
-    setLine(`${t.sun} Sun. Today’s Moon is in your ${ord(h)} sign counting from the Sun, the part of life about ${HOUSE_KEYS[h]}. Add your birth time for a reading from your real houses.`)
+    if (!date || busy) return
+    setBusy(true)
+    const got: Birthday | null = await fetch(`/api/twins?date=${encodeURIComponent(date)}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    setBusy(false)
+    setT(got ?? 'err')
+    if (got) { safeSessionSet(HOME_BIRTHDAY, date); track('home_birthday') }
   }
+  const moved = t && t !== 'err' ? [t.suns.length > 1 && 'Sun', t.moons.length > 1 && 'Moon'].filter(Boolean).join(' and ') : ''
   return (
-    <form className="you" onSubmit={go}>
-      <label htmlFor="today-date">What today means for you</label>
-      <div className="datein"><input id="today-date" type="date" value={date} onChange={e => setDate(e.target.value)} required /><button className="btn" type="submit">Show me</button></div>
-      {line ? <p className="yourline" aria-live="polite">{line}</p> : null}
-    </form>
-  )
-}
-
-function WhoShares() {
-  const [date, setDate] = useState('')
-  const [t, setT] = useState<Twins | null | 'err'>(null)
-  const go = async (e: FormEvent) => { e.preventDefault(); if (date) setT((await getTwins(date)) ?? 'err') }
-  return (
-    <>
-      <form className="datein" onSubmit={go}>
-        <label htmlFor="twin-date" className="sr-only">Your birth date</label>
-        <input id="twin-date" type="date" value={date} onChange={e => setDate(e.target.value)} required />
-        <button className="btn" type="submit">Find matches</button>
-      </form>
-      {t === 'err' ? <p className="lede">That date did not work. Check it and try again.</p> : null}
-      {t && t !== 'err' ? (
-        <div className="matches" aria-live="polite">
-          <p>Your Sun is in <b>{t.sun}</b> and your Moon is in <b>{t.moons.join(' or ')}</b>{t.moons.length > 1 ? ' (it changed sign that day; a birth time settles it)' : ''}.</p>
-          {t.people.slice(0, 3).map(p => (
-            <div className="mwrap" key={p.slug}><Link prefetch={false} href={`/celebrity-birth-charts/${p.slug}`}>
-              <Face name={p.name} slug={p.slug} sign={p.sun} size={44} />
-              <span><b>{p.name}</b><small>{p.sun} Sun, {p.moon} Moon</small></span>
-            </Link>{p.adb ? <AdbCredit url={p.adb} name={p.name} /> : null}</div>
-          ))}
-          {!t.people.length ? <p className="lede">No one in the library shares both yet.</p> : null}
-          {t.total > 3 ? <Link className="more" href="/celebrity-match" onClick={() => safeSessionSet('bcl-f:match', JSON.stringify({ sun: t.sun, moon: t.moon, rising: '' }))}>See all {t.total}</Link> : null}
+    <div className="bday" data-birth>
+      <form onSubmit={go}>
+        <label htmlFor="home-date">Start with your birthday</label>
+        <div className="datein">
+          <input id="home-date" type="date" value={date} onChange={e => { setDate(e.target.value); setT(null) }} required />
+          <button className="btn" type="submit" disabled={busy}>See my signs</button>
         </div>
-      ) : null}
-    </>
+      </form>
+      <div aria-live="polite">
+        {t === 'err' ? <p className="bdayerr">That didn’t work. Check the date and try again.</p> : null}
+        {t && t !== 'err' ? (
+          <div className="bdayres">
+            <div className="signs2">
+              {([['Sun', t.suns, 'who you’re aiming to be'], ['Moon', t.moons, 'what you need']] as const).map(([role, signs, means]) => (
+                <div key={role}>
+                  <span className="disc" style={{ width: 36, height: 36, background: ROLE_DISC[role][0] }}><Icon name={ROLE_DISC[role][1] as never} size={20} /></span>
+                  <span><b>{signs.join(' or ')}</b><small>{role}: {means}</small></span>
+                </div>
+              ))}
+            </div>
+            {t.moons.length === 1 && moonLines[t.moon] ? <p>{moonLines[t.moon]}</p> : null}
+            <p className="next">{moved ? `Your ${moved} changed signs around that day. Your birth time and place settle it, and give you your rising sign too.` : 'Add your birth time and place for your rising sign and the rest of your chart.'}</p>
+            <Link className="btn" href="/birth-chart?new=1&ref=home-birthday">Finish my chart</Link>
+            <small className="free">Free, and no account needed.</small>
+          </div>
+        ) : null}
+      </div>
+    </div>
   )
 }
 
@@ -183,129 +160,56 @@ function YourChart() {
   )
 }
 
-export default function HomePage({ view, size }: { view: HomeView; size: { charts: string; profiles: number } | null }) {
-  const c = view.cotd
+export interface HomeProps { cotd: HomeCotd | null; charts: string | null; moonLines: Record<string, string>; lessons: number }
+
+// One screen of choices (see yourself, look someone up, learn), one real chart, and the end (owner 1/2/2027, "less is more").
+// What used to be here has its own page: /sky, /born-today, /celebrity-birth-charts, /celebrity-match.
+export default function HomePage({ cotd: c, charts, moonLines, lessons }: HomeProps) {
   return (
     <div className="wrap wide hm">
       <YourChart />
-      <div className="homehead">
-        <div className="open">
-          <h1>Real people’s charts, read plainly. Then yours.</h1>
-          <p className="sub">Celebrity birth charts with sourced birth times, explained in plain words. Find someone, learn as you read, then add your own.</p>
-          <Search />
-          {size ? <p className="sub">Search more than {size.charts} birth charts by name, or <Link prefetch={false} href="/celebrity-birth-charts">browse over {size.profiles} written profiles</Link>.</p> : null}
-          {view.week.length ? (
-            <div className="picks" aria-label="Born this week">
-              <span>Born this week</span>
-              {view.week.slice(0, 4).map(p => <Link key={p.slug} prefetch={false} href={`/celebrity-birth-charts/${p.slug}`}>{p.name}</Link>)}
-            </div>
-          ) : null}
-          {/* The "Then yours" route on the first screen (design review #16, 12/10); the library stays the lead. */}
-          <p className="mineline"><Link className="btn ghost" href="/birth-chart?ref=home-top">Make your own chart</Link><span>Free, no account needed</span></p>
-        </div>
-
-        {c ? (
-          <article className="card cotd" aria-labelledby="cotd-h">
-            <div className="ctop">
-              <span className="label">Chart of the day: {c.label}</span>
-              <span className={c.tier ? 'tier' : 'tier none'}><b>{c.tier ?? '?'}</b>{c.tierText}</span>
-            </div>
-            <h2 id="cotd-h"><Link prefetch={false} href={`/celebrity-birth-charts/${c.slug}`}>{c.name}</Link></h2>
-            <p className="when">{c.when}<br />{c.place}{c.adb ? <><br /><AdbCredit url={c.adb} name={c.name} /></> : null}</p>
-            <div className="cotdbody">
-              {c.hasTime && c.asc != null ? (
-                <div className="sky">
-                  <SkyDiagram bodies={c.bodies} asc={c.asc} mc={c.mc} slug={c.slug} city={c.city} name={c.name} stellium={false} base={`/celebrity-birth-charts/${c.slug}`} />
-                </div>
-              ) : null}
-              <div className="cotdtext">
-                <div className="big3">
-                  {c.bigThree.map(b => (
-                    <Link key={b.role} className="b3" prefetch={false} href={`/celebrity-birth-charts/${c.slug}?card=${b.role === 'Rising' ? 'rising' : b.role.toLowerCase()}`}>
-                      <span className="disc" style={{ width: 32, height: 32, background: ROLE_DISC[b.role][0] }}><Icon name={ROLE_DISC[b.role][1] as never} size={18} /></span>
-                      <span><b>{b.sign}</b><small>{b.role}</small></span>
-                    </Link>
-                  ))}
-                </div>
-                {c.lead ? <p className="quote">{c.lead}</p> : null}
-                <div><Link className="btn" prefetch={false} href={`/celebrity-birth-charts/${c.slug}`}>Open the chart</Link></div>
-              </div>
-            </div>
-          </article>
-        ) : null}
-
-        <aside className="card today" aria-labelledby="today-h">
-          <span className="label">Today, {view.dateLabel}</span>
-          <div className="moonrow">
-            <MoonPhase elong={view.moon.elong} />
-            <div><h2 id="today-h">{view.moon.phase} in {view.moon.sign}</h2><p>{view.moon.lit}% lit</p></div>
-          </div>
-          {view.moon.line ? <p className="mline">{view.moon.line}</p> : null}
-          <ul className="facts">
-            {view.facts.map(x => (
-              <li key={x.title}>
-                <span className="disc" style={{ width: 32, height: 32, background: DISC[x.body] }}><Icon name={BODY_ICON[x.body]} size={18} /></span>
-                <span>{x.title}<small>{x.sub}</small></span>
-              </li>
-            ))}
-          </ul>
-          <p className="lede more-link"><Link className="more" href="/sky">The whole sky now, and the next 60 days</Link></p>
-          <TodayForYou moonSign={view.moon.sign} />
-        </aside>
+      <div className="open homeopen">
+        <h1>Your birth chart, read plainly.</h1>
+        <YourBirthday moonLines={moonLines} />
+        <p className="orline">{charts ? `Or look up one of more than ${charts} real people` : 'Or look up someone famous'}</p>
+        <Search />
+        <Link className="way" href="/start">
+          <span><b>Learn to read a chart</b><small>{lessons} short lessons, no experience needed</small></span>
+          <span className="go" aria-hidden="true">›</span>
+        </Link>
       </div>
 
-      <AdSlot label="Ad 1: after the chart of the day" />
-
-      {view.week.length ? (
-        <section className="band" aria-labelledby="week-h">
-          <div className="bandhead"><h2 id="week-h">Born this week</h2><Link className="more" href="/born-today">Born today</Link></div>
-          <p className="lede">Charts with birthdays from {view.weekLabel}.</p>
-          <div className="wkrow">{view.week.map(p => <PersonCard key={p.slug} p={p} />)}</div>
-        </section>
+      {c ? (
+        <article className="card cotd" aria-labelledby="cotd-h">
+          <div className="ctop">
+            <span className="label">Chart of the day: {c.label}</span>
+            <span className={c.tier ? 'tier' : 'tier none'}><b>{c.tier ?? '?'}</b>{c.tierText}</span>
+          </div>
+          <h2 id="cotd-h"><Link prefetch={false} href={`/celebrity-birth-charts/${c.slug}`}>{c.name}</Link></h2>
+          <p className="when"><span className="born">{c.when}<br />{c.place}{c.adb ? <br /> : null}</span>{c.adb ? <AdbCredit url={c.adb} name={c.name} /> : null}</p>
+          <div className="cotdbody">
+            {c.hasTime && c.asc != null ? (
+              <div className="sky">
+                <SkyDiagram bodies={c.bodies} asc={c.asc} mc={c.mc} slug={c.slug} city={c.city} name={c.name} stellium={false} base={`/celebrity-birth-charts/${c.slug}`} />
+              </div>
+            ) : null}
+            <div className="cotdtext">
+              <div className="big3">
+                {c.bigThree.map(b => (
+                  <Link key={b.role} className="b3" prefetch={false} href={`/celebrity-birth-charts/${c.slug}?card=${b.role === 'Rising' ? 'rising' : b.role.toLowerCase()}`}>
+                    <span className="disc" style={{ width: 32, height: 32, background: ROLE_DISC[b.role][0] }}><Icon name={ROLE_DISC[b.role][1] as never} size={18} /></span>
+                    <span><b>{b.sign}</b><small>{b.role}</small></span>
+                  </Link>
+                ))}
+              </div>
+              {c.lead ? <p className="quote">{c.lead}</p> : null}
+              <div><Link className="btn" prefetch={false} href={`/celebrity-birth-charts/${c.slug}`}>Open the chart</Link></div>
+            </div>
+          </div>
+        </article>
       ) : null}
 
-      <div className="pair">
-        <section className="card" aria-labelledby="twins-h">
-          <span className="label">You</span>
-          <h2 id="twins-h">Who shares your chart?</h2>
-          <p className="lede">Your birth date gives your Sun and Moon. Add a time and place for your Rising sign.</p>
-          <WhoShares />
-        </section>
-        <section className="card" aria-labelledby="add-h">
-          <span className="label">You</span>
-          <h2 id="add-h">Put your own chart in the library</h2>
-          <p className="lede ink">Your sky at birth, read the same way as every chart here. Private unless you choose otherwise, and yours to delete anytime.</p>
-          <div className="btns"><Link className="btn" href="/birth-chart?ref=home">Make my chart</Link><Link className="btn ghost" href="/calculators/synastry">Compare two charts</Link></div>
-        </section>
-      </div>
-
-      <section className="band" aria-labelledby="shelves-h">
-        <div className="bandhead"><h2 id="shelves-h">Browse the library</h2><Link className="more" href="/celebrity-birth-charts">All charts</Link></div>
-        <p className="lede">Every written {size ? 'profile' : 'chart'}, by what they are known for.</p>
-        <div className="shelves">
-          {view.shelves.map(s => (
-            <Link key={s.title} className="shelf" href={s.href}>
-              <span className="faces">{s.faces.map(p => <Face key={p.slug} name={p.name} slug={p.slug} size={34} />)}</span>
-              <span><b>{s.title}</b><small>{s.count} charts</small></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <AdSlot label="Ad 2: between sections" />
-
-      <section className="band" aria-labelledby="learn-h">
-        <h2 id="learn-h">Learn astrology from real charts</h2>
-        <p className="lede">Every meaning page shows famous people who have it.</p>
-        <div className="learn">
-          <Link className="lt" href="/zodiac-signs"><span className="gl"><Icon name="aries" size={20} /><Icon name="taurus" size={20} /><Icon name="gemini" size={20} /></span><b>Signs</b><small>The twelve styles</small></Link>
-          <Link className="lt" href="/astrology-planets"><span className="gl"><Icon name="sun" size={20} /><Icon name="moon" size={20} /><Icon name="venus" size={20} /></span><b>Planets</b><small>What acts</small></Link>
-          <Link className="lt" href="/astrology-houses"><span className="gl num">1 7 10</span><b>Houses</b><small>Where in life</small></Link>
-          <Link className="lt" href="/astrology-aspects"><span className="gl"><Icon name="conjunction" size={20} /><Icon name="trine" size={20} /><Icon name="square" size={20} /></span><b>Aspects</b><small>How they talk</small></Link>
-        </div>
-        <div className="start"><span><b>Look up any placement.</b> <span className="sub">Every planet in every sign and house, with famous people who have it.</span></span><Link className="more" href="/astrology-interpretations">Interpretation library</Link></div>
-        <div className="start"><span><b>New to this?</b> <span className="sub">Start with what a birth chart is.</span></span><Link className="more" href="/start">Start here</Link></div>
-      </section>
+      <AdSlot label="Ad 1: after the chart of the day" />
     </div>
   )
 }

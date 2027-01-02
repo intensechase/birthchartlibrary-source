@@ -595,9 +595,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
   .rdp-cookie .btn { padding: 0 16px; }
 }
 
-/* Home page (Issue 17, model docs/redesign/models/home-model.html). Phone: one column in
-   the order a visitor wants (find someone, chart of the day, today, more people, you,
-   shelves, learn). Desktop (>= 1024): message beside Today, chart of the day full width. */
+/* Home page (owner 1/2/2027): birthday, search, lessons, then the chart of the day. */
 .rdp .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .rdp .hm { padding-bottom: 48px; }
 .rdp .hm .open { padding-top: 28px; min-width: 0; }
@@ -617,7 +615,6 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .picks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; color: var(--sub); }
 .rdp .picks a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink); }
 .rdp .picks a:hover { border-color: var(--link); color: var(--fg); }
-.rdp .mineline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; font-size: 14px; color: var(--sub); } /* review #16 */
 
 .rdp .hm .card { background: var(--base); border: 1px solid var(--rule); border-radius: 20px; padding: 20px; min-width: 0; }
 .rdp .hm .label { font-size: 14px; color: var(--link); font-weight: 600; }
@@ -649,13 +646,36 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .cotdtext { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .rdp .cotd .big3 { margin-top: 0; max-width: none; }
 .rdp .quote { font-size: 16px; color: var(--ink); line-height: 1.6; }
+.rdp .homeopen { max-width: 640px; }
+.rdp .homeopen + .cotd { margin-top: 32px; }
+.rdp .bday { margin-top: 18px; }
+.rdp .bday label { display: block; font-size: 17px; font-weight: 600; color: var(--fg); }
+.rdp .bday .datein { margin-top: 8px; }
+.rdp .bday .datein input { flex: 1 1 150px; min-width: 0; min-height: 56px; border-radius: 16px; font-size: 17px; }
+.rdp .bday .datein .btn { min-height: 56px; }
+.rdp .bdayerr { margin-top: 10px; color: var(--ink); font-size: 16px; }
+.rdp .bdayres { display: grid; gap: 14px; margin-top: 12px; padding: 18px; border-radius: 20px; background: var(--panel); }
+.rdp .bdayres .signs2 { display: grid; gap: 12px; }
+.rdp .bdayres .signs2 > div { display: flex; align-items: center; gap: 12px; }
+.rdp .bdayres b { display: block; font-family: var(--font-heading), sans-serif; font-size: 20px; font-weight: 650; line-height: 1.2; }
+.rdp .bdayres small { display: block; color: var(--sub); font-size: 15px; }
+.rdp .bdayres p { font-size: 17px; line-height: 1.5; color: var(--ink); }
+.rdp .bdayres .next { color: var(--sub); font-size: 16px; }
+.rdp .bdayres .btn { min-height: 52px; }
+.rdp .bdayres .free { text-align: center; margin-top: -6px; }
+.rdp .orline { margin-top: 24px; font-size: 16px; color: var(--sub); }
+.rdp .orline + .hsearch { margin-top: 8px; }
+.rdp .way { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; margin-top: 24px; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--rule); }
+.rdp .way:hover { border-color: var(--link); }
+.rdp .way b { display: block; font-size: 17px; font-weight: 600; color: var(--fg); }
+.rdp .way small { display: block; margin-top: 2px; font-size: 15px; color: var(--sub); }
+.rdp .way .go { font-size: 24px; line-height: 1; color: var(--link); }
+/* Phones: the name, the sky, the three signs, and the button. The rest is one tap away; the source credit always shows. */
+@media (max-width: 639px) { .rdp .cotd .tier, .rdp .cotd .born, .rdp .cotd .quote { display: none; } }
+@media (min-width: 640px) { .rdp .bdayres .signs2 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .rdp .hm .homeopen { margin-inline: auto; padding-top: 56px; } .rdp .homeopen + .cotd { margin-top: 64px; } }
 
 /* today */
-.rdp .moonrow { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
-.rdp .moonrow svg { flex-shrink: 0; }
-.rdp .hm .moonrow h2 { margin-top: 0; line-height: 1.15; }
-.rdp .moonrow p { color: var(--sub); font-size: 14px; margin-top: 2px; }
-.rdp .mline { margin-top: 12px; font-size: 16px; color: var(--ink); }
 .rdp .facts { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .rdp .facts li { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 8px; border-radius: 14px; background: var(--panel); font-size: 15px; }
 .rdp .facts li small { display: block; color: var(--sub); font-size: 13px; }
@@ -663,7 +683,6 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .you label { display: block; font-size: 15px; font-weight: 600; }
 .rdp .datein { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .rdp .datein input { flex: 1 1 180px; min-height: 48px; padding: 0 12px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); color: var(--fg); color-scheme: dark; }
-.rdp .yourline { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel2); font-size: 15px; }
 
 /* born this week: a swipe row on phones, six across on desktop */
 .rdp .wkrow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 14px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
@@ -713,15 +732,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
   .rdp .shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rdp .learn { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (max-width: 1023px) {
-  .rdp .homehead > .cotd { margin-top: 28px; }
-  .rdp .homehead > .today { margin-top: 16px; }
-}
 @media (min-width: 1024px) {
-  .rdp .homehead { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "msg today" "cotd cotd"; column-gap: 48px; row-gap: 48px; align-items: start; padding-top: 48px; }
-  .rdp .homehead > .open { grid-area: msg; padding-top: 0; align-self: center; }
-  .rdp .homehead > .cotd { grid-area: cotd; }
-  .rdp .homehead > .today { grid-area: today; }
   .rdp .cotdbody { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; }
   .rdp .wkrow { margin-inline: 0; padding-inline: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
   .rdp .wkrow .wkwrap:nth-child(n+7) { display: none; }

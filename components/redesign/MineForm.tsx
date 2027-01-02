@@ -3,6 +3,7 @@ import { useRouter } from 'next/router'
 import { Turnstile } from '@marsidev/react-turnstile'
 import { UNDER_AGE_MESSAGE, isUnderAge } from '@/lib/age'
 import CityAutocomplete from '@/components/CityAutocomplete'
+import { HOME_BIRTHDAY, safeSessionGet, safeSessionRemove } from '@/lib/safe-storage'
 
 // The birth chart form (stage 'mine'): who it is for, date, time or "I don't
 // know", place, then one button. A missing time is said out loud, not quietly
@@ -38,6 +39,18 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
   const [busy, setBusy] = useState(false)
   const set = (k: keyof MineFormValues) => (e: React.ChangeEvent<HTMLInputElement>) => setF(p => ({ ...p, [k]: e.target.value }))
 
+  // From the home page's birthday box: the date is already in. It is the reader's own, so it goes when the chart is for someone else.
+  const [fromHome, setFromHome] = useState('')
+  useEffect(() => {
+    if (editing || hasMain || query.ref !== 'home-birthday') return
+    const d = safeSessionGet(HOME_BIRTHDAY)
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { setFromHome(d); setF(p => (p.birthDate ? p : { ...p, birthDate: d })) }
+  }, [query.ref, editing, hasMain])
+  const whose = (own: boolean) => {
+    setSelf(own)
+    if (fromHome) setF(p => (!own && p.birthDate === fromHome ? { ...p, birthDate: '' } : own && !p.birthDate ? { ...p, birthDate: fromHome } : p))
+  }
+
   const go = async (e: FormEvent) => {
     e.preventDefault()
     if (token === null) return
@@ -46,6 +59,7 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
     setBusy(true); setError(null)
     const err = await onSubmit({ ...f, birthTime: noTime ? '' : f.birthTime }, self, token)
     if (err) setError(err)
+    else safeSessionRemove(HOME_BIRTHDAY)
     setBusy(false)
   }
   const ready = token !== null && !!f.birthDate && !!f.birthLat && (self || !!f.subjectName.trim()) && (noTime || !!f.birthTime)
@@ -59,8 +73,8 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
       {note}
       <form className="mform" onSubmit={go}>
         {edit ? null : <div className="seg" role="radiogroup" aria-label="Who is this chart for?">
-          <button type="button" role="radio" aria-checked={self} onClick={() => setSelf(true)}>For me</button>
-          <button type="button" role="radio" aria-checked={!self} onClick={() => setSelf(false)}>For someone else</button>
+          <button type="button" role="radio" aria-checked={self} onClick={() => whose(true)}>For me</button>
+          <button type="button" role="radio" aria-checked={!self} onClick={() => whose(false)}>For someone else</button>
         </div>}
 
         {self && hasMain ? <p className="hint">You already have a chart. This one is kept with your other charts.</p> : null}

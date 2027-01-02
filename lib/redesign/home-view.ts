@@ -239,3 +239,14 @@ export async function buildHomeView(now = new Date()): Promise<HomeView> {
     shelves,
   }
 }
+
+/** One line for each Moon sign, for the home page's birthday box: the 2nd and 3rd sentences of the reader's own Moon reading
+ *  (the 1st is the same in all twelve). Read from the database, so an edit there shows here. */
+export async function moonLines(): Promise<Record<string, string>> {
+  const { readings } = await import('@/lib/content/read')
+  const set = await readings('planet_sign')
+  return Object.fromEntries(SIGN_NAMES.map(sign => {
+    const text = set.get({ planet: 'MOON', sign })?.you_text ?? ''
+    return [sign, firstSentences(text, 3).slice(firstSentences(text, 1).length).trim()]
+  }))
+}
