@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ogTopic } from '@/lib/share/og-url'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -7,79 +8,50 @@ import { query } from '@/lib/db'
 import { NOINDEX_BLOG_SQL } from '@/lib/thin-pages'
 import { BLOG_NOT_MOVED_SQL } from '@/lib/blog-moved'
 import { COURSE_COUNT, courseAt, lessonAt } from '@/lib/learn-path'
-import { LearnHero } from '@/components/redesign/Learn'
+import { TOPICS, nowRows, splitTitle, type NowRow } from '@/lib/articles-list'
+import { buildSkyNow } from '@/lib/redesign/sky-now'
+import { Fold, LearnHero } from '@/components/redesign/Learn'
 
-// Categories in the order the learning path runs (docs/site/2-topic-homes.md).
-// DB categories are stored with any casing; compared lowercased.
-const GROUPS: { key: string; name: string; blurb: string }[] = [
-  { key: 'basics', name: 'Basics', blurb: 'What a chart is, the signs, the elements and modes, and how to use astrology without letting it decide for you.' },
-  { key: 'going deeper', name: 'Going deeper', blurb: 'Dignity, retrogrades, the nodes, Chiron and the extra points, for when the basics feel familiar.' },
-  { key: 'timing', name: 'Timing', blurb: 'Transits, returns, progressions and the slow cycles, read against your own chart.' },
-  { key: 'relationships', name: 'Relationships', blurb: 'Two charts side by side: synastry, composite charts and the 7th house.' },
-  { key: 'sky calendar', name: 'Sky calendar', blurb: 'Dated posts on the sky itself: sign seasons, retrogrades and eclipses.' },
-  { key: 'everyday', name: 'Everyday', blurb: 'Using a chart for reflection, decisions, rest and fresh starts.' },
-]
-const ORDER = new Map(GROUPS.map((g, i) => [g.key, i]))
-
-interface Article {
-  slug: string
-  title: string
-  description: string
-  publishDate: string
-  category: string
-  readTime: string
-  lesson: number | null
-  order: number
-}
-
-interface Props {
-  articles: Article[]
-}
+// The articles list (owner 1/2/2027): one card for the course, what the sky is doing, then every other article by topic, folded.
+// The pages that go with a course lesson are left to the course. Every link is in the HTML, open or not.
+interface Article { slug: string; title: string; sub: string; category: string }
+interface Props { articles: Article[]; now: NowRow[] }
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const today = new Date().toISOString().split('T')[0]
-  const dbArticles = await query<{ slug: string; title: string; description: string; publish_date: string; category: string; read_time: string }>(
-    `SELECT slug, title, description, publish_date, category, read_time
+  const rows = await query<{ slug: string; title: string; category: string }>(
+    `SELECT slug, title, category
      FROM blog_articles
      WHERE published = true AND publish_date <= $1 AND ${NOINDEX_BLOG_SQL} AND ${BLOG_NOT_MOVED_SQL}
      ORDER BY publish_date DESC`,
     [today]
   )
-  const articles = dbArticles.map(a => ({
-    slug: a.slug,
-    title: a.title,
-    description: a.description,
-    publishDate: a.publish_date.split('T')[0].split(' ')[0],
-    category: (a.category || '').toLowerCase().trim(),
-    readTime: a.read_time,
-    lesson: courseAt(`/blog/${a.slug}`)?.n ?? null,
-    order: lessonAt(`/blog/${a.slug}`)?.n ?? 999,
-  }))
-  // Teaching pages first, in the order of lib/learn-path.ts; then the rest, newest first (the query order).
-  articles.sort((a, b) => a.order - b.order)
-  return { props: { articles }, revalidate: 86400 }
+  const place = (slug: string) => lessonAt(`/blog/${slug}`)?.n ?? 999
+  const articles = rows
+    .filter(a => !courseAt(`/blog/${a.slug}`))
+    .map(a => ({ slug: a.slug, ...splitTitle(a.title), category: (a.category || '').toLowerCase().trim() }))
+    // Teaching pages first, in the order of lib/learn-path.ts; then the rest, newest first (the query order).
+    .sort((a, b) => place(a.slug) - place(b.slug))
+  return { props: { articles, now: nowRows(await buildSkyNow(new Date(), 100), rows) }, revalidate: 21600 }
 }
 
-function Row({ a }: { a: Article }) {
-  return (
-    <li>
-      <Link href={`/blog/${a.slug}`}>
-        <span className="rt"><b>{a.title}</b><small>{a.description}</small></span>
-        <span className="rs"><em>{a.lesson ? `Lesson ${a.lesson}` : a.readTime}</em></span>
-      </Link>
-    </li>
-  )
-}
+const idOf = (key: string) => key.replace(/\s+/g, '-')
 
-export default function BlogPage({ articles }: Props) {
-  const [active, setActive] = useTabState<string>('blog', 'all', v => v === 'all' || articles.some(a => a.category === v))
-  // Any category not in GROUPS (a new one added in the DB) still shows, after the known ones.
-  const keys = [...GROUPS.map(g => g.key), ...Array.from(new Set(articles.map(a => a.category))).filter(c => !ORDER.has(c)).sort()]
-  const groups = keys
-    .map(k => ({ key: k, meta: GROUPS.find(g => g.key === k), posts: articles.filter(a => a.category === k) }))
-    .filter(g => g.posts.length > 0)
-  const name = (k: string) => GROUPS.find(g => g.key === k)?.name ?? (k.charAt(0).toUpperCase() + k.slice(1))
-  const shown = active === 'all' ? groups : groups.filter(g => g.key === active)
+export default function BlogPage({ articles, now }: Props) {
+  // Topics stay open when the reader comes back from an article.
+  const [open, setOpen] = useTabState<string[]>('articles', [], v => Array.isArray(v))
+  // Any category not in TOPICS (a new one added in the DB) still shows, after the known ones.
+  const extra = Array.from(new Set(articles.map(a => a.category))).filter(c => c && !TOPICS.some(t => t.key === c)).sort()
+  const topics = [...TOPICS, ...extra.map(key => ({ key, name: key.charAt(0).toUpperCase() + key.slice(1), sub: undefined, disc: undefined }))]
+    .map(t => ({ ...t, posts: articles.filter(a => a.category === t.key) }))
+    .filter(t => t.posts.length > 0)
+
+  // /blog#sky-calendar opens that topic.
+  useEffect(() => {
+    const box = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null
+    const fold = box?.querySelector('details')
+    if (fold) { fold.open = true; box!.scrollIntoView() }
+  }, [])
 
   return (
     <>
@@ -90,28 +62,36 @@ export default function BlogPage({ articles }: Props) {
         <meta property="og:image:width" key="og:image:width" content="1200" />
         <meta property="og:image:height" key="og:image:height" content="630" />
       </Head>
-      <main className="rdp"><div className="lrn">
-        <LearnHero title="Articles">
-          <p>Longer reads, one topic each. The ones marked with a lesson number go with our course, {COURSE_COUNT} short lessons on reading your own chart.</p>
-          <p><Link href="/start#path">New to astrology? Start the course</Link></p>
-        </LearnHero>
-        <div className="chips filt" role="group" aria-label="Filter by topic">
-          <button type="button" className="chip" aria-pressed={active === 'all'} onClick={() => setActive('all')}>All <small>{articles.length}</small></button>
-          {groups.map(g => (
-            <button key={g.key} type="button" className="chip" aria-pressed={active === g.key} onClick={() => setActive(g.key)}>
-              {name(g.key)} <small>{g.posts.length}</small>
-            </button>
-          ))}
+      <main className="rdp"><div className="lrn stpage">
+        <LearnHero title="Articles" />
+        <div className="invite top">
+          <div>
+            <h2>New to astrology?</h2>
+            <p>Learn to read your own chart in {COURSE_COUNT} short lessons.</p>
+          </div>
+          <Link href="/start" className="btn">Start the course</Link>
         </div>
-        {shown.map(g => (
-          <section key={g.key} className="lsec" id={g.key.replace(/\s+/g, '-')}>
-            <h2>{name(g.key)}</h2>
-            {g.meta ? <p>{g.meta.blurb}</p> : null}
+        {now.length ? (
+          <section className="lsec">
+            <h2>In the sky</h2>
             <ul className="rank">
-              {g.posts.map(a => <Row key={a.slug} a={a} />)}
+              {now.map(r => <li key={r.title}><Link href={r.href}><span className="rt"><b>{r.title}</b><small>{r.sub}</small></span></Link></li>)}
             </ul>
           </section>
-        ))}
+        ) : null}
+        <section className="lsec artopics">
+          <h2>By topic</h2>
+          {topics.map(t => (
+            <div key={t.key} id={idOf(t.key)}>
+              <Fold title={t.name} sub={t.sub} disc={t.disc} open={open.includes(t.key)}
+                onToggle={on => { if (on !== open.includes(t.key)) setOpen(on ? [...open, t.key] : open.filter(k => k !== t.key)) }}>
+                <ul className="stlist">
+                  {t.posts.map(a => <li key={a.slug}><Link href={`/blog/${a.slug}`}><b>{a.title}</b>{a.sub ? <small>{a.sub}</small> : null}</Link></li>)}
+                </ul>
+              </Fold>
+            </div>
+          ))}
+        </section>
       </div></main>
     </>
   )

@@ -141,9 +141,9 @@ export function NextLinks({ id, title = 'Where to go next', lede, links }: { id?
 }
 
 // A folding card, the same look and chevron as the house and aspect cards on /reading.
-export function Fold({ title, sub, disc, open, children }: { title: string; sub?: string; disc?: VDisc | VDisc[]; open?: boolean; children: ReactNode }) {
+export function Fold({ title, sub, disc, open, onToggle, children }: { title: string; sub?: string; disc?: VDisc | VDisc[]; open?: boolean; onToggle?: (open: boolean) => void; children: ReactNode }) {
   return (
-    <details className="fold" open={open}>
+    <details className="fold" open={open} onToggle={onToggle ? e => onToggle(e.currentTarget.open) : undefined}>
       <summary>
         {Array.isArray(disc) ? <span className="fdiscs">{disc.map((d, i) => <Disc key={i} disc={d} size={32} />)}</span> : disc ? <Disc disc={disc} size={32} /> : null}
         <span className="ft"><b>{title}</b>{sub ? <small>{sub}</small> : null}</span>

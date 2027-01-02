@@ -2245,3 +2245,5 @@ html.kept-chart .rdp .mine { visibility: hidden; }
   .rdp .cfold.open > .foldbtn + * { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .rdp .foldbtn .chev { transition: none; } }
+/* Articles list */
+.rdp .artopics > h2 { margin-bottom: 12px; } .rdp .artopics > div { scroll-margin-top: 72px; }
