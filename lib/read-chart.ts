@@ -106,5 +106,14 @@ export const miniChart = (k: StillChart, lit: Lit) => `<svg class="rcmini" viewB
 export const chartPicture = (k: StillChart, lit: Lit) =>
   `<svg viewBox="${lit.angles ? '0 -20 360 380' : '0 0 360 360'}" role="img" aria-label="${k.who}, with the part to look at lit up">${lights(k, lit, false)}</svg><figcaption>${lit.cap}</figcaption>`
 
+/** The course on /start: one chart, parts of it lit, with bigger house numbers and, if asked, planets or houses that can be tapped. */
+export function courseChart(k: StillChart, lit: Partial<Lit>, alt: string, touch?: 'planet' | 'house'): string {
+  const pt = at(k), name = (id: string) => id[0] + id.slice(1).toLowerCase()
+  const tap = (id: string, label: string, shape: string) => `<g data-part="${id}" role="button" tabindex="0" aria-label="${label}">${shape}</g>`
+  const taps = touch === 'planet' ? Object.keys(k.place).map(id => { const p = pt(...k.place[id]); return tap(id, name(id), `<circle cx="${p[0]}" cy="${p[1]}" r="17" fill="transparent"/>`) })
+    : touch === 'house' ? HOUSES.map(h => tap(String(h), `House ${h}`, `<path d="${houseSlice(k, h)}" fill="transparent"/>`)) : []
+  return `${chartBase(k)}<svg viewBox="0 0 360 360" role="${touch ? 'group' : 'img'}" aria-label="${alt}">${lights(k, { cap: '', ...lit }, false).replaceAll('font-size="14"', 'font-size="19"')}${taps.join('')}</svg>`
+}
+
 /** Lesson 18's pictures. */
 export const wheel = (step: number, mini = false) => mini ? miniChart(FRIDA, LIT[step]) : `<figure class="rcpic">${chartPicture(FRIDA, LIT[step])}</figure>`

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as Key, type MouseEvent } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { COURSE, MEANING, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signColor, slideAlt, stepHash, type Pic, type Point } from '@/lib/course-steps'
+import { COURSE, ELEMENTS, MEANING, MODES, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signBoth, signColor, signMid, signSays, slideAlt, stepHash, sunSays, type Pic, type Point } from '@/lib/course-steps'
 import { BORN, clockAt } from '@/lib/day-sky'
 import { LAST as MONTH, dateAt } from '@/lib/moon-month'
 import { SIGN_NAMES } from '@/lib/redesign/astro'
@@ -10,13 +10,18 @@ import { track } from '@/lib/track'
 
 // The top of /start (owner yes 1/1/2027): a calm start page, and its lessons, one idea per screen over the page.
 // The screen you're on is the address's #lesson.step, so Back and a refresh work, and search engines see only /start.
-const Picture = ({ pic, big, onPoint, onSign }: { pic: Pic; big?: boolean; onPoint?: (p: Point) => void; onSign?: (i: number) => void }) => {
+const Picture = ({ pic, big, onPoint, onSign, onPart }: { pic: Pic; big?: boolean; onPoint?: (p: Point) => void; onSign?: (i: number) => void; onPart?: (id: string) => void }) => {
   const box = useRef<HTMLDivElement>(null)
+  const part = (e: { target: EventTarget }) => (e.target as Element).closest('[data-part]')?.getAttribute('data-part')
   const sign = (e: { target: EventTarget }) => (e.target as Element).closest('[data-sign]')?.getAttribute('data-sign')
   // A new picture replaces the sign that was chosen, so a keyboard reader is put back on it.
-  const key = (e: Key) => { const s = sign(e); if (!s || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); onSign?.(+s); setTimeout(() => box.current?.querySelector<SVGElement>(`[data-sign="${s}"]`)?.focus(), 0) }
-  const tap = (e: MouseEvent) => { const p = (e.target as Element).closest('[data-point]')?.getAttribute('data-point'); if (p) onPoint?.(p as Point); else { const s = sign(e); if (s) onSign?.(+s) } }
-  return <div ref={box} className={`crpic${big ? ' big' : ''}${onPoint ? ' tap' : ''}`} onKeyDown={onSign ? key : undefined} onClick={onPoint ? tap : undefined} dangerouslySetInnerHTML={{ __html: coursePic(pic) }} />
+  const key = (e: Key) => {
+    const s = sign(e), p = part(e); if ((!s && !p) || (e.key !== 'Enter' && e.key !== ' ')) return
+    e.preventDefault(); if (p) onPart?.(p); else onSign?.(+s!)
+    setTimeout(() => box.current?.querySelector<SVGElement>(p ? `[data-part="${p}"]` : `[data-sign="${s}"]`)?.focus(), 0)
+  }
+  const tap = (e: MouseEvent) => { const p = (e.target as Element).closest('[data-point]')?.getAttribute('data-point'); if (p) onPoint?.(p as Point); else { const s = sign(e), q = part(e); if (q) onPart?.(q); else if (s) onSign?.(+s) } }
+  return <div ref={box} className={`crpic${big ? ' big' : ''}${onPoint ? ' tap' : ''}`} onKeyDown={onSign || onPart ? key : undefined} onClick={onPoint || onSign || onPart ? tap : undefined} dangerouslySetInnerHTML={{ __html: coursePic(pic) }} />
 }
 
 function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go: (l: number, s: number) => void; finish: (l: number) => void }) {
@@ -24,22 +29,31 @@ function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go
   const [answer, setAnswer] = useState<number | null>(null)
   const [point, setPoint] = useState<Point | null>(null)
   const [sign, setSign] = useState<number | null>(null)
+  const [part, setPart] = useState<string | null>(null)
   const [time, setTime] = useState(BORN)
   const [day, setDay] = useState(0)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
-  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'month' ? { ...S.pic, day, alt: monthAlt(day) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.find && sign === S.find.right ? { ...S.pic, lit: [...S.pic.lit ?? [], sign] } : S.find && sign !== null ? { ...S.pic, aim: S.find.point } : S.pic
+  const kinds = S.do === 'element' ? ELEMENTS : S.do === 'mode' ? MODES : null, kind = kinds && answer !== null ? kinds[answer] : null
+  const pick = S.picks && answer !== null ? S.picks[answer] : null, house = S.pic.touch === 'house'
+  const pic: Pic = pick ? { ...S.pic, ...pick.pic, alt: `${pick.lead ?? ''} ${pick.say}`.trim() } : part ? { ...S.pic, light: house ? { houses: true, house: +part } : { planets: [part] } } : S.do === 'sun' ? { ...S.pic, at: time, alt: `${clockAt(time)}: ${sunSays(time)}.` } : kind ? { ...S.pic, lit: kind.signs, mid: [kind.name, kind.does, kind.color], alt: kind.say } : S.do === 'sign' && sign !== null ? { ...S.pic, ...signMid(sign) } : S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'month' ? { ...S.pic, day, alt: monthAlt(day) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.find && sign === S.find.right ? { ...S.pic, lit: [...S.pic.lit ?? [], sign] } : S.find && sign !== null ? { ...S.pic, aim: S.find.point } : S.pic
   const rising = signAtTime(time), moon = moonSign(day), next = COURSE[lesson + 1]
   return (
     <div className="crmain">
-      <Picture pic={pic} big={!S.ask && !S.do} onPoint={S.do === 'three' || S.find ? p => { setPoint(p); setSign(null) } : undefined} onSign={S.find ? setSign : undefined} />
+      <Picture pic={pic} big={!S.ask && !kinds && !S.picks && (!S.do || S.do === 'sign')} onPoint={S.do === 'three' || S.find ? p => { setPoint(p); setSign(null) } : undefined} onSign={S.find || S.do === 'sign' ? setSign : undefined} onPart={S.parts ? setPart : undefined} />
       <div className="crtxt">
         <h2 ref={title} tabIndex={-1}>{S.h}</h2>
         {S.do === 'slide' ? (
           <div>
             <div className="crclock"><b>{clockAt(time)}</b><span><b style={{ color: signColor(rising) }}>{rising}</b> rising</span></div>
             <input type="range" min={0} max={47} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" aria-valuetext={slideAlt(time)} />
+          </div>
+        ) : null}
+        {S.do === 'sun' ? (
+          <div>
+            <div className="crclock"><b>{clockAt(time)}</b><span>{sunSays(time)}</span></div>
+            <input type="range" min={0} max={47} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" aria-valuetext={`${clockAt(time)}, ${sunSays(time)}`} />
           </div>
         ) : null}
         {S.do === 'month' ? (
@@ -56,6 +70,20 @@ function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go
           </>
         ) : null}
         {S.find ? <p className="crsay" aria-live="polite">{sign === S.find.right ? <><b>{S.find.yes[0]}</b> {S.find.yes[1]}</> : sign !== null ? `That\u2019s ${SIGN_NAMES[sign]}. ${S.find.how}` : point ? `That\u2019s the ${point === 'rising' ? 'rising point' : MEANING[point][0]}. Now tap the symbol on the edge.` : null}</p> : null}
+        {S.parts ? <p className="crsay" aria-live="polite">{part ? <><b>{S.parts[part][0]}</b> {S.parts[part][1]}</> : null}</p> : null}
+        {S.picks ? (
+          <>
+            <div className="cropts">{S.picks.map((x, i) => <button key={x.name} type="button" aria-pressed={answer === i} onClick={() => setAnswer(i)}>{x.name}</button>)}</div>
+            <p className="crsay" aria-live="polite">{pick ? <>{pick.lead ? <b>{pick.lead}</b> : null} {pick.say}</> : null}</p>
+          </>
+        ) : null}
+        {kinds ? (
+          <>
+            <div className="cropts">{kinds.map((x, i) => <button key={x.name} type="button" aria-pressed={answer === i} onClick={() => setAnswer(i)}>{x.name}</button>)}</div>
+            <p className="crsay" aria-live="polite">{kind?.say}</p>
+          </>
+        ) : null}
+        {S.do === 'sign' ? <p className="crsay" aria-live="polite">{sign === null ? null : <><b style={{ color: signColor(SIGN_NAMES[sign]) }}>{signBoth(sign)}.</b> {signSays(sign)}</>}</p> : null}
         {S.do === 'three' ? (
           <>
             <div className="cropts">{POINTS.map(p => <button key={p} type="button" aria-pressed={point === p} onClick={() => setPoint(p)}>{MEANING[p][0]}</button>)}</div>
