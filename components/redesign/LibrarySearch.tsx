@@ -27,13 +27,13 @@ function Birthday() {
   return (
     <div className="hsearch bday">
       <div className="bdayin">
-        <select aria-label="Month" value={month} onChange={e => { const m = Number(e.target.value); setMonth(m); if (m && day > DAYS[m - 1]) setDay(0) }}>
+        <select data-birth aria-label="Month" value={month} onChange={e => { const m = Number(e.target.value); setMonth(m); if (m && day > DAYS[m - 1]) setDay(0) }}>
           <option value={0}>Month</option>{MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </select>
-        <select aria-label="Day" value={day} onChange={e => setDay(Number(e.target.value))}>
+        <select data-birth aria-label="Day" value={day} onChange={e => setDay(Number(e.target.value))}>
           <option value={0}>Day</option>{Array.from({ length: DAYS[month - 1] ?? 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
         </select>
-        <input aria-label="Year (optional)" placeholder="Any year" inputMode="numeric" maxLength={4} value={year} onChange={e => setYear(e.target.value.replace(/\D/g, ''))} />
+        <input data-birth aria-label="Year (optional)" placeholder="Any year" inputMode="numeric" maxLength={4} value={year} onChange={e => setYear(e.target.value.replace(/\D/g, ''))} />
       </div>
       <div aria-live="polite">
         {found === 'err' ? <p className="none">That didn’t work. Please try again in a minute.</p> : null}

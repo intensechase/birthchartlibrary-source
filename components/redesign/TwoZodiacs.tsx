@@ -78,7 +78,7 @@ export default function TwoZodiacs() {
           <div className="dsbar">
             <i className="track" />
             {KEEPS.map(k => <i key={k.from} className="seg" style={{ left: pct(k.from), width: pct(k.to - k.from + 1) }} />)}
-            <input type="range" min={0} max={DAYS} step={1} value={day} aria-label="Birthday" aria-valuetext={`${dateOf(day)}: tropical ${a}, sidereal ${b}`} onChange={e => jump(Number(e.target.value))} />
+            <input data-birth type="range" min={0} max={DAYS} step={1} value={day} aria-label="Birthday" aria-valuetext={`${dateOf(day)}: tropical ${a}, sidereal ${b}`} onChange={e => jump(Number(e.target.value))} />
           </div>
           <button type="button" aria-label="One day later" onClick={() => jump(day + 1)}>+</button>
         </div>
