@@ -9,6 +9,7 @@ import { placementWhere } from '@/lib/celebrities'
 import { BODY_ICON, DISC, GROUP_COLOR, HOUSE_KEYS, houseDisc, signIcon } from '@/lib/redesign/astro'
 import type { HomePerson } from '@/lib/redesign/home-view'
 import { Facts, Fold, LearnHero, NextLinks, People, PrevNext, Prose, TileGrid } from '@/components/redesign/Learn'
+import PlanetBirthday, { AskNext } from '@/components/redesign/PlanetBirthday'
 import { ogTopic } from '@/lib/share/og-url'
 
 const ordinalOf = (n: number) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`)
@@ -297,6 +298,11 @@ export default function InterpretationPage({ type, planetSlug, planetKey, planet
             <Facts items={facts} />
 
             {paragraphs.length ? <Prose text={paragraphs.join('\n\n')} /> : null}
+
+            {/* Then the reader's own (owner 1/2/2027): the first chart link used to be six phone screens down. */}
+            {isSign
+              ? <PlanetBirthday key={canonicalPath} planetKey={planetKey} planetName={planetName} planetSlug={planetSlug} sign={signOrHouse} />
+              : <AskNext title={`Which house is your ${planetName} in?`} text="Your birth time and place decide it. Make your chart and we’ll show you." href="/birth-chart?ref=interp-house" button="Make my chart" />}
 
             {/* Famous people up top (12/8): the library's signature, right under the reading. */}
             <People title={`Famous people with ${planetName} in ${where}`} people={people ?? []} />

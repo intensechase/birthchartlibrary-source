@@ -39,10 +39,10 @@ export default function MineForm({ title, sub, submitText, submitTextOther, onSu
   const [busy, setBusy] = useState(false)
   const set = (k: keyof MineFormValues) => (e: React.ChangeEvent<HTMLInputElement>) => setF(p => ({ ...p, [k]: e.target.value }))
 
-  // From the home page's birthday box: the date is already in. It is the reader's own, so it goes when the chart is for someone else.
+  // From a birthday box (home page, one-placement pages): the date is already in. It is the reader's own, so it goes when the chart is for someone else.
   const [fromHome, setFromHome] = useState('')
   useEffect(() => {
-    if (editing || hasMain || query.ref !== 'home-birthday') return
+    if (editing || hasMain || !/^(home|planet)-birthday$/.test(String(query.ref))) return
     const d = safeSessionGet(HOME_BIRTHDAY)
     if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { setFromHome(d); setF(p => (p.birthDate ? p : { ...p, birthDate: d })) }
   }, [query.ref, editing, hasMain])

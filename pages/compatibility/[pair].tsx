@@ -1,3 +1,4 @@
+import { AskNext } from '@/components/redesign/PlanetBirthday'
 import { aOrAn } from '@/lib/a-or-an'
 import Head from 'next/head'
 import Link from 'next/link'
@@ -509,6 +510,8 @@ function RdPair({ sign1, sign2, isSame, couples, pairKey, pairData, elemData, mo
         <h2>Challenges</h2>
         <ul className="pts">{pairData.challenges.map(c => <li key={c}>{c}</li>)}</ul>
       </section>
+
+      <AskNext title="Is this the two of you?" text="Sun signs are only the start. Put in both birthdays and see how your whole charts fit together." href="/calculators/synastry?ref=compat-pair" button="Compare our charts" />
 
       {elemData ? (
         <Prose title={both(info1.element, info2.element, 'signs')} text={elemData.description}>

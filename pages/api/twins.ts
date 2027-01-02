@@ -17,7 +17,8 @@ const rankOf = (slug: string) => { const i = CELEBRITY_RANK.indexOf(slug); retur
 
 async function signsAt(y: number, m: number, d: number, h: number) {
   const c = await calculateBirthChart(await toJulianDay(y, m, d, h), 0, 0)
-  return { sun: c.planets.find(p => p.planet === 'SUN')!.sign, moon: c.planets.find(p => p.planet === 'MOON')!.sign }
+  const all: Record<string, string> = Object.fromEntries(c.planets.map(p => [p.planet, p.sign]))
+  return { all, sun: all.SUN, moon: all.MOON }
 }
 
 export default apiHandler(async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -34,6 +35,9 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
   const moons = Array.from(new Set([early.moon, mid.moon, late.moon]))
   const suns = Array.from(new Set([early.sun, mid.sun, late.sun]))
 
+  // Every planet the same way, for "Where's your Venus?" on the one-placement pages (1/2/2027).
+  const planets = Object.fromEntries(Object.keys(mid.all).map(k => [k, Array.from(new Set([early.all[k], mid.all[k], late.all[k]]))]))
+
   const rows = await query<{ name: string; slug: string; sun_sign: string; moon_sign: string; rising_sign: string | null; birth_time: string | null; adb: string | null }>(
     `SELECT name, slug, sun_sign, moon_sign, rising_sign, birth_time, ${ADB_URL_SQL} FROM celebrities
      WHERE sun_sign = ANY($1) AND moon_sign = ANY($2) AND ${QUALITY_BIO_SQL} AND ${FRONT_PAGE_OK_SQL}`,
@@ -45,5 +49,5 @@ export default apiHandler(async function handler(req: NextApiRequest, res: NextA
     .map(r => ({ name: r.name, slug: r.slug, sun: r.sun_sign, moon: r.moon_sign, adb: r.adb }))
 
   res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800')
-  return res.status(200).json({ sun: mid.sun, suns, moon: mid.moon, moons, total: ok.length, people })
+  return res.status(200).json({ sun: mid.sun, suns, moon: mid.moon, moons, planets, total: ok.length, people })
 })

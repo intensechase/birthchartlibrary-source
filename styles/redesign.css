@@ -647,6 +647,7 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .cotd .big3 { margin-top: 0; max-width: none; }
 .rdp .quote { font-size: 16px; color: var(--ink); line-height: 1.6; }
 .rdp .homeopen { max-width: 640px; }
+.rdp .homeopen h1 .keep { display: inline-block; } /* the line breaks where a reader would pause */
 .rdp .homeopen + .cotd { margin-top: 32px; }
 .rdp .bday { margin-top: 18px; }
 .rdp .bday label { display: block; font-size: 17px; font-weight: 600; color: var(--fg); }
@@ -663,6 +664,9 @@ html.rd body:has(.rdp) { background: rgb(var(--rd-sky)); }
 .rdp .bdayres .next { color: var(--sub); font-size: 16px; }
 .rdp .bdayres .btn { min-height: 52px; }
 .rdp .bdayres .free { text-align: center; margin-top: -6px; }
+.rdp .lsec.bday { margin-top: 0; }
+.rdp .lsec.bday .btn, .rdp .asknext .btn { border: 0; cursor: pointer; }
+.rdp .bdayres .more { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 600; font-size: 17px; }
 .rdp .orline { margin-top: 24px; font-size: 16px; color: var(--sub); }
 .rdp .orline + .hsearch { margin-top: 8px; }
 .rdp .way { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; margin-top: 24px; padding: 12px 18px; border-radius: 16px; border: 1px solid var(--rule); }

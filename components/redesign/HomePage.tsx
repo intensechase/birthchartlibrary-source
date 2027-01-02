@@ -98,7 +98,7 @@ function YourBirthday({ moonLines }: { moonLines: Record<string, string> }) {
   return (
     <div className="bday" data-birth>
       <form onSubmit={go}>
-        <label htmlFor="home-date">Start with your birthday</label>
+        <label htmlFor="home-date" className="sr-only">Your birthday</label>
         <div className="datein">
           <input id="home-date" type="date" value={date} onChange={e => { setDate(e.target.value); setT(null) }} required />
           <button className="btn" type="submit" disabled={busy}>See my signs</button>
@@ -118,7 +118,7 @@ function YourBirthday({ moonLines }: { moonLines: Record<string, string> }) {
             </div>
             {t.moons.length === 1 && moonLines[t.moon] ? <p>{moonLines[t.moon]}</p> : null}
             <p className="next">{moved ? `Your ${moved} changed signs around that day. Your birth time and place settle it, and give you your rising sign too.` : 'Add your birth time and place for your rising sign and the rest of your chart.'}</p>
-            <Link className="btn" href="/birth-chart?new=1&ref=home-birthday">Finish my chart</Link>
+            <Link className="btn" href="/birth-chart?new=1&ref=home-birthday">See my whole chart</Link>
             <small className="free">Free, and no account needed.</small>
           </div>
         ) : null}
@@ -169,12 +169,13 @@ export default function HomePage({ cotd: c, charts, moonLines, lessons }: HomePr
     <div className="wrap wide hm">
       <YourChart />
       <div className="open homeopen">
-        <h1>Your birth chart, read plainly.</h1>
+        <h1>See the sky <span className="keep">you were born under.</span></h1>
+        <p className="sub">That’s what a birth chart is. Start yours with your birthday.</p>
         <YourBirthday moonLines={moonLines} />
-        <p className="orline">{charts ? `Or look up one of more than ${charts} real people` : 'Or look up someone famous'}</p>
+        <p className="orline">{charts ? `Curious about someone else? We have more than ${charts} charts.` : 'Curious about someone else?'}</p>
         <Search />
         <Link className="way" href="/start">
-          <span><b>Learn to read a chart</b><small>{lessons} short lessons, no experience needed</small></span>
+          <span><b>Learn to read a chart yourself</b><small>{lessons} short lessons, starting from zero</small></span>
           <span className="go" aria-hidden="true">›</span>
         </Link>
       </div>
