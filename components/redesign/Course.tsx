@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useRouter } from 'next/router'
+import Link from 'next/link'
+import { COURSE, MEANING, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, readHash, signAtTime, signColor, slideAlt, stepHash, type Pic, type Point } from '@/lib/course-steps'
+import { BORN, clockAt } from '@/lib/day-sky'
+import { getSeen, markSeen } from '@/lib/path-progress'
+import { track } from '@/lib/track'
+
+// The top of /start (owner yes 1/1/2027): a calm start page, and its lessons, one idea per screen over the page.
+// The screen you're on is the address's #lesson.step, so Back and a refresh work, and search engines see only /start.
+const Picture = ({ pic, big, onPoint }: { pic: Pic; big?: boolean; onPoint?: (p: Point) => void }) => {
+  const tap = (e: MouseEvent) => { const p = (e.target as Element).closest('[data-point]')?.getAttribute('data-point'); if (p) onPoint?.(p as Point) }
+  return <div className={`crpic${big ? ' big' : ''}${onPoint ? ' tap' : ''}`} onClick={onPoint ? tap : undefined} dangerouslySetInnerHTML={{ __html: coursePic(pic) }} />
+}
+
+function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go: (l: number, s: number) => void; finish: (l: number) => void }) {
+  const L = COURSE[lesson], steps = L.steps!, S = steps[step], last = step === steps.length - 1
+  const [answer, setAnswer] = useState<number | null>(null)
+  const [point, setPoint] = useState<Point | null>(null)
+  const [time, setTime] = useState(BORN)
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
+
+  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.pic
+  const rising = signAtTime(time), next = COURSE[lesson + 1]
+  return (
+    <div className="crmain">
+      <Picture pic={pic} big={!S.ask && !S.do} onPoint={S.do === 'three' ? setPoint : undefined} />
+      <div className="crtxt">
+        <h2 ref={title} tabIndex={-1}>{S.h}</h2>
+        {S.do === 'slide' ? (
+          <div>
+            <div className="crclock"><b>{clockAt(time)}</b><span><b style={{ color: signColor(rising) }}>{rising}</b> rising</span></div>
+            <input type="range" min={0} max={47} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" aria-valuetext={slideAlt(time)} />
+          </div>
+        ) : null}
+        {S.p ? <p>{S.p}</p> : null}
+        {S.ask ? (
+          <>
+            <div className="cropts">{S.ask.options.map((o, i) => <button key={o} type="button" aria-pressed={answer === i} className={i === S.ask!.right ? 'right' : undefined} onClick={() => setAnswer(i)}>{o}</button>)}</div>
+            <p className="crsay" aria-live="polite">{answer === null ? null : answer === S.ask.right ? <><b>{S.ask.yes[0]}</b> {S.ask.yes[1]}</> : S.ask.no}</p>
+          </>
+        ) : null}
+        {S.do === 'three' ? (
+          <>
+            <div className="cropts">{POINTS.map(p => <button key={p} type="button" aria-pressed={point === p} onClick={() => setPoint(p)}>{MEANING[p][0]}</button>)}</div>
+            <p className="crsay" aria-live="polite">{point ? `The ${point === 'rising' ? 'rising sign' : MEANING[point][0]} is ${MEANING[point][1]}.` : null}</p>
+          </>
+        ) : null}
+        {S.do === 'chart' ? <Link className="btn soft" href="/birth-chart?ref=course">Make my chart</Link> : null}
+        {last ? <p className="crmore">Want more? <Link href={L.href}>Read the full page</Link></p> : null}
+      </div>
+      <div className="crnav">
+        {step ? <button type="button" className="btn soft back" onClick={() => go(lesson, step - 1)}>Back</button> : null}
+        <button type="button" className="btn" onClick={() => last ? finish(lesson) : go(lesson, step + 1)}>{!last ? 'Next' : next?.steps ? `Next: ${next.title}` : 'Finish'}</button>
+      </div>
+    </div>
+  )
+}
+
+export default function Course() {
+  const router = useRouter()
+  const [at, setAt] = useState<[number, number] | null>(null)
+  const [seen, setSeen] = useState<Set<string>>(new Set())
+  const box = useRef<HTMLDivElement>(null), start = useRef<HTMLButtonElement>(null), opened = useRef(false)
+  // The hash and the progress are read after the page loads, so its HTML is the same for everyone.
+  useEffect(() => {
+    const read = () => { setAt(readHash(window.location.hash)); setSeen(getSeen()) }
+    read()
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [router.asPath])
+
+  const go = (l: number, s: number) => { void router.push(`/start#${stepHash(l, s)}`, undefined, { shallow: true, scroll: false }) }
+  const close = () => { void router.push('/start', undefined, { shallow: true, scroll: false }) }
+  const finish = (l: number) => {
+    markSeen(doneKey(l)); track('course_next', undefined, { lesson: l + 1 })
+    if (COURSE[l + 1]?.steps) go(l + 1, 0); else close()
+  }
+
+  const open = at !== null
+  useEffect(() => {
+    if (!open) { if (opened.current) start.current?.focus({ preventScroll: true }); return }
+    opened.current = true
+    const html = document.documentElement, was = html.style.overflow
+    html.style.overflow = 'hidden'
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { void router.push('/start', undefined, { shallow: true, scroll: false }); return }
+      if (e.key !== 'Tab' || !box.current) return
+      const all = [...box.current.querySelectorAll<HTMLElement>('a[href], button, input')], first = all[0], end = all[all.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus() } else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', key)
+    return () => { html.style.overflow = was; document.removeEventListener('keydown', key) }
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const done = COURSE.map((_, i) => seen.has(doneKey(i))), firstLeft = done.indexOf(false), count = firstLeft < 0 ? COURSE.length : firstLeft
+  const next = COURSE[count]
+  return (
+    <>
+      <section className="crhome">
+        <Picture pic={count < 2 ? THREE : THREE_SIGNS} big />
+        <h1>Read your own chart</h1>
+        <p>{!count ? 'Start with these three. Twelve short lessons, and you can read the rest.' : next ? `You\u2019ve done ${count} of ${COURSE.length}.` : 'That\u2019s all twelve. Yours is next.'}</p>
+        {!next ? <Link className="btn" href="/birth-chart?ref=course">Open my chart</Link>
+          : next.steps ? <button ref={start} type="button" className="btn" onClick={() => go(count, 0)}>{count ? `Next: ${next.title}` : 'Start'}</button>
+            : <Link className="btn" href={next.href}>Next: {next.title}</Link>}
+        <details>
+          <summary>See all 12 lessons</summary>
+          <ol>{COURSE.map((l, i) => (
+            <li key={l.href} className={done[i] ? 'done' : undefined}>
+              <i aria-hidden="true">{done[i] ? '\u2713' : i + 1}</i>
+              {l.steps ? <button type="button" onClick={() => go(i, 0)}>{l.title}</button> : <Link href={l.href}>{l.title}</Link>}
+              {done[i] ? <span className="sr-only">Done</span> : null}
+            </li>
+          ))}</ol>
+        </details>
+      </section>
+      {at ? (
+        <div className="crs" role="dialog" aria-modal="true" aria-label={`Lesson ${at[0] + 1}: ${COURSE[at[0]].title}`} ref={box}>
+          <div className="crin">
+            <div className="crtop">
+              <button type="button" onClick={close} aria-label="Close the lesson">{'\u00d7'}</button>
+              <div role="img" aria-label={`Screen ${at[1] + 1} of ${COURSE[at[0]].steps!.length}`}>{COURSE[at[0]].steps!.map((s, i) => <i key={s.h} className={i <= at[1] ? 'on' : undefined} />)}</div>
+              <span>{at[0] + 1} of {COURSE.length}</span>
+            </div>
+            <Lesson key={at.join('.')} lesson={at[0]} step={at[1]} go={go} finish={finish} />
+          </div>
+        </div>
+      ) : null}
+    </>
+  )
+}
