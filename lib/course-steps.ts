@@ -44,7 +44,7 @@ export const COURSE: CourseLesson[] = [
   ] },
   { title: 'The Big Three', href: '/blog/the-big-three-astrology-sun-moon-rising', steps: [
     { h: 'Three things to know first', p: 'Everyone has all three. Tap each one.', pic: PLAIN_THREE, do: 'three' },
-    { h: 'Each one is in a sign', p: 'Frida\u2019s Sun was in Cancer, her Moon was in Taurus, and Leo was rising. The sign tells you how.', pic: { ...THREE_SIGNS, words: { sun: ['Cancer', 'caring and protective'], moon: ['Taurus', 'steady and patient'], rising: ['Leo', 'warm and proud'] } } },
+    { h: 'Each one is in a sign', p: 'Frida\u2019s Sun was in Cancer, her Moon was in Taurus, and Leo was rising. The sign describes what each one is like.', pic: { ...THREE_SIGNS, words: { sun: ['Cancer', 'caring and protective'], moon: ['Taurus', 'steady and patient'], rising: ['Leo', 'warm and proud'] } } },
     { h: 'People met Frida. What did they see first?', p: 'Which of the three is how you come across?', pic: THREE_SIGNS,
       ask: { options: ['Sun', 'Moon', 'Rising'], right: 2, yes: ['Yes, her rising sign.', 'Leo is warm and proud. She wore flowers in her hair and long, bright dresses.'], no: 'Not that one. The Sun is who you\u2019re aiming to be, and the Moon is what you need. It\u2019s her rising sign.', hot: 'rising' } },
     { h: 'Now you know the Big Three', p: 'Next time someone says \u201cI\u2019m a Leo,\u201d you know they mean their Sun. They have two more.', pic: THREE },
