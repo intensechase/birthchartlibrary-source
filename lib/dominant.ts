@@ -28,11 +28,6 @@ export const withAndWithout = () => `<figure class="ststrip dmtwo"><figcaption>M
   pile('With a birth time: Mercury leads', 0, ['MERCURY'], 11, 'Mercury has 11 points and the Sun has 5')}${
   pile('Date only: Mercury and the Sun tie', 2, ['MERCURY', 'SUN'], 5, 'Mercury and the Sun have 5 points each')}</figure>`
 
-// The article's invented example: Mercury 12, Saturn 5.
-export const exampleTally = () => `<figure class="ststrip dmbars"><figcaption>Mercury and Saturn in this example, one block for each point.</figcaption><div>${
-  ([['MERCURY', 12, 'Mercury'], ['SATURN', 5, 'Saturn']] as const).map(([id, n, name]) => `<p><b>${name}</b><b>${n}</b></p><svg viewBox="0 0 336 20" aria-hidden="true">${
-    Array.from({ length: n }, (_, i) => `<rect x="${i * 28}" y="1" width="25" height="18" rx="5" fill="${DISC[id]}"/>`).join('')}</svg>`).join('')}</div></figure>`
-
 export const fourAngles = () => `<figure class="ststrip dmfour"><figcaption>The four angles, with Saturn close to the Ascendant.</figcaption><div><svg viewBox="0 0 340 236" role="img" aria-label="Ascendant on the left, Midheaven at the top, Descendant on the right, IC at the bottom, and Saturn beside the Ascendant"><circle cx="170" cy="118" r="82" fill="#141935" stroke="#59639F" stroke-width="2"/><path d="M88 118H252M170 36V200" stroke="#9AA8FF" stroke-width="2"/>${
   coin('SATURN', 106, 134, 14)}<g font-size="15" fill="#E6E9F5"><text x="82" y="123" text-anchor="end">Ascendant</text><text x="258" y="123">Descendant</text><text x="170" y="26" text-anchor="middle">Midheaven</text><text x="170" y="222" text-anchor="middle">IC</text></g></svg></div></figure>`
 

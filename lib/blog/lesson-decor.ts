@@ -13,7 +13,7 @@ import { thirtyDays } from '@/lib/progressed-moon'
 import { dial, facing, onceOrThree, sixReturns, threeCrossings } from '@/lib/life-cycle'
 import { howFar, returnTimes, stays, sunSigns, threePasses, twoPlaces } from '@/lib/timing-sky'
 import { closeOrWide, sharedAndOwn } from '@/lib/stellium'
-import { exampleTally, fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
+import { fourAngles, manyOrNone, withAndWithout } from '@/lib/dominant'
 import { LILAC as LILITH_LILAC, hawnLilith, symbol as lilithSymbol, twoLiliths } from '@/lib/lilith'
 import { archStill, twoWays } from '@/lib/vertex'
 import { SUNRISE, landAndWeather, twoLeos } from '@/lib/chart-or-horoscope'
@@ -401,7 +401,7 @@ const eclipses = all(
   cut('Most months the New and Full Moons', 'These are interpretive traditions', 'Because they track the nodes', 'Suppose your 6th house cusp', 'Reading "whatever house', 'Contacts to the Sun, Moon'),
   put('A solar eclipse happens at', `<div class="fatwo orpair ecpair"><div class="dstiles"><div class="dstile">${lineUp(false)}<b>Solar eclipse</b><small>The Moon blocks the Sun</small></div><div class="dstile">${lineUp(true)}<b>Lunar eclipse</b><small>Earth\u2019s shadow falls on the Moon</small></div></div></div>`),
   coinOn('A solar eclipse happens at', planet('SUN')), coinOn('A lunar eclipse happens at', planet('MOON')),
-  put('Because they track the nodes', `<figure class="fathree"><figcaption>Where the two nodes are. Around a change, an eclipse can fall one sign over.</figcaption>${row([['Until mid 2026', 'Pisces and Virgo', LILAC], ['Until early 2028', 'Aquarius and Leo', LILAC], ['Until late 2029', 'Capricorn and Cancer', LILAC]])}</figure>`),
+  put('Because they track the nodes', `<figure class="fathree"><figcaption>Where the two nodes are. Around a change, an eclipse can fall one sign over.</figcaption>${row([['Until early 2028', 'Aquarius and Leo', LILAC], ['Until late 2029', 'Capricorn and Cancer', LILAC]])}</figure>`),
   put('Reading "whatever house', ariesStrip()),
   h => h.replace('<h2>Timing</h2>', () => `${fridaEclipse()}<h2>Timing</h2>`),
   h => h.replace(/(<p>A practical way to start: [\s\S]*?<\/p>)/, (_m, p: string) => `${p}${fiveOf2027(signCoin)}<p class="skmine"><a class="btn" href="/birth-chart?ref=eclipse-lesson">Make my chart</a><span>Add your birth time to see the houses.</span></p>`),
@@ -561,7 +561,7 @@ const stellium = all(
 
 // Lesson 22 (owner 12/31). Headings approved 12/29; skipped once the database has them.
 const DOMINANT_HEADINGS = [
-  heading('Start with the chart ruler\\.', 'Four things that give a planet weight'),
+  heading('Start with the chart ruler\\.', 'Five things that give a planet weight'),
   heading('Here is one way to organize all of this\\.', 'Add up the points'),
   heading('For a worked example', 'One chart, scored'),
   heading('Once you have a likely dominant planet', 'What to do with your answer'),
@@ -581,9 +581,7 @@ const dominant = all(
   coinOn('This also works from the date', planet('MOON')),
   coinOn('Chart ruler: 3', points(3)), coinOn('Within about 5 degrees of', points(3)), coinOn('In its own sign or its', points(2)),
   coinOn('Rules the sign your Sun', points(1)), coinOn('Each major aspect', points(1)),
-  put('For a worked example', row([['Rising', 'Virgo', GROUP_COLOR.Earth], ['Sun', 'Libra', GROUP_COLOR.Air], ['Moon', 'Gemini', GROUP_COLOR.Air]])),
-  coinOn('Mercury: chart ruler', planet('MERCURY')), coinOn('Saturn: on the Midheaven', planet('SATURN')), coinOn('Venus: rules the', planet('VENUS')),
-  put('Mercury leads by a wide', exampleTally()),
+  coinOn('Madonna has Virgo rising', planet('MERCURY')),
   put('Without a birth time, the first two', withAndWithout()),
   put('Astrologers read a dominant Saturn', row([['Saturn', 'Structure', DISC.SATURN], ['Venus', 'Taste', DISC.VENUS], ['Mars', 'Drive', DISC.MARS]])),
 )

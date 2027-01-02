@@ -52,7 +52,7 @@ export default function NodeFinder() {
   const next = nextStay(month), { north, south, note, from, to } = nodeMonth(month), n = at(turn.lon, RN), s = at(turn.lon + 180, RN)
   const back = turn.from - turn.lon, trail = back > 20 && back < 330, tip = turn.lon + 13
   return (
-    <section className="dsky mrsky nnsky" aria-label="Find your North Node and South Node">
+    <section data-birth className="dsky mrsky nnsky" aria-label="Find your North Node and South Node">
       <p className="dslead">Pick the month you were born to see your two nodes. They&rsquo;re always in opposite signs.</p>
       <div className="mrctl">
         <div className="nnpick">

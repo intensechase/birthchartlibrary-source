@@ -69,7 +69,7 @@ export default function TwoZodiacs() {
   const { lon, degree, tropical, sidereal, same, close } = bothSigns(day), a = SIGN_NAMES[tropical], b = SIGN_NAMES[sidereal]
   const sun = at(lon, RSUN), from = at(lon, RSUN + 18), to = at(lon, IN[0] - 2), dot = at(lon, 138)
   return (
-    <section className="dsky mrsky tzsky" aria-label="Your Sun sign in both zodiacs" style={{ '--k': tint(tropical) } as CSSProperties}>
+    <section data-birth className="dsky mrsky tzsky" aria-label="Your Sun sign in both zodiacs" style={{ '--k': tint(tropical) } as CSSProperties}>
       <p className="dslead">Is your sign different in the other zodiac? Slide to your birthday.</p>
       <div className="mrctl">
         <div className="dsclock"><b>{dateOf(day)}</b>{day === FRIDA_DAY ? <small>Frida Kahlo&rsquo;s birthday</small> : null}</div>
@@ -78,7 +78,7 @@ export default function TwoZodiacs() {
           <div className="dsbar">
             <i className="track" />
             {KEEPS.map(k => <i key={k.from} className="seg" style={{ left: pct(k.from), width: pct(k.to - k.from + 1) }} />)}
-            <input data-birth type="range" min={0} max={DAYS} step={1} value={day} aria-label="Birthday" aria-valuetext={`${dateOf(day)}: tropical ${a}, sidereal ${b}`} onChange={e => jump(Number(e.target.value))} />
+            <input type="range" min={0} max={DAYS} step={1} value={day} aria-label="Birthday" aria-valuetext={`${dateOf(day)}: tropical ${a}, sidereal ${b}`} onChange={e => jump(Number(e.target.value))} />
           </div>
           <button type="button" aria-label="One day later" onClick={() => jump(day + 1)}>+</button>
         </div>

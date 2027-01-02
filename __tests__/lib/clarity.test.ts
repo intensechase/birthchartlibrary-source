@@ -19,6 +19,16 @@ describe('which pages Clarity may record', () => {
     '/verify-email?token=x', '/email-off', '/unsubscribed', '/course?confirm=x', '/search?q=sarah', '/contact', '/embed/birth-chart',
   ])('never records %s', url => { expect(canRecord(url)).toBe(false) })
 
+  // A reader can set a birthday with buttons, menus, or by dragging the drawing, so the mark goes on the whole part.
+  it('every part that asks for a birthday is marked as a whole', () => {
+    const dir = path.join(process.cwd(), 'components/redesign')
+    const asks = /aria-label="(Birth (month|year|day|date|time)|Month of birth|Year of birth|Birthday|Month)"/
+    const notTheReader = ['ReturnHouses.tsx'] // Frida Kahlo's birthdays
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.tsx') && !notTheReader.includes(f)).filter(f => asks.test(fs.readFileSync(path.join(dir, f), 'utf8')))
+    expect(files).toEqual(expect.arrayContaining(['NodeFinder.tsx', 'LilithFinder.tsx', 'OuterSigns.tsx', 'TwoZodiacs.tsx', 'LibrarySearch.tsx']))
+    expect(files.filter(f => !/<(section|div|form) data-birth/.test(fs.readFileSync(path.join(dir, f), 'utf8')))).toEqual([])
+  })
+
   it('leaves out a page nobody has listed', () => {
     expect(canRecord('/brand-new-page')).toBe(false)
     expect(canRecord('/startling')).toBe(false)

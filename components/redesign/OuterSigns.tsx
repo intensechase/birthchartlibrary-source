@@ -28,7 +28,7 @@ export default function OuterSigns() {
   const decades = Array.from({ length: 16 }, (_, i) => 1900 + i * 10).filter(y => Math.abs(x(Date.UTC(y, 0, 1)) - 180) < 158)
 
   return (
-    <section className="dsky mrsky orsky" aria-label="Who shares your outer planet signs">
+    <section data-birth className="dsky mrsky orsky" aria-label="Who shares your outer planet signs">
       <p className="dslead">You share these three signs with people your age. Drag to the month you were born.</p>
       <div className="mrctl">
         <div className="orctl">
@@ -36,7 +36,7 @@ export default function OuterSigns() {
           <div className="dsbar">
             <i className="track" />
             <i className="seg on" style={{ left: `${f(pct(all.from))}%`, width: `${f(Math.max(1, pct(all.to) - pct(all.from)))}%` }} />
-            <input data-birth type="range" min={0} max={MONTHS} step={1} value={m} aria-label="Month of birth" aria-valuetext={`${born}: ${signs.join(', ')}`} onChange={e => go(Number(e.target.value))} />
+            <input type="range" min={0} max={MONTHS} step={1} value={m} aria-label="Month of birth" aria-valuetext={`${born}: ${signs.join(', ')}`} onChange={e => go(Number(e.target.value))} />
           </div>
           <button type="button" aria-label="One month later" onClick={() => go(m + 1)}>+</button>
         </div>

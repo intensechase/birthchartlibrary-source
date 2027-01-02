@@ -39,7 +39,7 @@ export default function LilithFinder() {
   const { signs, note, stay } = lilithMonth(month), names = signs.map(s => SIGN_NAMES[s]).join(' or ')
   const far = path(lon, 0), up = far[1] < C // the word goes on the side away from Lilith, inside the path
   return (
-    <section className="dsky mrsky lisky" aria-label="Find your Lilith sign">
+    <section data-birth className="dsky mrsky lisky" aria-label="Find your Lilith sign">
       <p className="dslead">Lilith is the far end of the Moon&rsquo;s path around Earth. Pick the month you were born to find yours.</p>
       <div className="mrctl">
         <div className="nnpick">

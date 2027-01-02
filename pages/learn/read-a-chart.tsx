@@ -60,7 +60,7 @@ export default function ReadAChartLesson() {
         <h2>Step 5: listen for repeats</h2>
         <ChartStill chart={HANKS} lit={{ planets: ['SUN', 'MERCURY', 'VENUS'], house: 10, cap: 'Three planets in one house: the 10th, for public life.' }} />
         <ul className="seasons">
-          <li><Discs of={['10', 'Sun', 'Mercury', 'Venus']} /><strong>The 10th house, four times:</strong> Sun, Mercury and Venus are all in it, and Venus sits on the Midheaven itself. Public life is the loudest theme in the chart.</li>
+          <li><Discs of={['10', 'Sun', 'Mercury', 'Venus']} /><strong>The 10th house, three times:</strong> the Sun, Mercury, and Venus are all in it, and Venus is right by the Midheaven. Public life is the loudest theme in the chart.</li>
           <li><Discs of={['Mercury', 'Virgo', 'Gemini']} /><strong>Mercury, three times:</strong> it rules the chart, Virgo rising is its sign, and Venus is in Gemini, Mercury’s other sign. Words, craft, getting the details right.</li>
           <li><Discs of={['Cancer', 'Sun', 'Mercury']} /><strong>Cancer, twice:</strong> Sun and Mercury. Home, belonging, looking after people.</li>
         </ul>

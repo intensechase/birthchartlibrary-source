@@ -5,7 +5,7 @@
 import { HOUSE_KEYS } from '@/lib/redesign/astro'
 
 export const HOUSES_INTRO = [
-  'The houses are the only part of a chart that needs the clock. Two babies born on the same day in the same hospital can share every sign and still live in different houses, because the sky turns a full circle every day and the houses turn with it.',
+  'The houses depend on the time you were born, down to the minutes. Two babies born on the same day in the same hospital can share every sign and still live in different houses, because the sky turns a full circle every day and the houses turn with it.',
   'The signs tell you how a planet acts. The houses tell you where in a life it shows up: money, home, work, the people you marry. Same Sun, different room.',
 ]
 

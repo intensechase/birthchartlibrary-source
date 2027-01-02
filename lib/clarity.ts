@@ -28,7 +28,8 @@ export function canRecord(url: string): boolean {
   return PAGES.some(p => p.test(path))
 }
 
-/** Birth date and time boxes, and anything marked data-birth. */
+/** Birth date and time boxes, and everything inside a part marked data-birth. Mark the whole part, never one control:
+ *  its buttons, menus, and drawing set the birthday too (found 1/1/2027). */
 export const BIRTH_FIELD = 'input[type="date"], input[type="time"], [data-birth], [data-birth] *'
 
 type Clarity = ((...args: unknown[]) => void) & { q?: unknown[][] }

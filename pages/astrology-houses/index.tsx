@@ -21,7 +21,7 @@ export default function AstrologyHousesPage() {
     <>
       <Head>
         <title>The Twelve Houses in Astrology: What Each House Means</title>
-        <meta name="description" content="The houses are the only part of a chart that needs the clock. What each of the twelve houses covers, from the old books to a famous chart for every one." />
+        <meta name="description" content="The houses depend on the time you were born, down to the minutes. What each of the twelve houses covers, from the old books to a famous chart for every one." />
       </Head>
       {/* Owner 12/1: reworked from 12 keyword tiles (docs/2026-12-01-HOUSES-HUB-PLAN.md). Copy in lib/redesign/houses-hub.ts. */}
       <main className="rdp"><div className="lrn aspage">
