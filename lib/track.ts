@@ -7,10 +7,10 @@ import { cookiesDeclined } from '@/lib/cookie-choice'
 // chart sheet opened, wheel_print = its Print button, wheel_card = a reading opened from the wheel, 12/13 (on the full-size sheet a tapped planet shows its reading, so each tap counts, 12/24); wheel_kite = the
 // wheel's Kite switch turned on, 12/13; saturn_return = the Saturn return calculator answered, 12/22; search_miss = a search for a person
 // found no one, never what was typed, 12/30; birthday_list = a tap on a birthday page's list: opened, a decade, Same Moon as you, or
-// Show 10 more, never which date, decade, or sign, 12/30; box_list = the same for the lists of musicians, astrologers and so on:
+// Show 10 more, never which date, decade, or sign, 12/30; course_open = a course lesson opened by a tap on /start, with its number, 1/1/2027 (course_next = one finished); box_list = the same for the lists of musicians, astrologers and so on:
 // the Sun, Moon, or Born menu used, or Show 10 more, 12/30), and nothing else:
 // no names, no birth details, no chart ids. Declined cookies = no counting.
-export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'course_next' | 'wheel_open' | 'wheel_more' | 'wheel_sheet' | 'wheel_print' | 'wheel_card' | 'wheel_kite' | 'saturn_return' | 'search_miss' | 'birthday_list' | 'box_list' | 'match_list' /* Show 10 more on Celebrity twins, never which signs */
+export type TrackEvent = 'chart_made' | 'reading_teaser_seen' | 'save_pressed' | 'signup_finished' | 'my_chart_opened' | 'share_card' | 'compare_clicked' | 'lesson_next' | 'course_next' | 'course_open' | 'wheel_open' | 'wheel_more' | 'wheel_sheet' | 'wheel_print' | 'wheel_card' | 'wheel_kite' | 'saturn_return' | 'search_miss' | 'birthday_list' | 'box_list' | 'match_list' /* Show 10 more on Celebrity twins, never which signs */
 export type TrackKind = 'self' | 'someone' | 'comparison' | 'none' | 'shared' | 'downloaded' | 'link_copied' | 'top' | 'bottom' | 'bio' | 'mine-top' | 'mine-bottom' | 'library-top' | 'library-bottom' | 'open' | 'decade' | 'moon' | 'more' | 'born' | 'sun'
 
 /** `lesson` is the path lesson number (1 to 47): never a page address or anything about a person. */

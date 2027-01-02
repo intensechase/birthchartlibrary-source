@@ -20,7 +20,7 @@ export const LEVELS: Level[] = [
       { href: '/blog/earth-signs-taurus-virgo-capricorn', title: 'Earth signs', sub: 'Taurus, Virgo, Capricorn' },
       { href: '/blog/air-signs-gemini-libra-aquarius', title: 'Air signs', sub: 'Gemini, Libra, Aquarius' },
       { href: '/blog/water-signs-cancer-scorpio-pisces', title: 'Water signs', sub: 'Cancer, Scorpio, Pisces' },
-      { href: '/blog/cardinal-fixed-mutable-modalities', title: 'Cardinal, fixed, mutable', sub: 'How each sign starts, holds or adapts' },
+      { href: '/blog/cardinal-fixed-mutable-modalities', title: 'Cardinal, fixed, mutable', sub: 'How each sign starts, holds, or adapts' },
       { href: '/rising-signs', title: 'Rising signs', sub: 'The first impression, sign by sign' },
       { href: '/moon-signs', title: 'Moon signs', sub: 'How you feel, sign by sign' },
       { href: '/learn/practice-basics', title: 'Practice: the basics', sub: 'The Big Three on three real charts' },

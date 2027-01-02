@@ -6,6 +6,7 @@ import { SIGN_ENTRIES } from '@/lib/redesign/signs-hub'
 import { BODIES, houseOf } from '@/lib/birth-sky'
 import { HANKS } from '@/lib/read-chart'
 import { ASPECTS as INFO } from '@/lib/interpretations/aspects'
+import { CARDS, GROUPS, TOPICS } from '@/lib/start-page'
 import { LEVELS } from '@/lib/learn-path'
 
 describe('the course on /start', () => {
@@ -59,6 +60,13 @@ describe('the course on /start', () => {
     expect([0, 24, 30, 6].map(sunSays)).toEqual(['Midnight', 'Noon', 'Afternoon', 'Night'])
     const day = Array.from({ length: 48 }, (_, t) => sunSays(t)).filter((x, i, a) => x !== a[i - 1])
     expect(day).toEqual(['Midnight', 'Night', 'Sunrise', 'Morning', 'Noon', 'Afternoon', 'Sunset', 'Night', 'Midnight'])
+  })
+  it('shows every page on the learning path once, as a lesson or under a topic', () => {
+    const shown = [...COURSE.map(l => l.href), ...TOPICS.flatMap(t => t.pages.map(p => p.href))]
+    expect(new Set(shown).size).toBe(shown.length)
+    LEVELS.flatMap(l => l.lessons).forEach(x => expect(shown).toContain(x.href))
+    expect(CARDS).toHaveLength(COURSE.length)
+    expect(GROUPS.map(g => [g.from, g.to])).toEqual([[0, 5], [5, 10], [10, 12]])
   })
   it('opens only screens that exist', () => {
     COURSE.forEach((l, i) => l.steps?.forEach((_, s) => expect(readHash('#' + stepHash(i, s))).toEqual([i, s])))

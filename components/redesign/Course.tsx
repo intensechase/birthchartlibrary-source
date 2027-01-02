@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type KeyboardEvent as Key, type MouseEvent } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { COURSE, ELEMENTS, MEANING, MODES, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signBoth, signColor, signMid, signSays, slideAlt, stepHash, sunSays, type Pic, type Point } from '@/lib/course-steps'
+import { COURSE, ELEMENTS, MEANING, MODES, PLAIN_THREE, POINTS, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signBoth, signColor, signMid, signSays, slideAlt, stepHash, sunSays, type Pic, type Point } from '@/lib/course-steps'
 import { BORN, clockAt } from '@/lib/day-sky'
 import { LAST as MONTH, dateAt } from '@/lib/moon-month'
 import { SIGN_NAMES } from '@/lib/redesign/astro'
+import { CARDS, GROUPS } from '@/lib/start-page'
+import { Disc } from './Disc'
 import { getSeen, markSeen } from '@/lib/path-progress'
 import { track } from '@/lib/track'
 
@@ -120,7 +122,10 @@ export default function Course() {
     window.history.pushState({ ...window.history.state, as: path, url: path }, '', path)
     setAt(readHash(window.location.hash)); setSeen(getSeen())
   }
-  const go = (l: number, s: number) => show(`/start#${stepHash(l, s)}`)
+  const go = (l: number, s: number) => {
+    if (s === 0 && at?.[0] !== l) track('course_open', undefined, { lesson: l + 1 })
+    show(`/start#${stepHash(l, s)}`)
+  }
   const close = () => show('/start')
   const finish = (l: number) => {
     markSeen(doneKey(l)); track('course_next', undefined, { lesson: l + 1 })
@@ -148,23 +153,36 @@ export default function Course() {
   return (
     <>
       <section className="crhome">
-        <Picture pic={count < 2 ? THREE : THREE_SIGNS} big />
-        <h1>Read your own chart</h1>
-        <p>{!count ? 'Start with these three. Twelve short lessons, and you can read the rest.' : next ? `You\u2019ve done ${count} of ${COURSE.length}.` : 'That\u2019s all twelve. Yours is next.'}</p>
-        {!next ? <Link className="btn" href="/birth-chart?ref=course">Open my chart</Link>
-          : next.steps ? <button ref={start} type="button" className="btn" onClick={() => go(count, 0)}>{count ? `Next: ${next.title}` : 'Start'}</button>
-            : <Link className="btn" href={next.href}>Next: {next.title}</Link>}
-        <details>
-          <summary>See all 12 lessons</summary>
-          <ol>{COURSE.map((l, i) => (
-            <li key={l.href} className={done[i] ? 'done' : undefined}>
-              <i aria-hidden="true">{done[i] ? '\u2713' : i + 1}</i>
-              {l.steps ? <button type="button" onClick={() => go(i, 0)}>{l.title}</button> : <Link href={l.href}>{l.title}</Link>}
-              {done[i] ? <span className="sr-only">Done</span> : null}
-            </li>
-          ))}</ol>
-        </details>
+        <Picture pic={count < 2 ? PLAIN_THREE : THREE_SIGNS} big />
+        <div>
+          <h1>Read your own chart</h1>
+          <p>{!count ? 'Twelve short lessons. No experience needed.' : next ? `You\u2019ve done ${count} of ${COURSE.length}.` : 'That\u2019s all twelve. Yours is next.'}</p>
+          {!next ? <Link className="btn" href="/birth-chart?ref=course">Open my chart</Link>
+            : <button ref={start} type="button" className="btn" onClick={() => go(count, 0)}>{count ? `Next: ${next.title}` : 'Start'}</button>}
+        </div>
       </section>
+      <div className="crgroups" id="path">
+        {GROUPS.map(g => (
+          <section key={g.title} className="lsec doors">
+            <h2>{g.title}</h2>
+            <ol>{COURSE.slice(g.from, g.to).map((l, k) => {
+              const i = g.from + k, c = CARDS[i]
+              // A real link to the full page, for search engines and new tabs; a plain tap opens the short lesson.
+              return (
+                <li key={l.href}>
+                  <Link href={l.href} className={`door${done[i] ? ' done' : ''}`} onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); go(i, 0) }}>
+                    {done[i] ? <Disc disc={{ color: '#9EE2B5', text: '\u2713' }} size={44} /> : c.face ? <img src={`/api/img/${c.face}`} alt="" width={44} height={44} loading="lazy" /> : <Disc disc={c.disc!} size={44} iconSize={24} />}
+                    <span><b>{i + 1}. {l.title}</b><small>{c.sub}</small></span>
+                    {done[i] ? <span className="sr-only">Done</span> : null}
+                  </Link>
+                </li>
+              )
+            })}
+              {g.to === COURSE.length ? <li><Link href="/birth-chart?ref=course" className="door"><Disc disc={{ color: '#C3CBFF', icon: 'kite' }} size={44} iconSize={24} /><span><b>Now read yours</b><small>Make or open your own chart</small></span></Link></li> : null}
+            </ol>
+          </section>
+        ))}
+      </div>
       {at ? (
         <div className="crs" role="dialog" aria-modal="true" aria-label={`Lesson ${at[0] + 1}: ${COURSE[at[0]].title}`} ref={box}>
           <div className="crin">

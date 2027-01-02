@@ -50,7 +50,7 @@ export const MEANING: Record<Point, [string, string]> = {
 }
 const NAMES: Words = { sun: ['Sun'], moon: ['Moon'], rising: ['Rising'] }
 export const THREE: Pic = { show: POINTS, words: MEANING, alt: 'Sun: who you\u2019re aiming to be. Moon: what you need. Rising: how you come across.' }
-const PLAIN_THREE: Pic = { show: POINTS, words: NAMES, alt: 'The Sun and the Moon in the sky, and the rising point on the left.' }
+export const PLAIN_THREE: Pic = { show: POINTS, words: NAMES, alt: 'The Sun and the Moon in the sky, and the rising point on the left.' }
 export const THREE_SIGNS: Pic = { ...PLAIN_THREE, signs: true, alt: 'Frida Kahlo\u2019s Sun in Cancer, Moon in Taurus, and Leo rising.' }
 
 /** Zendaya, September 1, 1996, 6:01 p.m., rated AA: the same numbers as lib/practice-basics.ts, which a script checks. */
