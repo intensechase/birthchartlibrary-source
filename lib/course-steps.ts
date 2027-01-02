@@ -1,14 +1,16 @@
-// The course on /start (owner yes 1/1/2027): twelve short lessons, one idea per screen. The first three are built here;
+// The course on /start (owner yes 1/1/2027): twelve short lessons, one idea per screen. The first four are built here;
 // the rest open the full page until theirs is written. The 47 lesson pages stay as the library behind it
 // (lib/learn-path.ts). Pictures are Frida Kahlo's sky from the site's own engine (lib/day-sky.ts).
 import { DISC, ELEMENT_OF, GROUP_COLOR, SIGN_NAMES } from '@/lib/redesign/astro'
 import { BORN, DAY, clockAt } from '@/lib/day-sky'
+import { dateAt, moonAt, signOf, sunAt } from '@/lib/moon-month'
 
 export type Point = 'sun' | 'moon' | 'rising'
 type Words = Partial<Record<Point, [name: string, meaning?: string]>>
 export interface Pic {
   alt: string
   at?: number        // half hours after midnight on her birthday; left out, the time she was born
+  day?: number       // days after her birth: the month picture, with the Moon's sign lit and no horizon
   show?: Point[]     // the points drawn
   words?: Words
   signs?: boolean    // light up each point's own sign
@@ -21,7 +23,7 @@ export interface Step {
   p?: string
   pic: Pic
   ask?: { options: string[]; right: number; yes: [lead: string, rest: string]; no: string; hot?: Point }
-  do?: 'three' | 'slide' | 'chart'
+  do?: 'three' | 'slide' | 'month' | 'chart'
 }
 export interface CourseLesson { title: string; href: string; steps?: Step[] }
 
@@ -56,7 +58,13 @@ export const COURSE: CourseLesson[] = [
       ask: { options: ['Same', 'Different'], right: 1, yes: ['Right, different.', 'On Frida\u2019s birthday, Cancer was rising at 6 a.m. and Capricorn at 6 p.m.'], no: 'It\u2019s different. In 12 hours the sky turns about halfway around. On Frida\u2019s birthday it went from Cancer to Capricorn.' } },
     { h: 'Now find your own three', p: 'Make your chart and look for your Sun, your Moon, and your rising sign. You\u2019ll need your birth time for the rising sign.', pic: PLAIN_THREE, do: 'chart' },
   ] },
-  { title: 'Moon signs', href: '/moon-signs' },
+  { title: 'Moon signs', href: '/moon-signs', steps: [
+    { h: 'Your Moon is what you need', p: 'It\u2019s what helps you feel at home, and how you react before you\u2019ve had time to think.', pic: { show: ['moon'], words: { moon: ['Moon', 'what you need'] }, alt: 'The Moon in the sky. Moon: what you need.' } },
+    { h: 'Slide through a month', p: 'The Moon spends two or three days in each sign. It goes through all twelve in about a month.', pic: { day: 0, show: ['moon'], alt: '' }, do: 'month' },
+    { h: 'What would a Taurus Moon want?', p: 'Frida had one. It\u2019s steady and patient. What sounds good after a hard day?', pic: { show: ['moon'], signs: true, words: { moon: ['Taurus', 'steady and patient'] }, alt: 'Frida Kahlo\u2019s Moon in Taurus.' },
+      ask: { options: ['Dinner at home', 'A loud party'], right: 0, yes: ['Yes, dinner at home.', 'Taurus likes comfort and things it already knows.'], no: 'Probably not. Taurus likes comfort and things it already knows, so dinner at home sounds better.' } },
+    { h: 'Now find your Moon sign', p: 'Make your chart and look for the Moon. Your birthday may be enough. If the Moon changed signs that day, you\u2019ll need your birth time too.', pic: { show: ['moon'], words: { moon: ['Moon', 'what you need'] }, alt: 'The Moon in the sky.' }, do: 'chart' },
+  ] },
   { title: 'Find all three', href: '/learn/practice-basics' },
   { title: 'The twelve signs', href: '/zodiac-signs' },
   { title: 'The planets', href: '/astrology-planets' },
@@ -78,10 +86,12 @@ export function readHash(hash: string): [lesson: number, step: number] | null {
 const f = (n: number) => Math.round(n * 10) / 10, C = 180, R = 140, EDGE = 174, INK = '#12162E', RISE = '#C3CBFF'
 export const signAtTime = (t: number, p: 0 | 1 | 2 = 2) => SIGN_NAMES[Math.floor(DAY[t][p] / 30) % 12]
 export const signColor = (sign: string) => GROUP_COLOR[ELEMENT_OF[sign]]
+export const moonSign = (day: number) => SIGN_NAMES[signOf(moonAt(day))]
+export const monthAlt = (day: number) => `${dateAt(day)}: the Moon is in ${moonSign(day)}.`
 export const slideAlt = (t: number) => `${clockAt(t)}: ${signAtTime(t)} is rising.`
 
 export function coursePic(o: Pic): string {
-  const [sun, moon, asc] = DAY[o.at ?? BORN], lon = { sun, moon, rising: asc }, show = o.show ?? []
+  const month = o.day !== undefined, [sun, moon, asc] = month ? [sunAt(o.day!), moonAt(o.day!) % 360, 0] : DAY[o.at ?? BORN], lit = Math.floor((month ? moon : asc) / 30), lon = { sun, moon, rising: asc }, show = o.show ?? []
   const at = (l: number, r: number): [number, number] => { const a = (180 + l - asc) * Math.PI / 180; return [f(C + r * Math.cos(a)), f(C - r * Math.sin(a))] }
   const glyph = (id: string, [x, y]: [number, number], size: number, color: string) => `<svg x="${f(x - size / 2)}" y="${f(y - size / 2)}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="/icons.svg?v=2#${id}"/></svg>`
   const wedge = (i: number) => `<path d="M${at(i * 30, EDGE).join(' ')}A${EDGE} ${EDGE} 0 0 0 ${at(i * 30 + 30, EDGE).join(' ')}L${at(i * 30 + 30, R).join(' ')}A${R} ${R} 0 0 1 ${at(i * 30, R).join(' ')}Z" fill="${signColor(SIGN_NAMES[i])}"/>`
@@ -89,11 +99,11 @@ export function coursePic(o: Pic): string {
   const text = (x: number, y: number, [name, meaning]: [string, string?], color: string, middle = '') =>
     `<text x="${f(x)}" y="${f(y)}"${middle} font-size="${meaning ? 20 : 26}" font-weight="700" fill="${color}">${name}</text>${meaning ? `<text x="${f(x)}" y="${f(y + 20)}" font-size="17" fill="#E6E9F5">${meaning}</text>` : ''}`
   let s = `<circle cx="${C}" cy="${C}" r="${EDGE}" fill="#1B2144"/>`
-  if (o.ring) SIGN_NAMES.forEach((name, i) => {
-    const on = i === Math.floor(asc / 30)
+  if (o.ring || month) SIGN_NAMES.forEach((name, i) => {
+    const on = i === lit
     s += (on ? wedge(i) : `<path d="M${at(i * 30, R).join(' ')}L${at(i * 30, EDGE).join(' ')}" stroke="#3B447C" stroke-width="1.5"/>`) + glyph(name.toLowerCase(), mid(i), 21, on ? INK : '#A3AACB')
   })
-  s += `<circle cx="${C}" cy="${C}" r="${R}" fill="#141935"/><path d="M${C - R} ${C}A${R} ${R} 0 0 1 ${C + R} ${C}Z" fill="#2A3568"/>`
+  s += `<circle cx="${C}" cy="${C}" r="${R}" fill="#141935"/>${month ? '' : `<path d="M${C - R} ${C}A${R} ${R} 0 0 1 ${C + R} ${C}Z" fill="#2A3568"/>`}`
   if (o.sky) s += text(C, 112, ['The sky you can see'], '#EEF0FA', ' text-anchor="middle"') + text(C, 252, ['Hidden below you'], '#A3AACB', ' text-anchor="middle"')
   if (o.line) s += `<path d="M6 ${C}H354" stroke="${RISE}" stroke-width="3"/>`
   if (o.you) s += `<circle cx="${C}" cy="${C}" r="21" fill="#EEF0FA"/><text x="${C}" y="186" text-anchor="middle" font-size="16" font-weight="700" fill="${INK}">You</text>`

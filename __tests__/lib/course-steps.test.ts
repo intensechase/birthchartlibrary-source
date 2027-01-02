@@ -1,5 +1,5 @@
 import { existsSync } from 'fs'
-import { COURSE, THREE, coursePic, readHash, signAtTime, stepHash } from '@/lib/course-steps'
+import { COURSE, THREE, coursePic, moonSign, readHash, signAtTime, stepHash } from '@/lib/course-steps'
 import { BORN } from '@/lib/day-sky'
 import { LEVELS } from '@/lib/learn-path'
 
@@ -14,9 +14,14 @@ describe('the course on /start', () => {
     expect([signAtTime(12), signAtTime(36)]).toEqual(['Cancer', 'Capricorn'])
     for (let t = 0; t < 48; t++) expect(signAtTime(t, 0)).toBe('Cancer')
   })
+  it('tells the truth about the Moon\u2019s month', () => {
+    expect([moonSign(0), moonSign(1), moonSign(27)]).toEqual(['Taurus', 'Gemini', 'Taurus'])
+    expect(new Set(Array.from({ length: 109 }, (_, i) => moonSign(i / 4))).size).toBe(12)
+    expect(coursePic({ day: 14, show: ['sun', 'moon'], alt: '' })).not.toMatch(/NaN|undefined/)
+  })
   it('opens only screens that exist', () => {
     COURSE.forEach((l, i) => l.steps?.forEach((_, s) => expect(readHash('#' + stepHash(i, s))).toEqual([i, s])))
-    for (const h of ['', '#path', '#4.1', '#1.9', '#0.1', '#99.1']) expect(readHash(h)).toBeNull()
+    for (const h of ['', '#path', '#5.1', '#1.9', '#0.1', '#99.1']) expect(readHash(h)).toBeNull()
   })
   it('draws every picture, and every question has a right answer', () => {
     expect(coursePic(THREE)).toContain('what you need')

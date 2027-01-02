@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useRouter } from 'next/router'
 import Link from 'next/link'
-import { COURSE, MEANING, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, readHash, signAtTime, signColor, slideAlt, stepHash, type Pic, type Point } from '@/lib/course-steps'
+import { COURSE, MEANING, POINTS, THREE, THREE_SIGNS, coursePic, doneKey, monthAlt, moonSign, readHash, signAtTime, signColor, slideAlt, stepHash, type Pic, type Point } from '@/lib/course-steps'
 import { BORN, clockAt } from '@/lib/day-sky'
+import { LAST as MONTH, dateAt } from '@/lib/moon-month'
 import { getSeen, markSeen } from '@/lib/path-progress'
 import { track } from '@/lib/track'
 
@@ -18,11 +19,12 @@ function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go
   const [answer, setAnswer] = useState<number | null>(null)
   const [point, setPoint] = useState<Point | null>(null)
   const [time, setTime] = useState(BORN)
+  const [day, setDay] = useState(0)
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [])
 
-  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.pic
-  const rising = signAtTime(time), next = COURSE[lesson + 1]
+  const pic: Pic = S.do === 'slide' ? { ...S.pic, at: time, alt: slideAlt(time) } : S.do === 'month' ? { ...S.pic, day, alt: monthAlt(day) } : S.do === 'three' && point ? { ...S.pic, hot: point } : S.ask?.hot && answer !== null ? { ...S.pic, hot: S.ask.hot } : S.pic
+  const rising = signAtTime(time), moon = moonSign(day), next = COURSE[lesson + 1]
   return (
     <div className="crmain">
       <Picture pic={pic} big={!S.ask && !S.do} onPoint={S.do === 'three' ? setPoint : undefined} />
@@ -32,6 +34,12 @@ function Lesson({ lesson, step, go, finish }: { lesson: number; step: number; go
           <div>
             <div className="crclock"><b>{clockAt(time)}</b><span><b style={{ color: signColor(rising) }}>{rising}</b> rising</span></div>
             <input type="range" min={0} max={47} value={time} onChange={e => setTime(+e.target.value)} aria-label="Time of day" aria-valuetext={slideAlt(time)} />
+          </div>
+        ) : null}
+        {S.do === 'month' ? (
+          <div>
+            <div className="crclock"><b>{dateAt(day)}</b><span>Moon in <b style={{ color: signColor(moon) }}>{moon}</b></span></div>
+            <input type="range" min={0} max={MONTH} step={0.25} value={day} onChange={e => setDay(+e.target.value)} aria-label="Day of the month" aria-valuetext={monthAlt(day)} />
           </div>
         ) : null}
         {S.p ? <p>{S.p}</p> : null}
